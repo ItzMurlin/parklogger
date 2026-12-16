@@ -210,7 +210,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qsum span{display:block;font-size:13px;overflow-wrap:anywhere;margin-top:2px}
 .qhd{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px}
 .qhd b{font-size:20px;letter-spacing:-.3px}.qhd span{font-size:13px;color:var(--mute)}
-.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:62px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:64px}
 .qrow+.qrow{border-top:1px solid var(--line)}
 .qm{min-width:0;flex:1}
 .qn{font-weight:600;font-size:16px;overflow-wrap:anywhere}
@@ -278,8 +278,19 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
 .chip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip.q{--sc:var(--st-ok)}.chip.b{--sc:var(--st-down)}.chip.n{--sc:var(--mute)}
-.qlv{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 6px}
-.qwhy{font-size:12px;color:var(--mute)}
+.qt{display:flex;align-items:center;gap:6px;min-width:0}
+.qt .qn{min-width:0;line-height:1.25}
+.qt .chip{flex:none;white-space:nowrap}
+.chip .cs{display:none}
+.chip.s1 .ct{display:none}.chip.s1 .cs{display:inline}
+.chip.s2{position:relative;gap:0;padding:2px 5px}.chip.s2 svg{width:13px;height:13px}
+.chip.s2 .ct{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chip.alt{display:none}
+.qm.mv .qt .chip{display:none}
+.qm.mv .qmeta .chip.alt{display:inline-flex}
+.chip.alt .ct{display:none}.chip.alt .cs{display:inline}
+.chip.alt.s2 .ct{display:inline}.chip.alt.s2 .cs{display:none}
+.qwhy{font-size:12px;color:var(--mute);white-space:nowrap}
 .rs-lv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 0}
 .rs-lv p{margin:0;font-size:14px;line-height:1.4;color:var(--mute)}
 #tl{margin-bottom:16px}
@@ -485,7 +496,9 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .cf .pc-x span{font-size:9px;opacity:.8}
 .cf .pc-c.t .pc-x{color:var(--acc);font-weight:700}
 .cf .pc-c.we .pc-x{color:var(--ink)}
-.cf a,.cfn a{color:inherit;text-decoration:underline}
+.cf .dh a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.cf .dh h3{white-space:nowrap}
+@media (max-width:340px){.cf .dh span{font-size:11px}.cf .dh{gap:6px}}
 .dsrc{margin:18px 4px 6px;text-align:center;font-size:12px;color:var(--mute)}
 .dsrc a{color:inherit;text-decoration:underline}
 #rsPlan{margin-top:10px}
@@ -1549,24 +1562,51 @@ function hLevels(pid,items){
     else if(!bs.length&&w<=QLO)lv={k:"q",c:"Quiet now",x:null};
     else lv={k:"n",x:null};
     lv.w=w;lv.refs=refs;lv.g=lv.x?w/lv.x.v:lv.k==="q"?1+w/1000:0;
+    if(lv.c)lv.s=lv.c==="Quieter than usual"?"Quieter":lv.c==="Busier than usual"?"Busier":lv.c;
+    var trig=lv.k==="q"?qs:lv.k==="b"?bs:[];
+    lv.y=trig.filter(function(x){return x.b==="h"})[0]||(!lv.x&&refs[0]&&refs[0].b==="h"?refs[0]:null);
     out[i.id]=lv;
   });
   return out;
 }
-function lvChip(v){
+function lvChip(v,alt){
   if(!v||v.k==="n")return "";
-  var r=v.x||v.refs[0];
-  return '<span class="qlv"><span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+v.c+'</span>'+(r?'<span class="qwhy">'+esc(r.s)+'</span>':"")+'</span>';
+  return '<span class="chip '+v.k+(alt?" alt":"")+'">'+(v.k==="q"?QI:BI)+'<span class="ct">'+esc(v.c)+'</span><span class="cs">'+esc(v.s)+'</span></span>';
 }
+function lvWhy(v){return v&&v.k!=="n"&&v.y?'<span class="qwhy">'+esc(v.y.s)+'</span>':""}
+/* The label sits next to the attraction name on one line. Rows get the full wording when it fits, a short word when it does not, and only the icon when even that would push the name onto a second line. A name so long that even the icon does not fit keeps its label on the status line instead, so every row keeps the same height. */
+function fitRows(root){
+  var ts=[].slice.call((root||document).querySelectorAll(".qt")).filter(function(t){return t.querySelector(".chip")});
+  if(!ts.length)return;
+  function wr(t){var n=t.querySelector(".qn"),lh=parseFloat(getComputedStyle(n).lineHeight)||20;return n.offsetHeight>lh*1.5}
+  ts.forEach(function(t){var q=t.parentNode;[].forEach.call(q.querySelectorAll(".chip"),function(c){c.classList.remove("s1","s2")});q.classList.remove("mv");var w=q.querySelector(".qwhy");if(w)w.hidden=false});
+  var a=ts.filter(wr);
+  a.forEach(function(t){t.querySelector(".chip").classList.add("s1")});
+  a=a.filter(wr);
+  a.forEach(function(t){var c=t.querySelector(".chip");c.classList.remove("s1");c.classList.add("s2")});
+  a=a.filter(wr);
+  a.forEach(function(t){t.parentNode.classList.add("mv")});
+  a.filter(wr).forEach(function(t){t.parentNode.classList.remove("mv")});
+  var ms=ts.map(function(t){return t.parentNode.querySelector(".qmeta")});
+  function mw(m){return m&&m.offsetHeight>m.firstElementChild.offsetHeight*1.5}
+  ms.filter(function(m){return mw(m)&&m.querySelector(".qwhy")}).forEach(function(m){m.querySelector(".qwhy").hidden=true});
+  ms.filter(function(m){return mw(m)&&m.parentNode.classList.contains("mv")}).forEach(function(m){m.querySelector(".chip.alt").classList.add("s2")});
+}
+(function(){
+  var lw=0,t=0,el=$("qbody");
+  function go(){fitRows($("qbody"))}
+  if(window.ResizeObserver&&el)new ResizeObserver(function(e){var w=e[0]?Math.round(e[0].contentRect.width):0;if(!w){lw=0;return}if(w!==lw){lw=w;cancelAnimationFrame(t);t=requestAnimationFrame(go)}}).observe(el);
+  else window.addEventListener("resize",go);
+})();
 function lvSheet(v){
-  var t=v.refs.map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
+  var t=v.refs.filter(function(r){return r.b==="h"}).map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
   if(v.k==="n"){
     if(!v.refs.length)return "";
-    return h+'<span class="chip n">Nothing unusual</span><p>'+esc(t)+'.</p></div>';
+    return h+'<span class="chip n">Nothing unusual</span>'+(t?'<p>'+esc(t)+'.</p>':"")+'</div>';
   }
-  h+='<span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+v.c+'</span>';
-  var pre=!v.x?"A short wait, "+QLO+" min or less."+(t?" ":""):"";
-  return h+'<p>'+esc(pre+(t?t+".":""))+'</p></div>';
+  h+='<span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+esc(v.c)+'</span>';
+  var pre=!v.x?"A short wait, "+QLO+" min or less."+(t?" ":""):"",tx=pre+(t?t+".":"");
+  return h+(tx?'<p>'+esc(tx)+'</p>':"")+'</div>';
 }
 /* ---- live data: one request at a time, refreshed about every 60 s ---- */
 function qItems(raw){
@@ -1872,7 +1912,7 @@ function dPlan(){
 function dCompare(U){
   if(!U||(!U.q.length&&!U.b.length))return "";
   function rows(l){return '<div class="list">'+l.slice(0,5).map(function(x){var i=x.i;
-    return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta">'+esc(x.v.x.t)+'</span></button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>'}).join("")+'</div>'}
+    return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span>'+(x.v.y?'<span class="qmeta">'+esc(x.v.y.s.charAt(0).toUpperCase()+x.v.y.s.slice(1))+'</span>':"")+'</button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>'}).join("")+'</div>'}
   var h='<div class="cc dcmp"><div class="dh"><h3>Compared with usual</h3><span>around '+p2(U.h)+':00</span></div>';
   if(U.q.length)h+='<div class="dgh q">Quieter than usual</div>'+rows(U.q)+(U.q.length>5?'<button class="lnk" data-qqgo>See all quiet attractions</button>':"");
   if(U.b.length)h+='<div class="dgh b">Busier than usual</div>'+rows(U.b);
@@ -1984,7 +2024,7 @@ function dCrowd(id){
   var f=a[0].n,l=a[a.length-1].n,lo=a[0],hi=a[0];
   a.forEach(function(x){if(x.v<lo.v)lo=x;if(x.v>hi.v)hi=x});
   function nm(x){return x.dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
-  var h='<div class="cc cf"><div class="dh"><h3>Crowd forecast</h3><span>Higher is busier</span></div><div class="pc" role="img" aria-label="Expected crowd per day, higher is busier">';
+  var h='<div class="cc cf"><div class="dh"><h3>Crowd forecast</h3><span><a href="https://parkqueuetimes.com" target="_blank" rel="noopener">ParkQueueTimes.com</a></span></div><div class="pc" role="img" aria-label="Expected crowd per day, higher is busier">';
   for(var i=f;i<=l;i++){
     var x=byN[i],dt2=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+i)),wd=dt2.getUTCDay(),
       show=x&&(x===lo||x===hi||i===0);
@@ -1995,7 +2035,7 @@ function dCrowd(id){
   else if(a.length>=3)h+='<p class="pt-tip">Crowds look about the same on these days.</p>';
   var tv=byN[0]?byN[0].v:null;
   if(tv!==null)h+='<p class="pt-cap" style="font-size:13px;margin-top:2px">Today: '+tv+'% · '+cfWord(tv).toLowerCase()+'.</p>';
-  h+='<p class="pt-cap cfn">Expected crowd for the whole park, as a percentage. '+(/^\d{4}-\d\d-\d\d/.test(c.u)?"The forecast reaches to "+fmt(pd(c.u.slice(0,10)).getTime(),1)+". ":"")+'<a href="https://parkqueuetimes.com" target="_blank" rel="noopener">Powered by ParkQueueTimes.com</a></p></div>';
+  h+='</div>';
   return h;
 }
 function cfUI(){
@@ -2343,6 +2383,7 @@ function qRender(){
   var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.fx));
   $("qbody").classList.toggle("fx",!!(p.parkId&&Q.fx));
   $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,14))});
+  fitRows($("qbody"));
   var rs=qp.querySelector(".rs");if(p.parkId&&Q.fx&&!rs){var ch=qp.querySelector(".chg");if(ch)ch.insertAdjacentHTML("beforebegin",'<span class="rs" aria-hidden="true"></span>')}
   if(Q.anim&&!Q.busy&&Q.live&&p.parkId){Q.anim=false;runAnim($("qbody"));
     if(!RM()){var qb=$("qbody");qb.querySelectorAll(".qrow,.cc,.qhd").forEach(function(e,i){e.style.setProperty("--i",Math.min(i,16))});qb.classList.remove("qin");void qb.offsetWidth;qb.classList.add("qin");setTimeout(function(){qb.classList.remove("qin")},1100)}}
@@ -2378,7 +2419,7 @@ function qLiveHTML(){
     else if(i.status==="REFURBISHMENT")right='<span class="sw" style="--sc:var(--st-closed)">Closed</span><span class="qref">(In refurbishment)</span>';
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
-    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qt"><span class="qn">'+esc(i.name)+'</span>'+lvChip(HF[i.id])+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id],1)+lvWhy(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
