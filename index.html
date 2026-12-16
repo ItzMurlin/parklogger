@@ -293,6 +293,14 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qpark{position:relative;overflow:hidden}
 .qpark .rs{flex:none;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--seg);border-top-color:var(--acc);animation:qspin .8s linear infinite;margin:0 -4px 0 auto}
 .qpark.ld::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:38%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:qsweep 1.1s ease-in-out infinite}
+.qfx{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border-radius:20px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.22),0 0 0 1px var(--line);animation:qpop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.qfx[hidden]{display:none}
+.qfx i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--seg);border-top-color:var(--acc);animation:qspin .7s linear infinite}
+@keyframes qpop{from{opacity:0;transform:translate(-50%,-10px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+.fx .qrow,.fx .cc{position:relative;overflow:hidden}
+.fx .qrow::after,.fx .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--acc) 26%,transparent) 50%,transparent 75%);transform:translateX(-110%);animation:qshim 1.15s ease-in-out infinite;animation-delay:calc(var(--d,0)*55ms)}
+@keyframes qshim{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.fx .qrow::after,.fx .cc::after,.qfx i{animation:none}.qfx{animation:none}}
 @keyframes qspin{to{transform:rotate(360deg)}}
 @keyframes qsweep{from{transform:translateX(-100%)}to{transform:translateX(265%)}}
 @keyframes qrise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -387,6 +395,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </nav>
 <canvas id="cv"></canvas>
 <div class="toast" id="toast"></div>
+<div class="qfx" id="qfx" role="status" hidden><i></i>Updating live times</div>
 
 <div class="shade" id="shPark"><div class="sheet">
   <h2>Choose a park</h2>
@@ -735,6 +744,7 @@ function render(){
   $("pHome").hidden=tab!=="home";$("pCal").hidden=tab!=="cal";$("pLog").hidden=tab!=="log";$("pTr").hidden=tab!=="trophies";$("pQt").hidden=tab!=="queue";
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
   var chg=tab!==prevTab;prevTab=tab;
+  if(tab!=="queue")$("qfx").hidden=true;else $("qfx").hidden=!Q.fx;
   if(chg&&tab==="queue")Q.anim=true;
   if(tab==="home")home();else if(tab==="log")log();else if(tab==="queue")qRender();else if(tab==="cal")calR();else trophies();
   if(chg){
@@ -1071,11 +1081,12 @@ function qItems(raw){
     return {id:String(e.id||e.name+n),name:String(e.name),status:typeof e.status==="string"&&e.status?e.status.toUpperCase():null,wait:w,upd:Date.parse(e.lastUpdated)||0};
   });
 }
+function qFx(on){Q.fx=on;clearTimeout(Q.fxT);if(tab==="queue")qRender();$("qfx").hidden=!(on&&tab==="queue")}
 function qLive(force){
   if(force)Q.anim=true;
   if(!Q.pref.parkId||Q.busy)return;
   if(!force&&Date.now()-Q.lastTry<5000)return;
-  Q.busy=true;Q.lastTry=Date.now();
+  Q.busy=true;Q.lastTry=Date.now();Q.fxS=Date.now();Q.fx=true;$("qfx").hidden=tab!=="queue";
   var tok=Q.token;Q.lstate=Q.live?"refreshing":"loading";qRender();
   var r=qGet("/entity/"+encodeURIComponent(Q.pref.parkId)+"/live");Q.ctrl=r.ctrl;
   r.p.then(function(j){
@@ -1098,6 +1109,7 @@ function qLive(force){
   }).then(function(){
     if(tok!==Q.token)return;
     Q.busy=false;qRender();qSchedule();
+    clearTimeout(Q.fxT);Q.fxT=setTimeout(function(){qFx(false)},Math.max(0,Q.fxS+2400-Date.now()));
   });
 }
 function qSchedule(){clearTimeout(Q.timer);Q.timer=setTimeout(qTick,60000)}
@@ -1141,8 +1153,10 @@ function qRender(){
     h=Q.lstate==="err"?'<div class="qerrc"><b>Couldn’t load live data</b><p>'+esc(Q.lerr)+' Check your connection and try again. If you opened this page inside claude.ai, the viewer blocks requests to outside sites, so use your hosted copy instead.</p><button class="btn" data-qrf>Try again</button></div>':'<div class="qload">Loading live queue times…<i></i><i></i><i></i><i></i></div>';
   }else h=qLiveHTML();
   $("qbody").innerHTML=h;
-  var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.busy));
-  var rs=qp.querySelector(".rs");if(p.parkId&&Q.busy&&!rs){var ch=qp.querySelector(".chg");if(ch)ch.insertAdjacentHTML("beforebegin",'<span class="rs" aria-hidden="true"></span>')}
+  var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.fx));
+  $("qbody").classList.toggle("fx",!!(p.parkId&&Q.fx));
+  $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,40))});
+  var rs=qp.querySelector(".rs");if(p.parkId&&Q.fx&&!rs){var ch=qp.querySelector(".chg");if(ch)ch.insertAdjacentHTML("beforebegin",'<span class="rs" aria-hidden="true"></span>')}
   if(Q.anim&&!Q.busy&&Q.live&&p.parkId){Q.anim=false;runAnim($("qbody"));
     if(!RM()){var qb=$("qbody");qb.querySelectorAll(".qrow,.cc,.qhd").forEach(function(e,i){e.style.setProperty("--i",Math.min(i,16))});qb.classList.remove("qin");void qb.offsetWidth;qb.classList.add("qin");setTimeout(function(){qb.classList.remove("qin")},1100)}}
 }
