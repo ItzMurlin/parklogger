@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe country filters. Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe country filters. Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -133,7 +133,56 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qwel p{margin:0 auto;color:var(--mute);font-size:15px;max-width:34ch}
 .qwel .btn{max-width:280px;margin:18px auto 0}
 .qload{background:var(--card);border-radius:20px;padding:22px;color:var(--mute);font-size:15px}
-.qload i{display:block;height:14px;border-radius:7px;background:var(--seg);margin-top:14px;animation:qp 1.2s ease-in-out infinite}
+.qload i{display:block;height:14px;border-radius:7px;margin-top:14px;background:linear-gradient(100deg,var(--seg) 30%,color-mix(in srgb,var(--seg) 55%,var(--card)) 50%,var(--seg) 70%);background-size:220% 100%;animation:sksh 1.5s ease-in-out infinite}
+@keyframes sksh{from{background-position:120% 0}to{background-position:-120% 0}}
+.sk i{display:block;border-radius:8px;background:linear-gradient(100deg,var(--seg) 30%,color-mix(in srgb,var(--seg) 55%,var(--card)) 50%,var(--seg) 70%);background-size:220% 100%;animation:sksh 1.5s ease-in-out infinite}
+.sk-t{height:18px;width:42%}.sk-b{height:8px;margin-top:16px}
+.sk-g{display:flex;gap:8px;margin-top:14px}.sk-g i{flex:1;height:58px;border-radius:14px}
+.sk-l{height:14px;margin-top:14px}.sk-l.s{width:60%}
+.sk-r{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.sk-r i:first-child{height:14px;width:48%}.sk-r i:last-child{height:22px;width:44px}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none}}
+.lv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--st-ok);margin-right:6px;vertical-align:1px;position:relative}
+.lv::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--st-ok);animation:lvp 1.8s ease-out infinite}
+.lv.off{background:var(--mute)}.lv.off::after{display:none}
+@keyframes lvp{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lv::after{animation:none;display:none}}
+.din>*{animation:qrise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*38ms - var(--e,0ms))}
+@media (prefers-reduced-motion:reduce){.din>*{animation:none}}
+.wxi .wa-spin,.wxi .wa-bob,.wxi .wa-sway,.wxi .wa-drop,.wxi .wa-flake,.wxi .wa-flash,.wxi .wa-fog{animation-delay:var(--wd,0s);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.wxi .wa-spin{animation-name:waspin;animation-duration:48s;animation-timing-function:linear}
+@keyframes waspin{to{transform:rotate(360deg)}}
+.wxi .wa-bob{animation-name:wabob;animation-duration:5s}
+@keyframes wabob{50%{transform:translateY(-1.4px)}}
+.wxi .wa-sway{animation-name:wasway;animation-duration:8s;animation-direction:alternate}
+@keyframes wasway{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+.wxi .wa-drop{animation-name:wadrop;animation-duration:1.1s;animation-timing-function:linear}
+.wxi .wa-drop.d2{animation-delay:calc(var(--wd,0s) - .37s)}.wxi .wa-drop.d3{animation-delay:calc(var(--wd,0s) - .74s)}
+@keyframes wadrop{0%{transform:translateY(-3px);opacity:0}25%{opacity:1}100%{transform:translateY(6px);opacity:0}}
+.wxi .wa-flake{animation-name:waflake;animation-duration:3.2s;animation-timing-function:linear}
+.wxi .wa-flake.d2{animation-delay:calc(var(--wd,0s) - 1.1s)}.wxi .wa-flake.d3{animation-delay:calc(var(--wd,0s) - 2.2s)}
+@keyframes waflake{0%{transform:translate(0,-4px);opacity:0}25%{opacity:1}100%{transform:translate(2px,6px);opacity:0}}
+.wxi .wa-flash{animation-name:waflash;animation-duration:5s;animation-timing-function:linear}
+@keyframes waflash{0%,86%,100%{opacity:1}88%{opacity:.25}90%{opacity:1}93%{opacity:.35}95%{opacity:1}}
+.wxi .wa-fog{animation-name:wafog;animation-duration:6s;animation-direction:alternate}
+.wxi .wa-fog.d2{animation-delay:calc(var(--wd,0s) - 1.5s)}
+@keyframes wafog{from{transform:translateX(-2.5px)}to{transform:translateX(2.5px)}}
+@media (prefers-reduced-motion:reduce){.wxi *{animation:none!important}}
+.harr{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;position:relative;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 55%,transparent)}
+.harr.in{animation:qrise .5s cubic-bezier(.2,.8,.2,1) both}
+.harr-h{display:flex;align-items:center;gap:12px;padding-right:34px}
+.harr-pin{flex:none;width:40px;height:40px;border-radius:14px;background:color-mix(in srgb,var(--acc) 16%,transparent);display:grid;place-items:center;position:relative}
+.harr-pin svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.harr-pin::after{content:"";position:absolute;inset:-3px;border-radius:17px;border:2px solid var(--acc);opacity:0;animation:arping 2.6s ease-out infinite}
+@keyframes arping{0%{opacity:.55;transform:scale(.92)}100%{opacity:0;transform:scale(1.3)}}
+.harr-t{min-width:0;display:flex;flex-direction:column}
+.harr-t b{font-size:17px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.harr-t small{font-size:13px;color:var(--mute);margin-top:1px}
+.harr-x{position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;color:var(--mute);border-radius:50%}
+.harr-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.harr .row2{margin-top:14px}.harr .row2 .btn{flex:1;min-width:0}
+.harr>.btn{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.harr.in{animation:none}.harr-pin::after{animation:none;display:none}}
 .qload i:nth-child(3){width:70%}.qload i:nth-child(4){width:85%}
 @keyframes qp{50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.qload i{animation:none}}
@@ -517,6 +566,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </defs></svg>
 <section class="page wrap" id="pHome">
   <div class="top"><h1><span id="greet">Hello</span>, <button id="uname" aria-label="Change your name"></button>!</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="harr" id="harr" role="region" aria-label="You are at one of your parks" hidden></div>
   <div class="streak" id="streak"></div>
   <button class="hco hday" id="hday" data-pday=""></button>
   <div class="th" style="margin-top:18px"><h3><button class="tcol" id="tcol" data-tcol aria-expanded="true" aria-controls="tl"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>Planned trips<span class="cnt" id="tcn" hidden></span></button></h3><button class="lnk" data-tadd>+ Plan a trip</button></div>
@@ -659,6 +709,10 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
   <div class="seg4" id="thm" role="group" aria-label="Theme"></div>
   <div class="sw5" id="acs" role="group" aria-label="Accent colour"></div>
   <div class="acn" id="acn"></div>
+  <span class="hsec">Arrival mode</span>
+  <div class="msg" id="arm"></div>
+  <button class="btn" id="arOn">Turn on arrival mode</button>
+  <button class="btn g" id="arOff" hidden>Turn off</button>
   <span class="hsec">Backup</span>
   <div class="row2"><button class="btn g" id="cp">Copy backup</button><button class="btn g" id="rst">Restore…</button></div>
   <textarea id="bk" class="vh" readonly tabindex="-1" aria-hidden="true"></textarea>
@@ -895,7 +949,7 @@ function home(){
   $("by").innerHTML=cs.length?cs.map(function(c){
     return '<div class="cr"><span class="f">'+FL[c]+'</span><div><div class="nm2">'+CN[c]+'</div><div class="bar"><i style="width:'+(by[c]/mx*100)+'%;background:'+CC[c]+'"></i></div></div><b data-cnt="'+by[c]+'">'+by[c]+'</b></div>';
   }).join(""):'<div class="empty">No visits in this period.</div>';
-  nHome();tHome();paHome();dHome();
+  nHome();tHome();paHome();dHome();arRender();
 }
 function log(){
   var o=[["all","All"],["fav","⭐ Favorites"],["eu","🌍 Europe"]];
@@ -943,6 +997,7 @@ function render(){
   var chg=tab!==prevTab;prevTab=tab;
   if(!qTab())$("qfx").hidden=true;else $("qfx").hidden=!Q.fx;
   if(chg&&tab==="queue")Q.anim=true;
+  if(chg&&tab==="day")DY.anim=true;
   if(tab==="home")home();else if(tab==="log")log();else if(tab==="queue")qRender();else if(tab==="day")dRender();
   if(chg){
     var pg=$({home:"pHome",log:"pLog",queue:"pQt",day:"pDay"}[tab]);
@@ -1004,7 +1059,7 @@ function openHist(id){
 function open(id){$(id).classList.add("open")}
 function closeAll(){document.querySelectorAll(".shade").forEach(function(s){s.classList.remove("open")})}
 function settings(){
-  pushStatus();yUI();
+  pushStatus();yUI();arUI();
   $("rbox").hidden=true;uiR();$("im").value="";$("sm").textContent="";$("imb").textContent="Restore from backup";$("imb").dataset.ok="";
   var cu=S.parks.filter(function(p){return p.x});
   $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
@@ -1065,6 +1120,7 @@ document.addEventListener("click",function(e){
   if(D.t){tab=D.t;render();window.scrollTo(0,0);if(tab==="queue")qEnter();return}
   if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);S.ft=Date.now();save();render();pushSync();return}
   if(D.d){openHist(D.d);return}
+  if(D.arx){AR.dis[D.arx]=ymd(Date.now());arSave();arRender();return}
   if(D.p){addVisit(D.p,Date.now(),true);return}
   if(D.m){
     var a=S.visits[D.m]||[],best=-1;
@@ -1083,6 +1139,8 @@ document.addEventListener("click",function(e){
   switch(t.id){
     case"qamRm":var ex2=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);if(ex2){aRemove(ex2);aMark()}break;
     case"qamSet":var cv=$("qaC").value.trim();aSet(cv===""?NaN:Number(cv));break;
+    case"arOn":arEnable();break;
+    case"arOff":arDisable();break;
     case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
     case"syOn":SY.err="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
     case"syCon":
@@ -1240,6 +1298,23 @@ function wxSym(c,night){
   return "wx-cloud";
 }
 /* Weather at the park: the temperature right now when it was fetched in the last 45 minutes, otherwise today's forecast high. Nothing is shown without data. */
+/* Weather icons with a little life. The animation clock is shared, so a redraw continues where the last one was. */
+var WCL='fill="url(#wgC)" stroke="#b4bfcf" stroke-width="1"',WCD='fill="url(#wgD)" stroke="#7d8aa1" stroke-width="1"',
+WXA={
+"wx-sun":'<g class="wa-spin" style="transform-origin:32px 32px"><use href="#wxSun"/></g>',
+"wx-moon":'<g class="wa-bob"><use href="#wxMoon"/></g>',
+"wx-cloud":'<g class="wa-sway"><use href="#wxCl" '+WCL+' transform="translate(0 -2)"/></g>',
+"wx-pcd":'<g class="wa-spin" style="transform-origin:19.5px 17.5px"><use href="#wxSun" transform="translate(-1 -3) scale(.64)"/></g><g class="wa-sway"><use href="#wxCl" '+WCL+' transform="translate(9 9) scale(.86)"/></g>',
+"wx-pcn":'<g class="wa-bob"><use href="#wxMoon" transform="translate(-6 -8) scale(.78)"/></g><g class="wa-sway"><use href="#wxCl" '+WCL+' transform="translate(9 9) scale(.86)"/></g>',
+"wx-rain":'<g class="wa-sway"><use href="#wxCl" '+WCD+' transform="translate(2 -8) scale(.92)"/></g><g stroke="#4da3ff" stroke-width="3.6" stroke-linecap="round"><path class="wa-drop" d="M21 46l-3 8"/><path class="wa-drop d2" d="M33 46l-3 8"/><path class="wa-drop d3" d="M45 46l-3 8"/></g>',
+"wx-snow":'<g class="wa-sway"><use href="#wxCl" '+WCD+' transform="translate(2 -8) scale(.92)"/></g><g fill="#fff" stroke="#9db4d4" stroke-width="1.2"><circle class="wa-flake" cx="20" cy="49" r="3"/><circle class="wa-flake d2" cx="32" cy="55" r="3"/><circle class="wa-flake d3" cx="44" cy="49" r="3"/></g>',
+"wx-storm":'<g class="wa-sway"><use href="#wxCl" '+WCD+' transform="translate(2 -8) scale(.92)"/></g><path class="wa-flash" d="M35 37l-9 15h7l-3 11 13-18h-8l4-8z" fill="url(#wgS)" stroke="#e08a00" stroke-width="1" stroke-linejoin="round"/>',
+"wx-fog":'<g class="wa-sway"><use href="#wxCl" '+WCL+' transform="translate(0 -9)"/></g><g stroke="#9fb0c6" stroke-width="3.6" stroke-linecap="round"><path class="wa-fog" d="M12 47h40"/><path class="wa-fog d2" d="M18 55h34"/></g>'
+};
+function wxSvg(sym){
+  var wd="-"+((Date.now()%864e5)/1000).toFixed(2)+"s";
+  return '<svg class="wxi" viewBox="0 0 64 64" aria-hidden="true" data-sym="'+sym+'" style="--wd:'+wd+'">'+(WXA[sym]||'<use href="#'+sym+'"/>')+'</svg>';
+}
 function qWx(id){
   var g=TI.geo[id],s=TI.sch[id],o=g&&TI.wx[wxKey(g)];if(!o)return "";
   var day=dayIn(s&&s.tz||g.tz),e=o.d&&o.d[day],c=o.c,live=c&&Date.now()-o.t<45*6e4&&typeof c[0]==="number",hasD=e&&typeof e[1]==="number";
@@ -1248,7 +1323,7 @@ function qWx(id){
   else if(hasD){big=Math.round(e[1]);code=e[0];l2.push("High today");if(typeof e[2]==="number")l2.push("L "+Math.round(e[2])+"°")}
   else return "";
   var nm=typeof code==="number"?(WXN[code]||""):"",rain=hasD&&typeof e[3]==="number"?Math.round(e[3])+"% rain":"";
-  return '<span class="wx" role="img" aria-label="Weather at the park: '+big+' degrees'+(nm?", "+nm.toLowerCase():"")+'">'+(typeof code==="number"?'<svg class="wxi" viewBox="0 0 64 64" aria-hidden="true"><use href="#'+wxSym(code,night)+'"/></svg>':"")+
+  return '<span class="wx" role="img" aria-label="Weather at the park: '+big+' degrees'+(nm?", "+nm.toLowerCase():"")+'">'+(typeof code==="number"?wxSvg(wxSym(code,night)):"")+
     '<span class="wxt"><b>'+big+'</b><sup>°C</sup></span><span class="wxs">'+(nm?'<span>'+esc(nm)+'</span>':"")+(l2.length?'<small>'+l2.join(" · ")+'</small>':"")+(rain?'<small>'+rain+'</small>':"")+'</span></span>';
 }
 function qParkInner(p,spin){
@@ -1511,7 +1586,7 @@ function qDetail(i){
   return "Duration unavailable";
 }
 /* ===== Park day: one page for the park you picked in Queue Times ===== */
-var dBack="home",DY={want:"",more:false,dm:null};
+var dBack="home",DY={want:"",more:false,dm:null,anim:false};
 function dayPark(){
   var id=Q.pref.parkId;if(!id)return null;
   var k=id+"|"+S.parks.length+"|"+(Q.parks?1:0);
@@ -1637,7 +1712,7 @@ function dUsual(){
 function dWarn(){return Q.lstate==="stale"?'<div class="qwarn" style="margin-top:12px">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>':""}
 function dNow(U){
   var id=Q.pref.parkId,L=Q.live;if(!L)return "";
-  var hz=dHours(id),it=L.items,h='<div class="cc dnow"><div class="dh"><h3>Right now</h3><span>'+(Q.lastOk?"Updated "+hm(Q.lastOk):"")+'</span></div>';
+  var hz=dHours(id),it=L.items,h='<div class="cc dnow"><div class="dh"><h3>Right now</h3><span>'+(Q.lastOk?dLive()+"Updated "+hm(Q.lastOk):"")+'</span></div>';
   if(hz){
     if(hz.none)h+='<div class="dop"><div class="dop-t"><b>No opening hours listed today</b></div></div>';
     else if(hz.st==="open")h+='<div class="dop"><div class="dop-t"><b>Open until '+hz.c+'</b><span>'+dDur(hz.left)+' left</span></div><div class="bar"><i style="width:'+hz.pct+'%;background:var(--st-ok)"></i></div></div>';
@@ -1816,10 +1891,133 @@ function dMine(sp){
   var yr=new Date().getFullYear(),ty=v.filter(function(t){return new Date(t).getFullYear()===yr}).length,last=v[v.length-1],dd=Math.round((sod(new Date())-sod(new Date(last)))/864e5);
   return '<div class="cc dmine"><div class="dh"><h3>Your visits here</h3></div><div class="dgr"><div><b>'+v.length+'</b><small>'+(v.length===1?"visit":"visits")+'</small></div><div><b>'+ty+'</b><small>in '+yr+'</small></div><div><b>'+(dd<=0?"Today":dd+" d")+'</b><small>'+(dd<=0?"last visit":"since last")+'</small></div></div><p class="pt-cap">First visit '+fmt(v[0],1)+(v.length>1?" · last visit "+fmt(last,1):"")+'.</p></div>';
 }
+/* ===== Arrival mode: offers to log a visit when you open the app at one of your parks. Your position is only compared on this device. It is never saved or sent anywhere. ===== */
+var ARK="parklog.arrival",ARR=1500,AR=(function(){
+  var r=null,o={on:false,dis:{},g:{}};
+  try{r=JSON.parse(localStorage.getItem(ARK)||"null")}catch(e){}
+  if(r&&typeof r==="object"){
+    o.on=r.on===true;
+    if(r.dis&&typeof r.dis==="object")Object.keys(r.dis).slice(0,80).forEach(function(k){if(typeof r.dis[k]==="string")o.dis[k]=r.dis[k].slice(0,10)});
+    if(r.g&&typeof r.g==="object")Object.keys(r.g).slice(0,80).forEach(function(k){var v=r.g[k];if(Array.isArray(v)&&typeof v[0]==="number"&&typeof v[1]==="number"&&Math.abs(v[0])<=90&&Math.abs(v[1])<=180)o.g[k]=[v[0],v[1]]});
+  }
+  o.pos=null;o.near=null;o.t=0;o.busy=false;o.warm=false;o.wt=0;o.denied=false;
+  return o;
+})();
+function arSave(){try{localStorage.setItem(ARK,JSON.stringify({on:AR.on,dis:AR.dis,g:AR.g}))}catch(e){}}
+function arDist(a,b,c,d){
+  var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+/* The parks worth checking: favourites, parks you have visited, planned trips and season passes. */
+function arCands(){
+  var ids={},out=[];
+  function add(id){if(id&&!ids[id]){ids[id]=1;var p=S.parks.filter(function(x){return x.id===id})[0];if(p)out.push(p)}}
+  S.favs.forEach(add);
+  Object.keys(S.visits).forEach(function(k){if((S.visits[k]||[]).length)add(k)});
+  (S.trips||[]).forEach(function(t){add(t.p)});
+  paList().forEach(function(e){(e.p||[]).forEach(add)});
+  var d=dayPark();if(d)add(d.id);
+  return out.slice(0,30);
+}
+/* Park coordinates come from ThemeParks.wiki once and are then kept on the device. */
+function arWarm(){
+  if(!AR.on||AR.warm)return;
+  var need=arCands().filter(function(p){return !AR.g[p.id]});
+  if(!need.length)return;
+  if(!Q.parks){
+    if(Q.pstate!=="err"&&AR.wt++<10){if(Q.pstate!=="loading")qLoadParks(false);setTimeout(arWarm,1500)}
+    return;
+  }
+  AR.warm=true;var i=0;
+  (function next(){
+    if(i>=need.length){AR.warm=false;arSave();arEval();return}
+    var p=need[i++],m=qMatch(p.n);
+    if(!m){next();return}
+    tiGeo(m.id).then(function(g){AR.g[p.id]=[g.la,g.lo]}).catch(function(){}).then(next);
+  })();
+}
+function arLocate(force){
+  if(!AR.on||AR.denied||AR.busy||document.hidden||!navigator.geolocation)return;
+  if(!force&&Date.now()-AR.t<90000)return;
+  AR.busy=true;AR.t=Date.now();
+  try{
+    navigator.geolocation.getCurrentPosition(function(p){
+      AR.busy=false;var c=p&&p.coords;
+      if(c&&isFinite(c.latitude)&&isFinite(c.longitude))AR.pos={la:c.latitude,lo:c.longitude,acc:c.accuracy||0,t:Date.now()};
+      arEval();
+    },function(e){
+      AR.busy=false;
+      if(e&&e.code===1)AR.denied=true;
+      arUI();
+    },{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
+  }catch(e){AR.busy=false}
+}
+function arEval(){
+  var P=AR.pos,best=null;
+  if(AR.on&&P&&Date.now()-P.t<20*6e4&&(!P.acc||P.acc<=3000)){
+    arCands().forEach(function(p){
+      var g=AR.g[p.id];if(!g)return;
+      var d=arDist(P.la,P.lo,g[0],g[1]);
+      if(d<=ARR&&(!best||d<best.d))best={p:p,d:d};
+    });
+  }
+  AR.near=best;arRender();
+}
+function arHours(id){
+  var k="a"+id;if(TI.tried[k]&&Date.now()-TI.tried[k]<10*6e4)return;TI.tried[k]=Date.now();
+  tiGeo(id).then(function(){return tiSch(id)}).catch(function(){}).then(function(){if(tab==="home")arRender()});
+}
+/* The park list (cached on the device for a day) is needed to look up opening hours; load it when the card shows without them. */
+function arParks(){
+  if(Q.parks||Q.pstate==="err"||(AR.pt=(AR.pt||0)+1)>6)return;
+  if(Q.pstate!=="loading")qLoadParks(false);
+  setTimeout(function(){if(tab==="home")arRender()},1500);
+}
+function arRender(){
+  var el=$("harr");if(!el)return;
+  var n=AR.on?AR.near:null,td=ymd(Date.now());
+  if(!n||AR.dis[n.p.id]===td){el.hidden=true;el.innerHTML="";AR.html="";return}
+  var sp=n.p,vt=(S.visits[sp.id]||[]).filter(function(t){return ymd(t)===td}),m=qMatch(sp.n),hl=m?qHoursLine(m.id):"",far=n.d>800,sub=[];
+  if(hl)sub.push(hl);
+  if(far)sub.push((n.d/1000).toFixed(1)+" km away");
+  var id=esc(sp.id),h='<div class="harr-h"><span class="harr-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="harr-t"><b>'+(far?"You’re near ":"You’re at ")+esc(sp.n)+'</b>'+(sub.length?'<small>'+esc(sub.join(" · "))+'</small>':"")+'</span></div><button class="harr-x" data-arx="'+id+'" aria-label="Hide for today"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"/></svg></button>';
+  if(vt.length)h+='<div class="dvis"><span class="dok"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span><span class="dl"><b>Visit logged'+(vt.length>1?" ("+vt.length+"×)":"")+'</b></span><button class="lnk" data-m="'+id+'">Undo</button></div><button class="btn g" data-pday="'+id+'">Open Park day</button>';
+  else h+='<div class="row2"><button class="btn" data-p="'+id+'">Log today’s visit</button><button class="btn g" data-pday="'+id+'">Park day</button></div>';
+  var was=el.hidden;
+  if(was||AR.html!==h){
+    AR.html=h;el.innerHTML=h;el.hidden=false;
+    if(was&&!RM()){el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}
+  }
+  if(m&&!hl)arHours(m.id);else if(!m)arParks();
+}
+function arUI(){
+  var on=AR.on;$("arOn").hidden=on;$("arOff").hidden=!on;
+  $("arm").textContent=!navigator.geolocation?"This browser can’t share your location, so arrival mode isn’t available here.":on?(AR.denied?"Arrival mode is on, but location is blocked right now. Allow location for this app in your phone’s settings.":"Arrival mode is on. When you open the app near a park from your favourites, visits, trips or passes, it offers to log your visit."):"When you open Park Log near one of your parks, it offers to log your visit and open Park day. Your location is only compared on this device. It is never saved or sent anywhere.";
+}
+function arEnable(){
+  if(!navigator.geolocation){arUI();return}
+  $("arm").textContent="Checking your location…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    var c=p&&p.coords;AR.on=true;AR.denied=false;arSave();
+    if(c&&isFinite(c.latitude)&&isFinite(c.longitude))AR.pos={la:c.latitude,lo:c.longitude,acc:c.accuracy||0,t:Date.now()};
+    arUI();arWarm();arEval();
+  },function(e){
+    AR.on=false;arSave();arUI();
+    $("arm").textContent=e&&e.code===1?"Location is blocked. Allow location for this app in your phone’s settings, then try again.":"Couldn’t find your location. Try again outdoors.";
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
+}
+function arDisable(){AR.on=false;AR.pos=null;AR.near=null;AR.denied=false;arSave();arUI();arRender()}
 function dSrc(){return '<p class="dsrc">Waits and shows: <a href="https://themeparks.wiki" target="_blank" rel="noopener">ThemeParks.wiki</a> · Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a></p>'}
+function dSkel(){
+  var r='<div class="sk-r"><i></i><i></i></div>';
+  return '<div class="cc sk" role="status" aria-busy="true" aria-label="Loading live queue times" style="margin-top:12px"><i class="sk-t"></i><i class="sk-b"></i><div class="sk-g"><i></i><i></i><i></i></div><i class="sk-l"></i><i class="sk-l s"></i></div>'+
+    '<div class="cc sk" aria-hidden="true"><i class="sk-t"></i>'+r+r+r+r+r+'</div>';
+}
+/* The dot pulses only while the last update is recent. */
+function dLive(){var on=Q.lastOk&&(Q.lstate==="ok"||Q.lstate==="refreshing")&&Date.now()-Q.lastOk<150000;return '<i class="lv'+(on?"":" off")+'" aria-hidden="true"></i>'}
 function dShort(){
   var L=Q.live;
-  if(!L)return Q.lstate==="err"?'<div class="qerrc" style="margin-top:12px"><b>Couldn’t load live data</b><p>'+esc(Q.lerr)+' Check your connection and try again.</p><button class="btn" data-qrf>Try again</button></div>':'<div class="qload" style="margin-top:12px">Loading live queue times…<i></i><i></i><i></i><i></i></div>';
+  if(!L)return Q.lstate==="err"?'<div class="qerrc" style="margin-top:12px"><b>Couldn’t load live data</b><p>'+esc(Q.lerr)+' Check your connection and try again.</p><button class="btn" data-qrf>Try again</button></div>':dSkel();
   var ops=L.items.filter(function(i){return i.status==="OPERATING"&&i.wait!==null}).sort(function(a,b){return (a.wait-b.wait)||byName(a,b)}),h="";
   h+='<div class="cc dsh"><div class="dh"><h3>Shortest waits now</h3></div>';
   if(!ops.length)return h+'<p class="qnote">No attraction is reporting a wait right now.</p></div>';
@@ -1872,6 +2070,14 @@ function dRender(){
   var hw=B.querySelector(".hw"),sl=hw?hw.scrollLeft:0;
   B.innerHTML=h;coPop="";
   if(sl){var hw2=B.querySelector(".hw");if(hw2)hw2.scrollLeft=sl}
+  if(DY.anim&&Q.live){
+    DY.anim=false;
+    if(!RM()){for(var ci=0;ci<B.children.length;ci++)B.children[ci].style.setProperty("--i",Math.min(ci,12));DY.t0=Date.now();B.classList.remove("din");void B.offsetWidth;B.classList.add("din");setTimeout(function(){B.classList.remove("din")},1200)}
+  }else if(B.classList.contains("din")){
+    /* A late redraw during the intro carries on from where the fade-in was instead of starting it again. */
+    var el=Date.now()-(DY.t0||Date.now());
+    for(var cj=0;cj<B.children.length;cj++){B.children[cj].style.setProperty("--i",Math.min(cj,12));B.children[cj].style.setProperty("--e",el+"ms")}
+  }
 }
 /* ---- Best time to visit: averages from the history your Cloudflare Worker records (every 5 min, park local time) ---- */
 var PDAYS=3,PT={pid:"",t:0,st:"idle",d:null,dt:(function(){var w=new Date().getDay();return w===0||w===6?"e":"w"})()},RS={id:""};
@@ -2458,6 +2664,8 @@ function ySync(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&SY.code)ySync()});
 if(Q.push.url&&(S.favs.length||(S.trips||[]).length))setTimeout(function(){qLoadParks(false)},1500);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&AR.on){arLocate(false);arWarm()}});
+if(AR.on)setTimeout(function(){arWarm();arLocate(true)},1200);
 render();
 if(SY.code)ySync();
 })();
