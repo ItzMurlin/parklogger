@@ -76,20 +76,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .tr{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none}
 .tr::-webkit-scrollbar{display:none}
 .bd{flex:none;width:136px;border-radius:18px;padding:14px 12px;background:var(--bc);color:#fff;display:flex;flex-direction:column;gap:4px;min-height:156px}
-.bd .i{font-size:34px;line-height:1.1}
+.bd .i{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;margin-bottom:4px}
 .bd b{font-size:15px;line-height:1.15}
 .bd .cat{font-size:11px;opacity:.8}
 .bd small{font-size:12px;opacity:.9;margin-top:auto;line-height:1.3}
 .bd .pb{height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:6px}
 .bd .pb i{display:block;height:100%;background:#fff;border-radius:3px}
 .bd.lock{background:var(--card);color:var(--mute)}
-.bd.lock .i{filter:grayscale(1);opacity:.5}
+.bd.lock .i{background:var(--seg);filter:grayscale(1);opacity:.6}
 .bd.lock b{color:var(--ink)}
 .bd.lock .pb{background:var(--seg)}
 .bd.lock .pb i{background:var(--bc)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tg .bd{width:auto}
-.gh{margin:18px 4px 8px;font-size:15px;color:var(--mute)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 4px 8px;font-size:17px;font-weight:700;color:var(--ink)}
+.gh span{font-size:13px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
 .tsum{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
 .tsum div{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .tsum b{font-size:20px}.tsum span{font-size:13px;color:var(--mute)}
@@ -101,7 +102,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .srch{position:relative;margin-bottom:10px}
 .srch svg{position:absolute;left:11px;top:50%;margin-top:-8px;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
 .srch input{background:var(--seg);border:0;border-radius:10px;padding:10px 12px 10px 34px}
-.list{background:var(--card);border-radius:14px;overflow:hidden;margin-top:12px}
+.list{background:var(--card);border-radius:16px;overflow:hidden;margin-top:12px}
 .row{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 6px;min-height:68px}
 .row+.row{border-top:1px solid var(--line)}
 .st{flex:none;width:34px;height:40px;font-size:19px;filter:grayscale(1);opacity:.3}
@@ -141,7 +142,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 :root{--st-ok:#1a8f3c;--st-down:#d92d20;--st-closed:#6e6e73;--st-ref:#7a4bd8;--st-oth:#b26a00}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-ok:#30d158;--st-down:#ff6961;--st-closed:#98989f;--st-ref:#b794f6;--st-oth:#ffcc00}}
-:root[data-theme="dark"]{--st-ok:#30d158;--st-down:#ff6961;--st-closed:#98989f;--st-ref:#b794f6;--st-oth:#ffcc00}
+:root[data-theme="dark"],:root[data-theme="oled"]{--st-ok:#30d158;--st-down:#ff6961;--st-closed:#98989f;--st-ref:#b794f6;--st-oth:#ffcc00}
 .qpark{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .qpark>span:first-child{min-width:0;display:flex;flex-direction:column;gap:2px}
 .qpark b{font-size:20px;letter-spacing:-.3px;overflow-wrap:anywhere}
@@ -166,12 +167,14 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qwarn{background:color-mix(in srgb,var(--st-oth) 16%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
 .qok{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;font-weight:600}
 .qnote{font-size:13px;color:var(--mute);margin:8px 0 0}
-.qg{margin-top:14px}
-.qgh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sc)}
+.qg{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qgh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sc);margin-right:4px}
 .qgh i{width:9px;height:9px;border-radius:50%;background:var(--sc)}
-.qi{display:flex;flex-direction:column;gap:2px;padding:8px 0 0 17px;font-size:14px}
-.qi span{color:var(--mute);font-size:13px}
-.qg .lnk{margin:8px 0 0 17px;font-size:13px}
+.qnm{display:contents}
+.qi{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--sc) 13%,transparent)}
+.qi b{font-weight:600;overflow-wrap:anywhere}
+.qi span{color:var(--mute);font-size:12px;flex:none}
+.qg .lnk{margin:0 0 0 2px;font-size:13px}
 .qsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .qsum>div{background:var(--card);border-radius:16px;padding:12px 14px;min-width:0}
 .qsum small{display:block;font-size:12px;color:var(--mute)}
@@ -179,20 +182,21 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qsum span{display:block;font-size:13px;overflow-wrap:anywhere;margin-top:2px}
 .qhd{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px}
 .qhd b{font-size:20px;letter-spacing:-.3px}.qhd span{font-size:13px;color:var(--mute)}
-.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:50px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:62px}
 .qrow+.qrow{border-top:1px solid var(--line)}
 .qm{min-width:0;flex:1}
-.qn{font-weight:600;overflow-wrap:anywhere}
+.qn{font-weight:600;font-size:16px;overflow-wrap:anywhere}
 .qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:12px;color:var(--mute)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
 .pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sc)}
 .qw{flex:none;min-width:70px;text-align:right;position:relative}
-.qw b{font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.qw b{font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1;color:var(--wc,var(--ink))}
 .qw small{font-size:12px;color:var(--mute);margin-left:3px}
 .qw .nd{font-size:14px;font-weight:600;color:var(--mute)}
 .qw .sw{font-size:14px;font-weight:700;color:var(--sc)}
 .qmb{height:4px;border-radius:2px;background:var(--seg);margin-top:7px;overflow:hidden}
-.qmb i{display:block;height:100%;background:var(--ink);opacity:.5}
+.qmb i{display:block;height:100%;background:var(--wc,var(--ink));opacity:.7}
+.qw.lo{--wc:var(--st-ok)}.qw.mid{--wc:var(--st-oth)}.qw.hi{--wc:var(--st-down)}
 .qempty{padding:18px 16px;color:var(--mute);font-size:14px}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .qchips button{padding:7px 12px;border-radius:16px;background:var(--seg);font-size:13px;font-weight:600}
@@ -258,7 +262,8 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .bd .ds{font-size:11px;opacity:.82;line-height:1.25}
 .tabs button{font-size:10.5px}
 .trow .tm span.tx{color:var(--mute)}
-.qpark .hrs{color:var(--acc);font-weight:600}
+.qpark .hrs{color:var(--mute)}
+.qpark .hrs.on{color:var(--acc);font-weight:600}
 .tabs{transform:translateZ(0)}
 .tabs button{white-space:nowrap}
 .hsec{font-size:13px;color:var(--mute);margin:16px 4px 6px;display:block}
@@ -278,15 +283,15 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qfx[hidden]{display:none}
 .qfx i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--seg);border-top-color:var(--acc);animation:qspin .7s linear infinite}
 @keyframes qpop{from{opacity:0;transform:translate(-50%,-10px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
-.fx .qrow,.fx .cc{position:relative;overflow:hidden}
-.fx .qrow::after,.fx .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--acc) 26%,transparent) 50%,transparent 75%);transform:translateX(-110%);animation:qshim 1.1s ease-in-out 1 both;animation-delay:calc(var(--d,0)*45ms)}
+.fx .qrow,.fx .cc,.fx .qhx{position:relative;overflow:hidden}
+.fx .qrow::after,.fx .cc::after,.fx .qhx::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--acc) 26%,transparent) 50%,transparent 75%);transform:translateX(-110%);animation:qshim 1.1s ease-in-out 1 both;animation-delay:calc(var(--d,0)*45ms)}
 @keyframes qshim{to{transform:translateX(110%)}}
-@media (prefers-reduced-motion:reduce){.fx .qrow::after,.fx .cc::after,.qfx i{animation:none}.qfx{animation:none}}
+@media (prefers-reduced-motion:reduce){.fx .qrow::after,.fx .cc::after,.fx .qhx::after,.qfx i{animation:none}.qfx{animation:none}}
 @keyframes qspin{to{transform:rotate(360deg)}}
 @keyframes qsweep{from{transform:translateX(-100%)}to{transform:translateX(265%)}}
 @keyframes qrise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.qin .qrow,.qin .cc,.qin .qhd{animation:qrise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*22ms)}
-@media (prefers-reduced-motion:reduce){.qpark .rs,.qpark.ld::after{animation:none}.qin .qrow,.qin .cc,.qin .qhd{animation:none}}
+.qin .qrow,.qin .cc,.qin .qhd,.qin .qhx{animation:qrise .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*22ms)}
+@media (prefers-reduced-motion:reduce){.qpark .rs,.qpark.ld::after{animation:none}.qin .qrow,.qin .cc,.qin .qhd,.qin .qhx{animation:none}}
 .trow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
 .trow .fl{font-size:24px;flex:none;line-height:1}
@@ -295,7 +300,60 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .trow .tm span{display:block;font-size:12px;color:var(--mute);margin-top:1px;overflow-wrap:anywhere}
 .trow .tm span.on{color:var(--acc);font-weight:700}
 .tlog{flex:none;padding:7px 12px;border-radius:14px;background:var(--acc);color:var(--on);font-size:13px;font-weight:700}
+.tpill{flex:none;padding:4px 10px;border-radius:12px;background:var(--seg);color:var(--mute);font-size:12px;font-weight:700;white-space:nowrap}
+.tpill.s{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
 .scode{font:600 15px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.5px;text-align:center;margin:10px 0 0;padding:12px;border-radius:12px;background:var(--card);-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+/* ===== Shared summary card, same look as the Coasters page ===== */
+.hx{margin:12px 0}
+.hx .n{font-size:72px}
+.hx .l{margin-top:6px;font-weight:600;color:#fff}
+.hx .l2{font-size:14px;color:#aab4cf;margin-top:2px;overflow-wrap:anywhere}
+.hx .bar{background:rgba(255,255,255,.16);margin-top:16px;height:8px}
+.hx .bar i{background:#fff}
+.hx-st{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:13px;color:#aab4cf}
+.hx-st b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hx-st:empty{display:none}
+.cp{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:18px 20px 16px}
+.cp .n{grid-row:1/3;font-size:58px;letter-spacing:-2px;line-height:1}
+.cp .l{margin-top:0;align-self:end}
+.cp .l2{margin-top:2px;align-self:start}
+.cp .bar{grid-column:1/-1;margin-top:14px}
+.cp .hx-st{grid-column:1/-1}
+/* ===== Home ===== */
+.cd{min-height:116px}
+.hco{display:block;width:100%;text-align:left;margin-top:12px;background:var(--card);border-radius:20px;padding:14px 16px}
+.hco-t{display:flex;align-items:center;gap:12px}
+.hco-i{flex:none;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.hco-i svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hco-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hco-n b{font-size:17px}
+.hco-n small{font-size:13px;color:var(--mute)}
+.hco-p{flex:none;font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.hco .bar{margin-top:12px;height:8px}
+.chd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chd span{font-size:13px;color:var(--mute)}
+/* ===== Park Log ===== */
+.lgh{display:flex;align-items:center;gap:10px;margin:20px 4px 8px}
+.lgh:first-child{margin-top:12px}
+.lgh .fl{font-size:22px;line-height:1;flex:none}
+.lgh b{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}
+.lgh .c{flex:none;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lgh .c.d{color:var(--st-ok);font-weight:600}
+#list .list{margin-top:0}
+#list .row{gap:2px;padding:6px 10px 6px 2px;min-height:64px}
+#list .nm{padding:4px 4px 4px 0}
+#list .nm small{margin-top:1px}
+#list .cal{width:34px;height:34px;border-radius:17px;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;margin-right:2px}
+#list .cal svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#list .pm{width:40px;height:40px;border-radius:20px;font-size:25px}
+#list .cnt{min-width:28px;font-size:21px;color:var(--acc)}
+#list .cnt.z{color:var(--mute);font-weight:500}
+/* ===== Trophies ===== */
+.hx-st span{min-width:0}
+@media (max-width:501px){.tg .bd:last-child:nth-child(odd){grid-column:1/-1}}
+/* ===== Queue Times ===== */
+.qhx .n{display:flex;align-items:baseline;gap:6px}
+.qhx .n small{font-size:22px;font-weight:700;letter-spacing:0;color:#aab4cf}
 /* ===== Coasters ===== */
 .co-h{margin-top:4px}
 .co-h .n{font-size:72px}
@@ -365,12 +423,13 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
     <div class="msg" id="cMsg"></div>
   </div>
   <p class="sub" id="rl"></p>
-  <div class="hero"><div class="n" id="tv">0</div><div class="l">Total visits</div></div>
+  <div class="hero hx"><div class="n" id="tv">0</div><div class="l">Total visits</div><div class="hx-st" id="hst"></div></div>
   <div class="grid">
     <div class="cd c1"><div class="l">Unique parks</div><div class="n" id="up">0</div></div>
     <div class="cd c2"><div class="l">Top visited park</div><div><div class="t" id="tp">–</div><small id="tpn"></small></div></div>
   </div>
-  <div class="cc"><h3>Visits by country</h3><div id="by"></div></div>
+  <button class="hco" id="hco" data-t="coast"></button>
+  <div class="cc"><div class="chd"><h3>Visits by country</h3><span id="byn"></span></div><div id="by"></div></div>
   <div class="th"><h3>Achievements</h3><button class="lnk" data-t="trophies" id="trl"></button></div>
   <div class="tr" id="tr"></div>
   <div class="th"><h3>Notifications<span class="nh" id="nc"></span></h3><button class="lnk" data-nclr id="nclr" hidden>Clear all</button></div>
@@ -379,11 +438,12 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 
 <section class="page wrap" id="pLog" hidden>
   <div class="top"><h1>Park Log</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="hero hx cp" id="lsum"></div>
   <div class="srch"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" type="search" placeholder="Search parks" autocomplete="off" autocorrect="off"></div>
   <div class="pills" id="cf"></div>
   <div class="subf" id="cf2" hidden></div>
   <p class="sub" id="lc"></p>
-  <div class="list" id="list"></div>
+  <div id="list"></div>
   <button class="add" id="addbtn">Add custom park</button>
 </section>
 
@@ -400,7 +460,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 
 <section class="page wrap" id="pTr" hidden>
   <div class="top"><h1>Trophies</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
-  <div class="tsum" id="tsum"></div>
+  <div class="hero hx cp" id="tsum"></div>
   <div class="pills" id="stP"></div>
   <div class="pills" id="catP" style="margin-top:6px"></div>
   <div id="tgw"></div>
@@ -805,16 +865,25 @@ function home(){
   $("range").innerHTML=rng().map(function(k){return '<button data-r="'+k[0]+'" class="'+(k[0]===range?"on":"")+'">'+k[1]+'</button>'}).join("");
   $("crp").hidden=range!=="custom";
   $("rl").textContent=periodLabel();
-  var tot=0,up=0,top=null,topN=0,topLast=0,by={};
+  var tot=0,up=0,top=null,topN=0,topLast=0,by={},dd={};
   S.parks.forEach(function(p){
     var a=vis(p.id),n=a.length;tot+=n;if(n){up++;by[p.c]=(by[p.c]||0)+n}
+    a.forEach(function(t){dd[sod(new Date(t))]=1});
     var l=n?Math.max.apply(null,a):0;
     if(n>topN||(n&&n===topN&&l>topLast)){top=p;topN=n;topLast=l}
   });
   $("tv").textContent=tot;$("tv").setAttribute("data-cnt",tot);$("up").textContent=up;$("up").setAttribute("data-cnt",up);
   $("tp").textContent=top?top.n:"No visits yet";
-  $("tpn").innerHTML=top?'<span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
-  var cs=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=cs.length?by[cs[0]]:1;
+  $("tpn").innerHTML=top?FL[top.c]+' <span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
+  var cs=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=cs.length?by[cs[0]]:1,nd=Object.keys(dd).length;
+  $("hst").innerHTML=tot?'<span><b>'+cs.length+'</b> '+(cs.length===1?"country":"countries")+'</span><span><b>'+nd+'</b> '+(nd===1?"day":"days")+' at parks</span>':"";
+  $("byn").textContent=cs.length?cs.length+(cs.length===1?" country":" countries"):"";
+  var CM=coAll(),ct=0,cd=0;Object.keys(CM).forEach(function(k){var st=coStat(CM[k]);ct+=st.tot;cd+=st.d});
+  var cp=ct?Math.round(cd/ct*100):0;
+  $("hco").innerHTML='<span class="hco-t"><span class="hco-i"><svg viewBox="0 0 24 24"><path d="M2.5 20c3 0 3.5-12 7-12s3 9 6 9 2-3.5 5.5-3.5"/><rect x="6.5" y="3.5" width="6" height="3.5" rx="1.5" transform="rotate(-8 9.5 5.25)"/><path d="M2.5 22h19"/></svg></span>'+
+    '<span class="hco-n"><b>Coasters</b><small>'+(cd?cd+" of "+ct+" ridden":"Start your count · "+ct+" coasters")+'</small></span>'+
+    (cd?'<span class="hco-p">'+cp+'%</span>':'')+'<svg class="co-cv" viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg></span>'+
+    '<div class="bar"><i style="width:'+cp+'%;background:var(--acc)"></i></div>';
   $("by").innerHTML=cs.length?cs.map(function(c){
     return '<div class="cr"><span class="f">'+FL[c]+'</span><div><div class="nm2">'+CN[c]+'</div><div class="bar"><i style="width:'+(by[c]/mx*100)+'%;background:'+CC[c]+'"></i></div></div><b data-cnt="'+by[c]+'">'+by[c]+'</b></div>';
   }).join(""):'<div class="empty">No visits in this period.</div>';
@@ -839,23 +908,37 @@ function log(){
     return !nq||norm(p.n).indexOf(nq)>=0;
   });
   $("lc").textContent=ps.length+(ps.length===1?" park":" parks");
-  $("list").innerHTML=ps.map(function(p){
+  var nv=0,tv=0,cs={};
+  ps.forEach(function(p){var n=(S.visits[p.id]||[]).length;tv+=n;if(n){nv++;cs[p.c]=1}});
+  var pct=ps.length?Math.round(nv/ps.length*100):0,ncn=Object.keys(cs).length;
+  $("lsum").innerHTML='<div class="n" data-cnt="'+nv+'">'+nv+'</div><div class="l">'+(nv===1?"Park":"Parks")+' visited</div><div class="l2">of '+ps.length+' '+(ps.length===1?"park":"parks")+(cty?" in "+CN[cty]:reg?" in Europe":"")+(fav?" · favorites":"")+(nq?" · matching search":"")+' · '+pct+'%</div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hx-st"><span><b>'+tv+'</b> '+(tv===1?"visit":"visits")+' in total</span><span><b>'+ncn+'</b> '+(ncn===1?"country":"countries")+'</span></div>';
+  function row(p){
     var a=S.visits[p.id]||[],n=a.length,sub=[];
-    if(!cty)sub.push(FL[p.c]+" "+CN[p.c]);
     if(n)sub.push("Last "+fmt(Math.max.apply(null,a),1));
     if(p.x)sub.push("Custom");
     var f=S.favs.indexOf(p.id)>=0,i=esc(p.id);
     return '<div class="row"><button class="st'+(f?" on":"")+'" data-f="'+i+'" aria-label="'+(f?"Remove from":"Add to")+' favorites">⭐</button>'+
-    '<button class="nm" data-d="'+i+'">'+esc(p.n)+(sub.length?'<small>'+sub.join(" · ")+'</small>':'')+'</button>'+
-    '<button class="cal" data-d="'+i+'" aria-label="Visit dates for '+esc(p.n)+'">📅</button>'+
+    '<button class="nm" data-d="'+i+'">'+esc(p.n)+(sub.length?'<small>'+esc(sub.join(" · "))+'</small>':'')+'</button>'+
+    '<button class="cal" data-d="'+i+'" aria-label="Visit dates for '+esc(p.n)+'"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>'+
     '<button class="pm m" data-m="'+i+'" aria-label="Remove latest visit to '+esc(p.n)+'"'+(n?"":" disabled")+'>−</button>'+
     '<div class="cnt'+(n?"":" z")+'">'+n+'</div>'+
     '<button class="pm p" data-p="'+i+'" aria-label="Log a visit to '+esc(p.n)+' today">+</button></div>';
-  }).join("")||'<div class="row"><div class="nm">'+(fav&&!q&&!reg&&!cty?"No favorites yet. Tap a ⭐ to pin a park.":"No parks match these filters.")+'</div></div>';
+  }
+  var gk=Object.keys(CN).filter(function(c){return ps.some(function(p){return p.c===c})});
+  ps.forEach(function(p){if(gk.indexOf(p.c)<0)gk.push(p.c)});
+  $("list").innerHTML=gk.map(function(c){
+    var l=ps.filter(function(p){return p.c===c}),v=l.filter(function(p){return (S.visits[p.id]||[]).length>0}).length;
+    return '<div class="lgh"><span class="fl">'+(FL[c]||"🏳️")+'</span><b>'+esc(CN[c]||c)+'</b><span class="c'+(v===l.length?" d":"")+'">'+(v===l.length&&l.length>1?"✓ ":"")+v+' of '+l.length+' visited</span></div><div class="list">'+l.map(row).join("")+'</div>';
+  }).join("")||'<div class="co-empty">'+(fav&&!q&&!reg&&!cty?"No favorites yet. Tap a ⭐ to pin a park.":"No parks match these filters.")+'</div>';
 }
 function trophies(){
   var B=badges(),done=B.filter(function(b){return b.d}).length,avg=Math.round(B.reduce(function(s,b){return s+b.pct},0)/B.length*100);
-  $("tsum").innerHTML='<div><b>'+done+' of '+B.length+' unlocked</b><span>'+avg+'% overall completion</span></div><div class="bar" style="margin:0"><i style="width:'+avg+'%;background:var(--acc)"></i></div>';
+  var lat=B.filter(function(b){return b.d&&b.w}).sort(function(a,b){return b.w-a.w})[0],nxt=B.filter(function(b){return !b.d}).sort(function(a,b){return b.pct-a.pct||a.ord-b.ord})[0],cc={};
+  B.forEach(function(b){var o=cc[b.cat]||(cc[b.cat]={d:0,t:0});o.t++;if(b.d)o.d++});
+  $("tsum").innerHTML='<div class="n" data-cnt="'+done+'">'+done+'</div><div class="l">'+(done===1?"Trophy":"Trophies")+' unlocked</div><div class="l2">of '+B.length+' · '+avg+'% overall completion</div>'+
+    '<div class="bar"><i style="width:'+avg+'%"></i></div>'+
+    '<div class="hx-st">'+(lat?'<span>Latest <b>'+lat.i+' '+lat.n+'</b></span>':'')+(nxt?'<span>Next up <b>'+nxt.i+' '+nxt.n+' · '+Math.round(nxt.pct*100)+'%</b></span>':'')+'</div>';
   var st=[["all","All Achievements"],["unl","Unlocked"],["lock","Locked"],["prog","In Progress"]];
   $("stP").innerHTML=st.map(function(x){return '<button data-ts="'+x[0]+'" class="'+(x[0]===ts?"on":"")+'">'+x[1]+'</button>'}).join("");
   $("catP").innerHTML=[["all","All categories"]].concat(CATS.map(function(c){return [c,c]})).map(function(x){return '<button data-tc="'+x[0]+'" class="'+(x[0]===tc?"on":"")+'">'+x[1]+'</button>'}).join("");
@@ -867,9 +950,8 @@ function trophies(){
   if(!L.length){$("tgw").innerHTML='<div class="empty">No achievements match these filters.</div>';return}
   var h="",lc="";
   L.forEach(function(b){
-    if(tc==="all"&&b.cat!==lc){if(lc)h+='</div>';lc=b.cat;h+='<h4 class="gh">'+lc+'</h4><div class="tg">'}
-    else if(tc!=="all"&&!h)h='<div class="tg">';
-    h+=card(b,true);
+    if(b.cat!==lc){if(lc)h+='</div>';lc=b.cat;h+='<h4 class="gh">'+lc+'<span>'+cc[lc].d+' of '+cc[lc].t+' unlocked</span></h4><div class="tg">'}
+    h+=card(b);
   });
   $("tgw").innerHTML=h+'</div>';
 }
@@ -883,7 +965,7 @@ function render(){
   if(chg){
     var pg=$({home:"pHome",log:"pLog",trophies:"pTr",queue:"pQt",coast:"pCo"}[tab]);
     if(!RM()){pg.classList.remove("enter");void pg.offsetWidth;pg.classList.add("enter");pg.addEventListener("animationend",function f(){pg.classList.remove("enter");pg.removeEventListener("animationend",f)});
-      if(tab==="home"||tab==="trophies"||tab==="coast")runAnim(pg)}
+      if(tab==="home"||tab==="trophies"||tab==="coast"||tab==="log")runAnim(pg)}
   }
 }
 function RM(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
@@ -1494,8 +1576,8 @@ function qUpdates(items){
   [["DOWN","Down"],["REFURBISHMENT","Under refurbishment"],["CLOSED","Closed"],["OTHER","Other status"]].forEach(function(g){
     var l=bad.filter(function(i){return skey(i)===g[0]}).sort(byName);if(!l.length)return;
     var cut=l.length>5&&!Q.exp[g[0]],sh=cut?l.slice(0,5):l;
-    h+='<div class="qg"><div class="qgh" style="--sc:'+SC[g[0]]+'"><i></i>'+g[1]+' ('+l.length+')</div>'+
-    sh.map(function(i){return '<div class="qi"><b>'+esc(i.name)+'</b>'+(g[0]==="OTHER"?'<span>'+esc(slabel(i))+'</span>':"")+'</div>'}).join("")+
+    h+='<div class="qg" style="--sc:'+SC[g[0]]+'"><div class="qgh"><i></i>'+g[1]+' ('+l.length+')</div><div class="qnm">'+
+    sh.map(function(i){return '<span class="qi"><b>'+esc(i.name)+'</b>'+(g[0]==="OTHER"?'<span>'+esc(slabel(i))+'</span>':"")+'</span>'}).join("")+'</div>'+
     (l.length>5?'<button class="lnk" data-qexp="'+g[0]+'">'+(cut?"Show all "+l.length:"Show fewer")+'</button>':"")+'</div>';
   });
   return h+'</div>';
@@ -1503,7 +1585,7 @@ function qUpdates(items){
 function qRender(){
   if(tab!=="queue")return;
   var p=Q.pref;if(p.parkId)qHoursLoad(p.parkId);
-  $("qpark").innerHTML=p.parkId?'<span><small>Park</small><b>'+esc(p.parkName)+'</b>'+(p.destName&&p.destName!==p.parkName?'<small>'+esc(p.destName)+'</small>':"")+(qHoursLine(p.parkId)?'<small class="hrs">'+esc(qHoursLine(p.parkId))+'</small>':"")+'</span><span class="chg">Change</span>':'<span><b>Choose a park</b><small>Search every park on ThemeParks.wiki</small></span><span class="chg">Select</span>';
+  $("qpark").innerHTML=p.parkId?'<span><small>Park</small><b>'+esc(p.parkName)+'</b>'+(p.destName&&p.destName!==p.parkName?'<small>'+esc(p.destName)+'</small>':"")+(qHoursLine(p.parkId)?'<small class="hrs'+(/\d\d:\d\d–\d\d:\d\d/.test(qHoursLine(p.parkId))?" on":"")+'">'+esc(qHoursLine(p.parkId))+'</small>':"")+'</span><span class="chg">Change</span>':'<span><b>Choose a park</b><small>Search every park on ThemeParks.wiki</small></span><span class="chg">Select</span>';
   var h="";
   if(!p.parkId){
     h='<div class="qwel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><h2>Live waiting times</h2><p>Select a theme park to see its current waits, which attractions are down and when the data was last updated.</p><button class="btn" data-qopen>Choose a park</button></div>';
@@ -1524,12 +1606,18 @@ function qLiveHTML(){
   if(!items.length&&!tsh.length){
     return h+'<div class="cc"><h3>No attraction data</h3><p class="qnote">ThemeParks.wiki isn’t reporting any live attractions for this park right now'+(Q.live.other?" ("+Q.live.other+" other entries such as shows or restaurants were returned)":"")+'. This is different from the attractions being closed.</p></div>';
   }
-  h+=qUpdates(items);
   var ops=items.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
+  if(items.length){
+    var nop=items.filter(function(i){return i.status==="OPERATING"}).length,ndn=items.filter(function(i){return i.status==="DOWN"}).length,ncl=items.filter(function(i){return fk(i)==="CLOSED"}).length,not=items.length-nop-ndn-ncl;
+    var lw=ops.slice().sort(function(a,b){return (b.wait-a.wait)||byName(a,b)})[0],av=ops.length?Math.round(ops.reduce(function(s,i){return s+i.wait},0)/ops.length):0;
+    h+='<div class="hero hx cp qhx">'+(lw?'<div class="n"><span data-cnt="'+lw.wait+'">'+lw.wait+'</span><small>min</small></div><div class="l">Longest wait</div><div class="l2">'+esc(lw.name)+'</div>':'<div class="n">–</div><div class="l">No wait times reported</div>')+
+      '<div class="hx-st"><span><b>'+nop+'</b> operating</span>'+(ndn?'<span><b>'+ndn+'</b> down</span>':'')+(ncl?'<span><b>'+ncl+'</b> closed</span>':'')+(not?'<span><b>'+not+'</b> other</span>':'')+(ops.length>1?'<span><b>'+av+'</b> min average</span>':'')+'</div></div>';
+  }
+  h+=qUpdates(items);
   var showView=tsh.length&&Q.pref.view==="show";
   if(tsh.length)h+='<div class="pills" style="margin-top:14px">'+[["attr","Attractions "+items.length],["show","Shows "+tsh.length]].map(function(x){return '<button data-qv="'+x[0]+'" class="'+((showView?"show":"attr")===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(showView)return h+qShowsHTML();
-  h+='<div class="pills" style="margin-top:6px">'+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var sp='<div class="pills" style="margin:0 0 8px">'+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   var l=items.slice(),asc=Q.pref.sort==="asc";
   var mx=ops.reduce(function(m,i){return Math.max(m,i.wait)},0);
   l.sort(function(a,b){
@@ -1539,7 +1627,7 @@ function qLiveHTML(){
     var ao=a.status==="OPERATING"?0:1,bo=b.status==="OPERATING"?0:1;
     return (ao-bo)||byName(a,b);
   });
-  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(l.length===1?" attraction":" attractions")+'</span></div><div class="list" style="margin-top:0">';
+  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(l.length===1?" attraction":" attractions")+'</span></div>'+sp+'<div class="list" style="margin-top:0">';
   h+=l.length?l.map(function(i){
     var right;
     if(i.status==="OPERATING")right=i.wait!==null?'<b data-cnt="'+i.wait+'">'+i.wait+'</b><small>min</small>'+(TR[i.id]==="dn"?'<i class="ar dn" role="img" aria-label="Shorter than the previous update"><svg viewBox="0 0 12 12"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></i>':TR[i.id]==="up"?'<i class="ar up" role="img" aria-label="Longer than the previous update"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg></i>':"")+(mx>0?'<div class="qmb"><i style="width:'+Math.round(i.wait/mx*100)+'%"></i></div>':""):'<span class="nd">No data</span>';
@@ -1547,7 +1635,7 @@ function qLiveHTML(){
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
     var ageM=i.status==="OPERATING"&&i.wait!==null&&i.upd?Math.round((Date.now()-i.upd)/6e4):0,old=ageM>30;
-    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(i.name)+'</div><div class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(old?'<span class="chip old">Data '+(ageM<60?ageM+" min":Math.floor(ageM/60)+" h")+' old</span>':"")+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</div></div><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(old?" stale":"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(i.name)+'</div><div class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(old?'<span class="chip old">Data '+(ageM<60?ageM+" min":Math.floor(ageM/60)+" h")+' old</span>':"")+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</div></div><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(old?" stale":"")+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
@@ -1568,8 +1656,8 @@ function tHome(){
   var sh=texp?l:l.slice(0,3);
   $("tl").innerHTML=sh.map(function(t){
     var p=S.parks.filter(function(x){return x.id===t.p})[0],n=tripDays(t.d);
-    var when=n===0?"Today":n===1?"Tomorrow":"In "+n+" days",dt=pd(t.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-    return '<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="'+(n<=1?"on":"")+'">'+when+' · '+dt+(t.n?' · '+esc(t.n):"")+'</span>'+(tripLine(t)?'<span class="tx">'+esc(tripLine(t))+'</span>':"")+'</div>'+(n===0?'<button class="tlog" data-tlog="'+esc(t.id)+'">Log visit</button>':"")+'<button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>';
+    var when=n===1?"Tomorrow":"In "+n+" days",dt=pd(t.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    return '<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="'+(n===0?"on":"")+'">'+(n===0?"Today · ":"")+dt+(t.n?' · '+esc(t.n):"")+'</span>'+(tripLine(t)?'<span class="tx">'+esc(tripLine(t))+'</span>':"")+'</div>'+(n===0?'<button class="tlog" data-tlog="'+esc(t.id)+'">Log visit</button>':'<span class="tpill'+(n===1?" s":"")+'">'+when+'</span>')+'<button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>';
   }).join("")+(l.length>3?'<button class="lnk" data-tmore>'+(texp?"Show fewer":"Show all "+l.length)+'</button>':"");
 }
 function parkOpts(){
