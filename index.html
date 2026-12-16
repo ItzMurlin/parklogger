@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Park Log</title>
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Trophies pages. Home shows stats for this month, last month, current or previous year or a custom date range, plus a days-since-last-visit card and achievements. Park Log has search, favorites, a Europe region filter and country filters; Trophies lets you sort and filter achievements. Queue Times shows live attraction waits and park status from ThemeParks.wiki. Styled like a native iOS app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Park Log">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111;--mute:#6e6e73;--line:#e3e3e8;--seg:#e3e3e8;--minus:#ececf0;--acc:#ff5a36;--navy:#14213d;--teal:#0f8b8d;--g:#30d158;--y:#ffcc00;--r:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989f;--line:#2c2c2e;--seg:#2c2c2e;--minus:#2c2c2e;--navy:#26304f;--teal:#0b6f71;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989f;--line:#2c2c2e;--seg:#2c2c2e;--minus:#2c2c2e;--navy:#26304f;--teal:#0b6f71;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.page[hidden],[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 12px}
+h1{font-size:32px;letter-spacing:-.6px;margin:0;font-weight:800;min-width:0;overflow-wrap:anywhere}
+h1 button{font:inherit;letter-spacing:inherit;text-align:left;border-bottom:2px dashed var(--line);padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.gear{flex:none;width:40px;height:40px;border-radius:20px;background:var(--seg);font-size:20px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;padding:8px 14px;border-radius:20px;background:var(--seg);font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.pills button.on{background:var(--ink);color:var(--bg)}
+.sub{font-size:13px;color:var(--mute);margin:10px 4px 0}
+.crp{background:var(--card);border-radius:16px;padding:12px 14px 14px;margin-top:10px}
+.crp label{display:block;font-size:13px;color:var(--mute);margin:10px 4px 6px}
+.crp .two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.crp .pills{padding:0}
+.crp input,.crp select{background:var(--bg)}
+.streak{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--mute)}
+.dot.g{background:var(--g);box-shadow:0 0 0 5px color-mix(in srgb,var(--g) 25%,transparent)}
+.dot.y{background:var(--y);box-shadow:0 0 0 5px color-mix(in srgb,var(--y) 28%,transparent)}
+.dot.r{background:var(--r);box-shadow:0 0 0 5px color-mix(in srgb,var(--r) 25%,transparent)}
+.streak .sn{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums;min-width:30px}
+.streak .stt{font-weight:600;font-size:15px}
+.streak small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.hero{margin:12px 0 12px;background:var(--navy);color:#fff;border-radius:22px;padding:22px 22px 20px;position:relative;overflow:hidden}
+.hero .n{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:.95;font-variant-numeric:tabular-nums}
+.hero .l{font-size:15px;color:#aab4cf;margin-top:8px}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;border:18px solid rgba(255,255,255,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cd{border-radius:20px;padding:16px;color:#fff;min-height:128px;display:flex;flex-direction:column;justify-content:space-between}
+.cd .l{font-size:13px;font-weight:600;opacity:.85}
+.cd .n{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.cd .t{font-size:21px;font-weight:800;line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.3px}
+.cd small{font-size:13px;opacity:.85}
+.c1{background:var(--acc)}.c2{background:var(--teal)}
+.cc{margin-top:12px;background:var(--card);border-radius:20px;padding:16px}
+.cc h3,.th h3{margin:0;font-size:17px}
+.cr{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:10px;margin-top:12px}
+.cr span.f{font-size:22px}
+.cr .nm2{font-size:14px;font-weight:600;margin-bottom:5px}
+.bar{height:10px;border-radius:5px;background:var(--seg);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .25s}
+.cr b{font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:14px;margin-top:10px}
+.th{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.lnk{color:var(--acc);font-size:14px;font-weight:600}
+.tr{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none}
+.tr::-webkit-scrollbar{display:none}
+.bd{flex:none;width:136px;border-radius:18px;padding:14px 12px;background:var(--bc);color:#fff;display:flex;flex-direction:column;gap:4px;min-height:156px}
+.bd .i{font-size:34px;line-height:1.1}
+.bd b{font-size:15px;line-height:1.15}
+.bd .cat{font-size:11px;opacity:.8}
+.bd small{font-size:12px;opacity:.9;margin-top:auto;line-height:1.3}
+.bd .pb{height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:6px}
+.bd .pb i{display:block;height:100%;background:#fff;border-radius:3px}
+.bd.lock{background:var(--card);color:var(--mute)}
+.bd.lock .i{filter:grayscale(1);opacity:.5}
+.bd.lock b{color:var(--ink)}
+.bd.lock .pb{background:var(--seg)}
+.bd.lock .pb i{background:var(--bc)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tg .bd{width:auto}
+.gh{margin:18px 4px 8px;font-size:15px;color:var(--mute)}
+.tsum{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.tsum div{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.tsum b{font-size:20px}.tsum span{font-size:13px;color:var(--mute)}
+.chev{width:10px;height:10px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;vertical-align:-1px}
+.chev.open{transform:rotate(90deg)}
+.subf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 18px;padding-left:12px;border-left:2px solid var(--line)}
+.subf button{padding:6px 12px;border-radius:16px;background:var(--seg);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.subf button.on{background:var(--ink);color:var(--bg)}
+.srch{position:relative;margin-bottom:10px}
+.srch svg{position:absolute;left:11px;top:50%;margin-top:-8px;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.srch input{background:var(--seg);border:0;border-radius:10px;padding:10px 12px 10px 34px}
+.list{background:var(--card);border-radius:14px;overflow:hidden;margin-top:12px}
+.row{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 6px;min-height:68px}
+.row+.row{border-top:1px solid var(--line)}
+.st{flex:none;width:34px;height:40px;font-size:19px;filter:grayscale(1);opacity:.3}
+.st.on{filter:none;opacity:1}
+.nm{flex:1;min-width:0;font-weight:600;text-align:left;overflow-wrap:anywhere;padding:4px 0}
+.nm small{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px}
+.cal{flex:none;width:36px;height:36px;border-radius:18px;background:var(--seg);font-size:16px}
+.cnt{flex:none;min-width:30px;text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.cnt.z{color:var(--mute);font-weight:500}
+.pm{flex:none;width:46px;height:46px;border-radius:23px;font-size:28px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.pm:active{transform:scale(.9)}
+.pm.m{background:var(--minus)}.pm.m:disabled{opacity:.35}
+.pm.p{background:var(--acc);color:#fff}
+.add{display:block;width:100%;margin-top:14px;padding:15px;border-radius:14px;background:var(--card);color:var(--acc);font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:3}
+.tabs button{flex:1;max-width:200px;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--acc)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.shade.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.shade{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 12px;font-size:22px}
+.sheet label{display:block;font-size:13px;color:var(--mute);margin:12px 4px 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
+.btn{display:block;width:100%;margin-top:10px;padding:14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;text-align:center}
+.btn.g{background:var(--seg);color:var(--ink)}
+.msg{font-size:13px;color:var(--mute);margin:8px 4px 0;min-height:18px}
+.cust,.hv{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:15px;background:var(--card)}
+.cust{padding:8px 4px;background:none}
+.hv+.hv{border-top:1px solid var(--line)}
+.hvs{border-radius:12px;overflow:hidden}
+.cust button,.hv button{color:#e5352b;font-size:14px;font-weight:600}
+#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:#1c1c1e;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:6;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+:root{--st-ok:#1a8f3c;--st-down:#d92d20;--st-closed:#6e6e73;--st-ref:#7a4bd8;--st-oth:#b26a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--st-ok:#30d158;--st-down:#ff6961;--st-closed:#98989f;--st-ref:#b794f6;--st-oth:#ffcc00}}
+:root[data-theme="dark"]{--st-ok:#30d158;--st-down:#ff6961;--st-closed:#98989f;--st-ref:#b794f6;--st-oth:#ffcc00}
+.qpark{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.qpark>span:first-child{min-width:0;display:flex;flex-direction:column;gap:2px}
+.qpark b{font-size:20px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.qpark small{font-size:12px;color:var(--mute)}
+.qpark .chg{flex:none;color:var(--acc);font-weight:600;font-size:15px}
+.qwel{background:var(--card);border-radius:20px;padding:30px 22px;text-align:center}
+.qwel svg{width:54px;height:54px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.qwel h2{margin:12px 0 6px;font-size:22px;letter-spacing:-.4px}
+.qwel p{margin:0 auto;color:var(--mute);font-size:15px;max-width:34ch}
+.qwel .btn{max-width:280px;margin:18px auto 0}
+.qload{background:var(--card);border-radius:20px;padding:22px;color:var(--mute);font-size:15px}
+.qload i{display:block;height:14px;border-radius:7px;background:var(--seg);margin-top:14px;animation:qp 1.2s ease-in-out infinite}
+.qload i:nth-child(3){width:70%}.qload i:nth-child(4){width:85%}
+@keyframes qp{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.qload i{animation:none}}
+.qerrc{background:var(--card);border-radius:20px;padding:20px}
+.qerrc b{display:block;font-size:17px;margin-bottom:6px}
+.qerrc p{margin:0;color:var(--mute);font-size:14px}
+.qbar{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 4px 10px}
+.qrf{color:var(--acc);font-weight:600;font-size:14px;padding:4px 0}
+.qrf:disabled{opacity:.4}
+.qwarn{background:color-mix(in srgb,var(--st-oth) 16%,var(--card));border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.qok{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;font-weight:600}
+.qnote{font-size:13px;color:var(--mute);margin:8px 0 0}
+.qg{margin-top:14px}
+.qgh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sc)}
+.qgh i{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.qi{display:flex;flex-direction:column;gap:2px;padding:8px 0 0 17px;font-size:14px}
+.qi span{color:var(--mute);font-size:13px}
+.qg .lnk{margin:8px 0 0 17px;font-size:13px}
+.qsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.qsum>div{background:var(--card);border-radius:16px;padding:12px 14px;min-width:0}
+.qsum small{display:block;font-size:12px;color:var(--mute)}
+.qsum b{font-size:26px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.qsum span{display:block;font-size:13px;overflow-wrap:anywhere;margin-top:2px}
+.qhd{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px}
+.qhd b{font-size:20px;letter-spacing:-.3px}.qhd span{font-size:13px;color:var(--mute)}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:50px}
+.qrow+.qrow{border-top:1px solid var(--line)}
+.qm{min-width:0;flex:1}
+.qn{font-weight:600;overflow-wrap:anywhere}
+.qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:12px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sc)}
+.qw{flex:none;min-width:70px;text-align:right;position:relative}
+.qw b{font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.qw small{font-size:12px;color:var(--mute);margin-left:3px}
+.qw .nd{font-size:14px;font-weight:600;color:var(--mute)}
+.qw .sw{font-size:14px;font-weight:700;color:var(--sc)}
+.qmb{height:4px;border-radius:2px;background:var(--seg);margin-top:7px;overflow:hidden}
+.qmb i{display:block;height:100%;background:var(--ink);opacity:.5}
+.qempty{padding:18px 16px;color:var(--mute);font-size:14px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qchips button{padding:7px 12px;border-radius:16px;background:var(--seg);font-size:13px;font-weight:600}
+.qres{background:var(--card);border-radius:12px;overflow:hidden;margin-top:10px}
+.qres>button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;min-height:54px}
+.qres>button+button{border-top:1px solid var(--line)}
+.qres small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.qres em{font-style:normal;font-size:11px;font-weight:700;color:var(--acc);flex:none}
+.qres .qe{padding:14px;font-size:14px;color:var(--mute)}
+.qres .qe button{color:var(--acc);font-weight:600;margin-left:8px}
+.qr{display:flex;align-items:center;gap:8px;flex:none}
+.bell{flex:none;width:36px;height:36px;border-radius:18px;background:var(--seg);display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.bell svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell.on{background:var(--acc);color:#fff}
+.bell.on svg{fill:currentColor}
+.qw .qref{display:block;font-size:11px;font-weight:600;color:var(--st-ref);margin:2px 0 0}
+.qal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.qalm{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.qalm b{overflow-wrap:anywhere}.qalm span{color:var(--mute);font-size:13px}
+.qalb{flex:none;display:flex;gap:12px}
+.qalb button{color:var(--acc);font-size:13px;font-weight:600}
+.qamp button{padding:12px 18px;font-size:16px}
+#qbody>.cc:first-child{margin-top:0}
+.qtimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stm{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:10px;background:var(--seg);color:var(--ink)}
+.stm.past{opacity:.4;text-decoration:line-through}
+.stm.next{background:var(--acc);color:#fff}
+.qaname{color:var(--mute);font-size:14px;margin:-6px 0 6px;overflow-wrap:anywhere}
+.qamp button.on{background:var(--acc);color:#fff}
+.qcust{display:flex;gap:8px;margin-top:12px}
+.qcust input{flex:1;min-width:0}
+.qcust .btn{width:auto;margin:0;padding:12px 24px}
+
+.page.enter{animation:pgin .22s ease-out}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.enter{animation:none}}
+.nh{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:8px;border-radius:11px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;vertical-align:2px}
+.nh:empty{display:none}
+.nlist{padding:4px 14px}
+.nrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.nrow:first-child{border-top:0}
+.nrow .nm{flex:1;min-width:0}
+.nrow .nm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow .nm span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.nx{flex:none;width:28px;height:28px;border-radius:14px;border:0;background:var(--seg);color:var(--mute);font-size:13px;line-height:1;cursor:pointer}
+.ncaught{margin:10px 0;font-size:14px;color:var(--mute);text-align:center}
+.nlist>.lnk{display:block;margin:2px auto 8px}
+.qw .ar{position:absolute;top:-3px;right:-2px;width:12px;height:12px;display:block}
+.qw .ar svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.qw .ar.dn{color:var(--st-ok)}.qw .ar.up{color:var(--st-down)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
+.chip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.q{--sc:var(--st-ok)}.chip.b{--sc:var(--st-down)}
+.qw.stale b{opacity:.5}
+.chip.old{--sc:var(--mute)}
+#tl{margin-bottom:16px}
+#tl[hidden]+.pills{margin-top:12px}
+.tcol{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:var(--ink);padding:2px 0}
+.tcol svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.tcol[aria-expanded=false] svg{transform:rotate(-90deg)}
+.tcol .cnt{font-size:12px;font-weight:700;color:var(--acc);background:var(--seg);border-radius:10px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.tcol svg{transition:none}}
+.bd .ds{font-size:11px;opacity:.82;line-height:1.25}
+.tabs button{font-size:10.5px}
+.kal{background:var(--card);border-radius:20px;padding:12px 10px 10px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.cal-h b{font-size:17px}
+.cal-h button{width:34px;height:34px;border-radius:17px;background:var(--seg);font-size:18px;line-height:1;color:var(--ink)}
+.cal-h .td{width:auto;padding:0 12px;font-size:13px;font-weight:600;color:var(--acc)}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-w span{text-align:center;font-size:11px;color:var(--mute);font-weight:600;padding:2px 0 4px}
+.kd{position:relative;aspect-ratio:1/1.05;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center;background:transparent}
+.kd.e{visibility:hidden}
+.kd.hw{background:color-mix(in srgb,#ff8a1f 16%,transparent)}
+.kd.wn{background:color-mix(in srgb,#4aa3ff 16%,transparent)}
+.kd.td{color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.kd.sel{background:var(--acc);color:#fff;box-shadow:none}
+.kd .dt{position:absolute;bottom:5px;display:flex;gap:3px}
+.kd .dt i{width:6px;height:6px;border-radius:3px;background:#30d158}
+.kd .dt i.pl{background:transparent;box-shadow:inset 0 0 0 1.5px #4aa3ff}
+.kd.sel .dt i{background:#fff}.kd.sel .dt i.pl{background:transparent;box-shadow:inset 0 0 0 1.5px #fff}
+.cal-k{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute);margin:10px 4px 2px}
+.cal-k span{display:flex;align-items:center;gap:5px}
+.cal-k i{width:9px;height:9px;border-radius:5px;display:inline-block}
+.cdet{margin-top:12px}
+.cdet h3{margin:0 4px 8px;font-size:17px}
+.cdet .cc{padding:6px 14px}
+.cdet .trow .tm b{white-space:normal}
+.cact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 4px}
+.cact select{flex:1;min-width:140px}
+.cact .tlog{padding:9px 14px}
+
+.trow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow .fl{font-size:24px;flex:none;line-height:1}
+.trow .tm{flex:1;min-width:0}
+.trow .tm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tm span{display:block;font-size:12px;color:var(--mute);margin-top:1px;overflow-wrap:anywhere}
+.trow .tm span.on{color:var(--acc);font-weight:700}
+.tlog{flex:none;padding:7px 12px;border-radius:14px;background:var(--acc);color:#fff;font-size:13px;font-weight:700}
+.scode{font:600 15px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.5px;text-align:center;margin:10px 0 0;padding:12px;border-radius:12px;background:var(--card);-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section class="page wrap" id="pHome">
+  <div class="top"><h1>Hello, <button id="uname" aria-label="Change your name"></button>!</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="streak" id="streak"></div>
+  <div class="th" style="margin-top:18px"><h3><button class="tcol" id="tcol" data-tcol aria-expanded="true" aria-controls="tl"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>Planned trips<span class="cnt" id="tcn" hidden></span></button></h3><button class="lnk" data-tadd>+ Plan a trip</button></div>
+  <div class="cc nlist" id="tl"></div>
+  <div class="pills" id="range"></div>
+  <div class="crp" id="crp" hidden>
+    <div class="pills" id="cmodes"><button data-cm="d">By day</button><button data-cm="m">By month</button></div>
+    <div id="cDays">
+      <label for="cS">Start date</label><input type="date" id="cS">
+      <label for="cE">End date</label><input type="date" id="cE">
+    </div>
+    <div id="cMons">
+      <label>Start month</label><div class="two"><select id="sM" aria-label="Start month"></select><select id="sY" aria-label="Start year"></select></div>
+      <label>End month</label><div class="two"><select id="eM" aria-label="End month"></select><select id="eY" aria-label="End year"></select></div>
+    </div>
+    <div class="msg" id="cMsg"></div>
+  </div>
+  <p class="sub" id="rl"></p>
+  <div class="hero"><div class="n" id="tv">0</div><div class="l">Total visits</div></div>
+  <div class="grid">
+    <div class="cd c1"><div class="l">Unique parks</div><div class="n" id="up">0</div></div>
+    <div class="cd c2"><div class="l">Top visited park</div><div><div class="t" id="tp">–</div><small id="tpn"></small></div></div>
+  </div>
+  <div class="cc"><h3>Visits by country</h3><div id="by"></div></div>
+  <div class="th"><h3>Achievements</h3><button class="lnk" data-t="trophies" id="trl"></button></div>
+  <div class="tr" id="tr"></div>
+  <div class="th"><h3>Notifications<span class="nh" id="nc"></span></h3><button class="lnk" data-nclr id="nclr" hidden>Clear all</button></div>
+  <div class="cc nlist" id="nl"></div>
+</section>
+
+<section class="page wrap" id="pLog" hidden>
+  <div class="top"><h1>Park Log</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="srch"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" type="search" placeholder="Search parks" autocomplete="off" autocorrect="off"></div>
+  <div class="pills" id="cf"></div>
+  <div class="subf" id="cf2" hidden></div>
+  <p class="sub" id="lc"></p>
+  <div class="list" id="list"></div>
+  <button class="add" id="addbtn">Add custom park</button>
+</section>
+
+<section class="page wrap" id="pCal" hidden>
+  <div class="top"><h1>Calendar</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="kal" id="calw"></div>
+  <div class="cdet" id="cdet"></div>
+</section>
+
+<section class="page wrap" id="pTr" hidden>
+  <div class="top"><h1>Trophies</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <div class="tsum" id="tsum"></div>
+  <div class="pills" id="stP"></div>
+  <div class="pills" id="catP" style="margin-top:6px"></div>
+  <div id="tgw"></div>
+</section>
+
+<section class="page wrap" id="pQt" hidden>
+  <div class="top"><h1>Queue Times</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
+  <button class="qpark" id="qpark" data-qopen></button>
+  <div id="qbody"></div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-t="log"><svg viewBox="0 0 24 24"><path d="M2.5 18c2.5 0 3-9 6-9s2.5 7 5 7 2-12 4.5-12c1.5 0 2 4 3.5 4"/><path d="M2.5 21.5h19"/></svg>Park Log</button>
+  <button data-t="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+    <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
+  <button data-t="trophies"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>Trophies</button>
+  <button data-t="queue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Queue Times</button>
+</nav>
+<canvas id="cv"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="shade" id="shPark"><div class="sheet">
+  <h2>Choose a park</h2>
+  <div class="srch" style="margin-bottom:0"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="qs" type="search" placeholder="Search all theme parks" autocomplete="off" autocorrect="off" aria-label="Search all theme parks"></div>
+  <div id="qchips"></div>
+  <div class="qres" id="qres"></div>
+  <button class="btn g" data-close>Close</button>
+</div></div>
+
+<div class="shade" id="shTrip"><div class="sheet">
+  <h2>Plan a trip</h2>
+  <label for="tpk">Park</label><select id="tpk"></select>
+  <label for="tdt">Date</label><input id="tdt" type="date">
+  <label for="tnt">Note (optional)</label><input id="tnt" type="text" maxlength="60" placeholder="For example: with friends" autocomplete="off">
+  <div class="msg" id="tmsg"></div>
+  <button class="btn" id="tsave">Save trip</button>
+  <button class="btn g" data-close>Cancel</button>
+</div></div>
+<div class="shade" id="shPush"><div class="sheet">
+  <h2>Alerts when the app is closed?</h2>
+  <div class="msg" id="pgm">Turn on background alerts to get these notifications on this device even when Park Log is closed.</div>
+  <button class="btn" id="pgo">Turn on</button>
+  <button class="btn g" data-close>Not now</button>
+</div></div>
+<div class="shade" id="shAlert"><div class="sheet">
+  <h2>Notify me</h2>
+  <div class="qaname" id="qaN"></div>
+  <label id="qaK" hidden>Notify when a show starts in</label>
+  <div class="qchips qamp" id="qaP"><button data-qam="5">5 min</button><button data-qam="10">10 min</button><button data-qam="15">15 min</button><button data-qam="20">20 min</button></div>
+  <div class="qcust"><input id="qaC" type="number" inputmode="numeric" min="0" max="180" placeholder="Custom (min)" aria-label="Custom minutes"><button class="btn" id="qamSet">Set</button></div>
+  <button class="btn g" id="qamRm" hidden>Remove alert</button>
+  <button class="btn g" data-close>Done</button>
+</div></div>
+
+<div class="shade" id="shName"><div class="sheet">
+  <h2>Your name</h2>
+  <label for="nm">What should the app call you?</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Your name">
+  <button class="btn" id="nSave">Save name</button><button class="btn g" data-close>Cancel</button>
+</div></div>
+
+<div class="shade" id="shAdd"><div class="sheet">
+  <h2>Add custom park</h2>
+  <label for="pn">Park name</label><input id="pn" maxlength="60" autocomplete="off" placeholder="e.g. Avonturenpark Hellendoorn">
+  <label for="pc">Country</label><select id="pc"></select>
+  <button class="btn" id="pSave">Add park</button><button class="btn g" data-close>Cancel</button>
+</div></div>
+
+<div class="shade" id="shHist"><div class="sheet">
+  <h2 id="hT">Visits</h2>
+  <label for="hDate">Log a past visit</label><input id="hDate" type="date">
+  <button class="btn" id="hAdd">Add visit on this date</button>
+  <div class="msg" id="hMsg"></div>
+  <label>Visit history</label><div class="hvs" id="hList"></div>
+  <button class="btn g" data-close>Done</button>
+</div></div>
+
+<div class="shade" id="shSet"><div class="sheet">
+  <h2>Settings</h2>
+  <label for="bk">Backup (copy this JSON and keep it somewhere safe)</label>
+  <textarea id="bk" readonly></textarea>
+  <button class="btn g" id="cp">Copy backup</button>
+  <label for="im">Restore (paste a backup here)</label>
+  <textarea id="im" placeholder="Paste backup JSON"></textarea>
+  <button class="btn" id="imb">Restore from backup</button>
+  <div class="msg" id="sm"></div>
+  <div id="cl"></div>
+  <label>Sync between devices</label>
+  <div class="msg" id="sy"></div>
+  <button class="btn" id="syOn">Turn on sync</button>
+  <div id="syBox" hidden>
+    <div class="scode" id="syc"></div>
+    <button class="btn g" id="syCp">Copy code</button>
+    <button class="btn g" id="syNow">Sync now</button>
+    <button class="btn g" id="syOff">Turn off sync</button>
+  </div>
+  <div id="syJoin">
+    <input id="syin" type="text" placeholder="Code from your other device" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <button class="btn g" id="syCon">Connect this device</button>
+  </div>
+  <label>Background alerts</label>
+  <button class="btn" id="pOn">Turn on background alerts</button>
+  <button class="btn g" id="pOff" hidden>Turn off</button>
+  <div class="msg" id="pm"></div>
+  <button class="btn g" data-close>Done</button>
+</div></div>
+
+<script>
+(function(){
+var KEY="parklog.v1";
+var CN={NL:"Netherlands",BE:"Belgium",DE:"Germany",FR:"France",GB:"UK",ES:"Spain",IT:"Italy",DK:"Denmark",SE:"Sweden",PL:"Poland"};
+var FL={NL:"🇳🇱",BE:"🇧🇪",DE:"🇩🇪",FR:"🇫🇷",GB:"🇬🇧",ES:"🇪🇸",IT:"🇮🇹",DK:"🇩🇰",SE:"🇸🇪",PL:"🇵🇱"};
+var CC={NL:"#ff7a1a",BE:"#d4a017",DE:"#e5352b",FR:"#3b6fd8",GB:"#7a4bd8",ES:"#e8445a",IT:"#2fa35a",DK:"#c8315a",SE:"#1b8fc4",PL:"#8a8f98"};
+var REG={};Object.keys(CN).forEach(function(c){REG[c]="eu"});
+var DEF={
+NL:["Efteling","Walibi Holland","Toverland","Attractiepark Slagharen","Duinrell","Drievliet","Julianatoren","Hellendoorn"],
+BE:["Plopsaland De Panne","Walibi Belgium","Bobbejaanland","Bellewaerde","Boudewijn Seapark"],
+DE:["Europa-Park","Phantasialand","Movie Park Germany","Heide Park","Hansa-Park","Tripsdrill","LEGOLAND Deutschland"],
+FR:["Disneyland Paris","Walt Disney Studios Park","Parc Astérix","Puy du Fou","Futuroscope","Nigloland"],
+GB:["Alton Towers","Thorpe Park","Chessington World of Adventures","LEGOLAND Windsor","Blackpool Pleasure Beach"],
+ES:["PortAventura Park","Ferrari Land","Parque Warner Madrid","Parque de Atracciones de Madrid"],
+IT:["Gardaland","Mirabilandia","Movieland Park"],
+DK:["Tivoli Gardens","Bakken","Djurs Sommerland","Fårup Sommerland"],
+SE:["Liseberg","Gröna Lund","Kolmården"],
+PL:["Energylandia","Legendia"]};
+function rng(){var y=new Date().getFullYear();return [["year",String(y)],["prev",String(y-1)],["month","This Month"],["last","Last Month"],["custom","Custom"]]}
+var CATS=["Milestones","Loyalty","Travel","Seasonal","Calendar"];
+var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var S,prevTab=null,nexp=false,range="year",tab="home",q="",cur=null,cvTok=0,toastT,RB=[0,0];
+var fav=false,reg="",cty="",euOpen=false,ts="all",tc="all";
+var now0=new Date(),yr=now0.getFullYear();
+var C={mode:"d",s:yr+"-"+p2(now0.getMonth()+1)+"-01",e:yr+"-"+p2(now0.getMonth()+1)+"-"+p2(now0.getDate()),sm:0,sy:yr,em:now0.getMonth(),ey:yr};
+function p2(n){return(n<10?"0":"")+n}
+function $(i){return document.getElementById(i)}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"park"}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function merge(s){
+  var have={};s.parks.forEach(function(p){have[p.id]=1});
+  for(var c in DEF)DEF[c].forEach(function(n){var id=c.toLowerCase()+"-"+slug(n);if(!have[id]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
+  return s;
+}
+function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],dv:[],dp:[],dt:[]})}
+function clean(o){
+  if(!o||!Array.isArray(o.parks)||typeof o.visits!=="object"||!o.visits)return null;
+  var parks=[],seen={},v={};
+  o.parks.forEach(function(p){if(p&&typeof p.id==="string"&&typeof p.n==="string"&&CN[p.c]&&!seen[p.id]){seen[p.id]=1;var r={id:p.id,n:p.n.slice(0,60),c:p.c};if(p.x)r.x=1;parks.push(r)}});
+  if(!parks.length)return null;
+  parks.forEach(function(p){var a=o.visits[p.id];v[p.id]=Array.isArray(a)?a.filter(function(t){return typeof t==="number"&&isFinite(t)}):[]});
+  var f=Array.isArray(o.favs)?o.favs.filter(function(id){return seen[id]}):[];
+  var tr=[],ts={};
+  (Array.isArray(o.trips)?o.trips:[]).forEach(function(t){if(t&&typeof t.id==="string"&&t.id.length<=40&&!ts[t.id]&&typeof t.p==="string"&&seen[t.p]&&typeof t.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.d)){ts[t.id]=1;tr.push({id:t.id,p:t.p,d:t.d,n:typeof t.n==="string"?t.n.slice(0,60):""})}});
+  var sa=function(a,max){return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.length<=90}).slice(-max):[]};
+  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300)});
+}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
+function syncSoon(){if(typeof SY!=="undefined"&&SY.code&&!SY.skip)ySoon()}
+function dvAdd(id,t){S.dv=(S.dv||[]).concat(id+"|"+t).slice(-1000)}
+S=load();
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function bounds(){
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  if(range==="year")return[new Date(y,0,1).getTime(),new Date(y+1,0,1).getTime()-1];
+  if(range==="prev")return[new Date(y-1,0,1).getTime(),new Date(y,0,1).getTime()-1];
+  if(range==="month")return[new Date(y,m,1).getTime(),new Date(y,m+1,1).getTime()-1];
+  if(range==="last")return[new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()-1];
+  if(C.mode==="m")return[new Date(C.sy,C.sm,1).getTime(),new Date(C.ey,C.em+1,1).getTime()-1];
+  var a=pd(C.s),b=pd(C.e);return[a.getTime(),new Date(b.getFullYear(),b.getMonth(),b.getDate()+1).getTime()-1];
+}
+function vis(id){return (S.visits[id]||[]).filter(function(t){return t>=RB[0]&&t<=RB[1]})}
+function fmt(t,short){return new Date(t).toLocaleDateString("en-GB",short?{day:"numeric",month:"short",year:"numeric"}:{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
+function allV(){var a=[];S.parks.forEach(function(p){(S.visits[p.id]||[]).forEach(function(t){a.push({p:p,t:t})})});return a}
+function badges(){
+  var A=allV().sort(function(a,b){return a.t-b.t}),tot=0,pc={},yc={},mp={},uni=0,lg=0,hop=0,gr=0,W={},lw=[0,0,0];
+  var X={hal:0,halY:{},halM:0,wn:0,sm:0,sp:0,ny:0,f13:0,lp:0,day:{},dayM:0,wk:{},wkN:0,wd:0,yp:{},ypM:0,ym:{},ymM:0,ys:{},ysM:0,mo:{},moM:0,py:{},pyM:0,cty:{},ctyN:0,leg:{},legN:0};
+  function size(o){return Object.keys(o).length}
+  A.forEach(function(v){
+    var d=new Date(v.t),y=d.getFullYear(),k=v.p.id+"|"+y+"|"+d.getMonth(),mo=d.getMonth(),dm=d.getDate(),dw=d.getDay(),pid=v.p.id;
+    tot++;if(!pc[pid]){pc[pid]=0;uni++}pc[pid]++;
+    (yc[y]=yc[y]||{})[v.p.c]=1;mp[k]=(mp[k]||0)+1;
+    lg=Math.max(lg,pc[pid]);hop=Math.max(hop,Object.keys(yc[y]).length);gr=Math.max(gr,mp[k]);
+    /* date based trophies: Halloween window = 1 Oct to 2 Nov, winter = 1 Dec to 6 Jan */
+    if(mo===9||(mo===10&&dm<=2)){X.hal++;X.halY[y]=(X.halY[y]||0)+1;X.halM=Math.max(X.halM,X.halY[y])}
+    if(mo===11||(mo===0&&dm<=6))X.wn++;
+    if(mo===6||mo===7)X.sm++;
+    if(mo===2||mo===3)X.sp++;
+    if(mo===0&&dm<=7)X.ny++;
+    if(dm===13&&dw===5)X.f13++;
+    if(mo===1&&dm===29)X.lp++;
+    var dk=y+"-"+mo+"-"+dm;(X.day[dk]=X.day[dk]||{})[pid]=1;X.dayM=Math.max(X.dayM,size(X.day[dk]));
+    if(dw===6||dw===0){var sat=dw===6?new Date(y,mo,dm):new Date(y,mo,dm-1),wk=sat.getFullYear()+"-"+sat.getMonth()+"-"+sat.getDate(),w=X.wk[wk]=X.wk[wk]||{};
+      if(!w[dw]){w[dw]=1;if(w[6]&&w[0])X.wkN++}}
+    if(dw>=1&&dw<=5)X.wd++;
+    (X.yp[y]=X.yp[y]||{})[pid]=1;X.ypM=Math.max(X.ypM,size(X.yp[y]));
+    (X.ym[y]=X.ym[y]||{})[mo]=1;X.ymM=Math.max(X.ymM,size(X.ym[y]));
+    var sn=(mo===11||mo<=1)?0:mo<=4?1:mo<=7?2:3;(X.ys[y]=X.ys[y]||{})[sn]=1;X.ysM=Math.max(X.ysM,size(X.ys[y]));
+    var mk=y+"-"+mo;X.mo[mk]=(X.mo[mk]||0)+1;X.moM=Math.max(X.moM,X.mo[mk]);
+    (X.py[pid]=X.py[pid]||{})[y]=1;X.pyM=Math.max(X.pyM,size(X.py[pid]));
+    X.cty[v.p.c]=1;X.ctyN=size(X.cty);
+    var lm=/efteling|europa-park|phantasialand/i.exec(v.p.n||"");if(lm){X.leg[lm[0].toLowerCase()]=1;X.legN=size(X.leg)}
+    function hit(id,ok){if(ok&&!W[id])W[id]=v.t}
+    hit("first",tot>=1);hit("legend",lg>=5);hit("hop",hop>=3);hit("grind",gr>=2);hit("euro",uni>=10);
+    hit("hall",X.hal>=1);hit("hallr",X.halM>=5);hit("wint",X.wn>=1);hit("summ",X.sm>=1);hit("spri",X.sp>=1);hit("allse",X.ysM>=4);
+    hit("newy",X.ny>=1);hit("f13",X.f13>=1);hit("leap",X.lp>=1);hit("dbl",X.dayM>=2);hit("tri",X.dayM>=3);hit("wknd",X.wkN>=1);hit("wkdy",X.wd>=5);hit("yrnd",X.ymM>=6);
+    hit("hop5",X.ypM>=5);hit("coll",uni>=20);hit("glob",X.ctyN>=5);hit("leg3",X.legN>=3);
+    hit("mara",X.moM>=4);hit("loyal",X.pyM>=3);hit("cent",tot>=100);
+    [10,25,50].forEach(function(n,i){if(tot>=n&&!lw[i])lw[i]=v.t});
+  });
+  var lv=tot>=50?3:tot>=25?2:tot>=10?1:0,nx=[10,25,50][lv];
+  function b(o,val,tg){o.pct=Math.min(1,val/tg);o.full=o.full===undefined?o.d:o.full;return o}
+  /* N(id, icon, name, category, colour, how to earn it, current value, target, unit shown after the progress) */
+  function N(id,i,n,cat,c,s,val,tg,unit){var d=val>=tg;return b({id:id,i:i,n:n,cat:cat,c:c,s:s,d:d,t:d?"Unlocked":Math.min(val,tg)+"/"+tg+(unit?" "+unit:""),w:W[id]},val,tg)}
+  return [
+   b({id:"first",i:"🎢",n:"First Drop",cat:"Milestones",c:"#ff5a36",s:"Log your first visit",d:tot>=1,t:tot>=1?"Unlocked":"0/1 visit",w:W.first},tot,1),
+   b({id:"enth",i:"🔥",n:"Coaster Enthusiast",cat:"Milestones",c:"#d6336c",s:"10, 25 and 50 visits",d:lv>0,full:lv===3,lv:lv,t:lv===3?"Level 3 of 3 · "+tot+" visits":(lv?"Level "+lv+" · ":"")+tot+"/"+nx+" visits",w:lv?lw[lv-1]:0},tot,50),
+   N("cent","💯","Century Club","Milestones","#c2410c","Log 100 visits",tot,100,"visits"),
+   b({id:"legend",i:"👑",n:"Local Legend",cat:"Loyalty",c:"#d99a00",s:"Visit one park 5 times",d:lg>=5,t:lg>=5?"Unlocked":lg+"/5 at one park",w:W.legend},lg,5),
+   b({id:"grind",i:"🎟️",n:"Season Pass Grinder",cat:"Loyalty",c:"#7a4bd8",s:"Visit the same park twice in one month",d:gr>=2,t:gr>=2?"Unlocked":gr+"/2 at one park in a month",w:W.grind},gr,2),
+   N("loyal","💞","Loyal Fan","Loyalty","#be185d","Visit the same park in 3 different years",X.pyM,3,"years at one park"),
+   N("mara","🏃","Marathon Month","Loyalty","#0369a1","Log 4 visits in one calendar month",X.moM,4,"in a month"),
+   b({id:"hop",i:"🛂",n:"Border Hopper",cat:"Travel",c:"#0f8b8d",s:"Visit parks in 3 countries in one year",d:hop>=3,t:hop>=3?"Unlocked":hop+"/3 countries in a year",w:W.hop},hop,3),
+   b({id:"euro",i:"🗺️",n:"Euro Tour",cat:"Travel",c:"#2f6fe4",s:"Visit 10 different parks",d:uni>=10,t:uni>=10?"Unlocked":uni+"/10 unique parks",w:W.euro},uni,10),
+   N("hop5","🧭","Park Hopper","Travel","#0d9488","Visit 5 different parks in one year",X.ypM,5,"parks in a year"),
+   N("coll","🏰","Park Collector","Travel","#4f46e5","Visit 20 different parks",uni,20,"unique parks"),
+   N("glob","🌍","Globetrotter","Travel","#15803d","Visit parks in 5 different countries",X.ctyN,5,"countries"),
+   N("leg3","⭐","Big Three","Travel","#b45309","Visit Efteling, Europa-Park and Phantasialand",X.legN,3,"of the big three"),
+   N("hall","🎃","Halloween Freak","Seasonal","#ea580c","Visit a park between 1 Oct and 2 Nov",X.hal,1,""),
+   N("hallr","🦇","Halloween Regular","Seasonal","#6d28d9","Make 5 visits between 1 Oct and 2 Nov in one year",X.halM,5,"in one season"),
+   N("wint","❄️","Winter Wonder","Seasonal","#0284c7","Visit a park between 1 Dec and 6 Jan",X.wn,1,""),
+   N("summ","☀️","Summer Holiday","Seasonal","#ca8a04","Visit a park in July or August",X.sm,1,""),
+   N("spri","🌷","Season Opener","Seasonal","#db2777","Visit a park in March or April",X.sp,1,""),
+   N("allse","🍂","All Seasons","Seasonal","#a16207","Visit in winter, spring, summer and autumn of the same year",X.ysM,4,"seasons in a year"),
+   N("newy","🎆","Fresh Start","Calendar","#7c3aed","Visit a park between 1 and 7 January",X.ny,1,""),
+   N("f13","🔪","Friday the 13th","Calendar","#334155","Visit a park on a Friday the 13th",X.f13,1,""),
+   N("leap","🐸","Leap Day","Calendar","#16a34a","Visit a park on 29 February",X.lp,1,""),
+   N("dbl","✌️","Double Trouble","Calendar","#e11d48","Visit 2 different parks on one day",X.dayM,2,"parks in a day"),
+   N("tri","🎯","Triple Threat","Calendar","#9333ea","Visit 3 different parks on one day",X.dayM,3,"parks in a day"),
+   N("wknd","🎡","Weekend Warrior","Calendar","#0891b2","Visit on a Saturday and the Sunday after it",X.wkN,1,""),
+   N("wkdy","🧑‍💻","Weekday Rebel","Calendar","#475569","Make 5 visits on weekdays (Mon to Fri)",X.wd,5,"weekday visits"),
+   N("yrnd","📆","Year-Rounder","Calendar","#059669","Visit in 6 different months of one year",X.ymM,6,"months in a year")
+  ].map(function(x,i){x.ord=i;return x});
+}
+function doneSet(){var o={};badges().forEach(function(b){if(b.d)o[b.id]=b.n;if(b.lv>1)o[b.id+b.lv]=b.n+" level "+b.lv});return o}
+function card(b,cat){
+  return '<div class="bd'+(b.d?"":" lock")+'" style="--bc:'+b.c+'"><div class="i">'+b.i+'</div><b>'+b.n+'</b>'+(cat?'<span class="cat">'+b.cat+'</span>':'')+
+  (b.s?'<span class="ds">'+b.s+'</span>':'')+'<small>'+b.t+(b.w?'<br>Earned '+fmt(b.w,1):'')+'</small><div class="pb"><i style="width:'+Math.round(b.pct*100)+'%"></i></div></div>';
+}
+function syncC(){
+  $("cS").value=C.s;$("cE").value=C.e;$("sM").value=C.sm;$("sY").value=C.sy;$("eM").value=C.em;$("eY").value=C.ey;
+  $("cDays").hidden=C.mode!=="d";$("cMons").hidden=C.mode!=="m";
+  document.querySelectorAll("#cmodes button").forEach(function(b){b.classList.toggle("on",b.dataset.cm===C.mode)});
+}
+function fillYears(){
+  var yr=new Date().getFullYear(),m=yr-5;allV().forEach(function(v){m=Math.min(m,new Date(v.t).getFullYear())});
+  var h="";for(var y=yr;y>=m;y--)h+='<option value="'+y+'">'+y+'</option>';
+  $("sY").innerHTML=h;$("eY").innerHTML=h;C.sy=Math.max(m,Math.min(yr,C.sy));C.ey=Math.max(m,Math.min(yr,C.ey));
+}
+function readC(){
+  var msg="";
+  if(C.mode==="d"){
+    if($("cS").value)C.s=$("cS").value;if($("cE").value)C.e=$("cE").value;
+    if(C.e<C.s){C.e=C.s;msg="End date can’t be before the start date, so it was moved."}
+  }else{
+    C.sm=+$("sM").value;C.sy=+$("sY").value;C.em=+$("eM").value;C.ey=+$("eY").value;
+    if(C.ey*12+C.em<C.sy*12+C.sm){C.ey=C.sy;C.em=C.sm;msg="End month can’t be before the start month, so it was moved."}
+  }
+  syncC();$("cMsg").textContent=msg;home();
+}
+function periodLabel(){
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),mn=function(o){return new Date(y,m+o,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
+  if(range==="year")return "January to December "+y;
+  if(range==="prev")return "January to December "+(y-1);
+  if(range==="month")return mn(0);
+  if(range==="last")return mn(-1);
+  return fmt(RB[0],1)+" to "+fmt(RB[1],1);
+}
+function home(){
+  RB=bounds();
+  $("uname").textContent=S.user||"there";
+  var last=0,lastP=null;allV().forEach(function(v){if(v.t>last){last=v.t;lastP=v.p}});
+  if(last){
+    var days=Math.max(0,Math.round((sod(new Date())-sod(new Date(last)))/864e5)),cl=days<=14?"g":days<=45?"y":"r";
+    $("streak").innerHTML='<span class="dot '+cl+'"></span><div class="sn" data-cnt="'+days+'">'+days+'</div><div><div class="stt">'+(days===1?"day":"days")+' since your last park visit</div><small>'+(lastP?esc(lastP.n)+' · ':'')+fmt(last)+'</small></div>';
+  }else $("streak").innerHTML='<span class="dot"></span><div><div class="stt">No park visits yet</div><small>Log your first one in Park Log</small></div>';
+  $("range").innerHTML=rng().map(function(k){return '<button data-r="'+k[0]+'" class="'+(k[0]===range?"on":"")+'">'+k[1]+'</button>'}).join("");
+  $("crp").hidden=range!=="custom";
+  $("rl").textContent=periodLabel();
+  var tot=0,up=0,top=null,topN=0,topLast=0,by={};
+  S.parks.forEach(function(p){
+    var a=vis(p.id),n=a.length;tot+=n;if(n){up++;by[p.c]=(by[p.c]||0)+n}
+    var l=n?Math.max.apply(null,a):0;
+    if(n>topN||(n&&n===topN&&l>topLast)){top=p;topN=n;topLast=l}
+  });
+  $("tv").textContent=tot;$("tv").setAttribute("data-cnt",tot);$("up").textContent=up;$("up").setAttribute("data-cnt",up);
+  $("tp").textContent=top?top.n:"No visits yet";
+  $("tpn").innerHTML=top?'<span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
+  var cs=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=cs.length?by[cs[0]]:1;
+  $("by").innerHTML=cs.length?cs.map(function(c){
+    return '<div class="cr"><span class="f">'+FL[c]+'</span><div><div class="nm2">'+CN[c]+'</div><div class="bar"><i style="width:'+(by[c]/mx*100)+'%;background:'+CC[c]+'"></i></div></div><b data-cnt="'+by[c]+'">'+by[c]+'</b></div>';
+  }).join(""):'<div class="empty">No visits in this period.</div>';
+  var B=badges(),U=B.filter(function(b){return b.d}).sort(function(a,b){return (b.w||0)-(a.w||0)}).slice(0,8),N=B.filter(function(b){return !b.d}).sort(function(a,b){return b.pct-a.pct||a.ord-b.ord}).slice(0,3);
+  $("trl").textContent="See all · "+U.length+" of "+B.length+" unlocked";
+  $("tr").innerHTML=U.concat(N).map(function(b){return card(b)}).join("");
+  nHome();tHome();
+}
+function log(){
+  var o=[["all","All"],["fav","⭐ Favorites"],["eu","🌍 Europe"]];
+  $("cf").innerHTML=o.map(function(x){
+    var on=x[0]==="all"?(!fav&&!euOpen&&!cty):x[0]==="fav"?fav:euOpen;
+    return '<button data-cf="'+x[0]+'" class="'+(on?"on":"")+'"'+(x[0]==="eu"?' aria-expanded="'+euOpen+'"':'')+'>'+x[1]+(x[0]==="eu"?'<svg class="chev'+(euOpen?' open':'')+'" viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg>':'')+'</button>'}).join("");
+  var av=Object.keys(CN).filter(function(c){return S.parks.some(function(p){return p.c===c})});
+  $("cf2").hidden=!euOpen;
+  $("cf2").innerHTML=av.map(function(c){return '<button data-cf="'+c+'" class="'+(cty===c?"on":"")+'">'+FL[c]+" "+CN[c]+'</button>'}).join("");
+  var nq=norm(q.trim());
+  var ps=S.parks.filter(function(p){
+    if(fav&&S.favs.indexOf(p.id)<0)return false;
+    if(reg&&REG[p.c]!==reg)return false;
+    if(cty&&p.c!==cty)return false;
+    return !nq||norm(p.n).indexOf(nq)>=0;
+  });
+  $("lc").textContent=ps.length+(ps.length===1?" park":" parks");
+  $("list").innerHTML=ps.map(function(p){
+    var a=S.visits[p.id]||[],n=a.length,sub=[];
+    if(!cty)sub.push(FL[p.c]+" "+CN[p.c]);
+    if(n)sub.push("Last "+fmt(Math.max.apply(null,a),1));
+    if(p.x)sub.push("Custom");
+    var f=S.favs.indexOf(p.id)>=0,i=esc(p.id);
+    return '<div class="row"><button class="st'+(f?" on":"")+'" data-f="'+i+'" aria-label="'+(f?"Remove from":"Add to")+' favorites">⭐</button>'+
+    '<button class="nm" data-d="'+i+'">'+esc(p.n)+(sub.length?'<small>'+sub.join(" · ")+'</small>':'')+'</button>'+
+    '<button class="cal" data-d="'+i+'" aria-label="Visit dates for '+esc(p.n)+'">📅</button>'+
+    '<button class="pm m" data-m="'+i+'" aria-label="Remove latest visit to '+esc(p.n)+'"'+(n?"":" disabled")+'>−</button>'+
+    '<div class="cnt'+(n?"":" z")+'">'+n+'</div>'+
+    '<button class="pm p" data-p="'+i+'" aria-label="Log a visit to '+esc(p.n)+' today">+</button></div>';
+  }).join("")||'<div class="row"><div class="nm">'+(fav&&!q&&!reg&&!cty?"No favorites yet. Tap a ⭐ to pin a park.":"No parks match these filters.")+'</div></div>';
+}
+function trophies(){
+  var B=badges(),done=B.filter(function(b){return b.d}).length,avg=Math.round(B.reduce(function(s,b){return s+b.pct},0)/B.length*100);
+  $("tsum").innerHTML='<div><b>'+done+' of '+B.length+' unlocked</b><span>'+avg+'% overall completion</span></div><div class="bar" style="margin:0"><i style="width:'+avg+'%;background:var(--acc)"></i></div>';
+  var st=[["all","All Achievements"],["unl","Unlocked"],["lock","Locked"],["prog","In Progress"]];
+  $("stP").innerHTML=st.map(function(x){return '<button data-ts="'+x[0]+'" class="'+(x[0]===ts?"on":"")+'">'+x[1]+'</button>'}).join("");
+  $("catP").innerHTML=[["all","All categories"]].concat(CATS.map(function(c){return [c,c]})).map(function(x){return '<button data-tc="'+x[0]+'" class="'+(x[0]===tc?"on":"")+'">'+x[1]+'</button>'}).join("");
+  var L=B.filter(function(b){
+    if(ts==="unl"&&!b.d)return false;if(ts==="lock"&&b.d)return false;if(ts==="prog"&&(b.full||b.pct<=0))return false;
+    return tc==="all"||b.cat===tc;
+  });
+  L.sort(function(a,b){return (CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||(a.ord-b.ord)});
+  if(!L.length){$("tgw").innerHTML='<div class="empty">No achievements match these filters.</div>';return}
+  var h="",lc="";
+  L.forEach(function(b){
+    if(tc==="all"&&b.cat!==lc){if(lc)h+='</div>';lc=b.cat;h+='<h4 class="gh">'+lc+'</h4><div class="tg">'}
+    else if(tc!=="all"&&!h)h='<div class="tg">';
+    h+=card(b,true);
+  });
+  $("tgw").innerHTML=h+'</div>';
+}
+function render(){
+  $("pHome").hidden=tab!=="home";$("pCal").hidden=tab!=="cal";$("pLog").hidden=tab!=="log";$("pTr").hidden=tab!=="trophies";$("pQt").hidden=tab!=="queue";
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
+  var chg=tab!==prevTab;prevTab=tab;
+  if(chg&&tab==="queue")Q.anim=true;
+  if(tab==="home")home();else if(tab==="log")log();else if(tab==="queue")qRender();else if(tab==="cal")calR();else trophies();
+  if(chg){
+    var pg=$({home:"pHome",log:"pLog",trophies:"pTr",queue:"pQt",cal:"pCal"}[tab]);
+    if(!RM()){pg.classList.remove("enter");void pg.offsetWidth;pg.classList.add("enter");pg.addEventListener("animationend",function f(){pg.classList.remove("enter");pg.removeEventListener("animationend",f)});
+      if(tab==="home"||tab==="trophies")runAnim(pg)}
+  }
+}
+function RM(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+/* Counts numbers up from 0 and fills bars from 0%, fast at first and slowing down, then lands on the exact real value. Only used for first appearance. */
+function runAnim(root){
+  if(RM()||!root)return;
+  var it=[];
+  root.querySelectorAll("[data-cnt]").forEach(function(el){var to=+el.getAttribute("data-cnt");if(isFinite(to)&&to>0){it.push({el:el,to:to,n:1});el.textContent="0"}});
+  root.querySelectorAll(".pb i,.bar i,.qmb i").forEach(function(el){var w=el.style.width,to=parseFloat(w);if(isFinite(to)&&to>0){it.push({el:el,to:to,w:w});el.style.transition="none";el.style.width="0%"}});
+  if(!it.length)return;
+  var t0=null,dur=1300;
+  function f(ts){
+    if(t0===null)t0=ts;
+    var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,4);
+    it.forEach(function(x){
+      if(!x.el.isConnected)return;
+      if(x.n)x.el.textContent=p>=1?String(x.to):String(Math.round(x.to*e));
+      else{x.el.style.width=p>=1?x.w:(x.to*e)+"%";if(p>=1)x.el.style.transition=""}
+    });
+    if(p<1)requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+}
+function toast(m,ms){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},ms||2600)}
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("cv"),x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,tok=++cvTok,age=0,col=["#ff5a36","#ffb627","#30d158","#2f6fe4","#d6336c","#7a4bd8"],P=[];
+  for(var i=0;i<120;i++)P.push({x:w/2,y:h*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*14-2,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%col.length]});
+  (function f(){
+    if(tok!==cvTok)return;
+    x.clearRect(0,0,w,h);age++;
+    P.forEach(function(p){p.vy+=.38;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(age<110)requestAnimationFrame(f);else x.clearRect(0,0,w,h);
+  })();
+}
+function addVisit(id,t,today){
+  var before=doneSet();
+  while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;
+  (S.visits[id]=S.visits[id]||[]).push(t);save();
+  var after=doneSet(),nw=Object.keys(after).filter(function(k){return !before[k]}).map(function(k){return after[k]});
+  toast((today?"Visit logged · 0 days since your last visit":"Visit logged for "+fmt(t,1))+(nw.length?"  🏆 "+nw.join(", "):""));
+  render();
+}
+function hist(){
+  var p=S.parks.filter(function(x){return x.id===cur})[0];if(!p)return;
+  $("hT").textContent=p.n;
+  var a=(S.visits[cur]||[]).slice().sort(function(x,y){return y-x});
+  $("hList").innerHTML=a.length?a.map(function(t){return '<div class="hv"><span>'+fmt(t)+'</span><button data-vd="'+t+'">Delete</button></div>'}).join(""):'<div class="hv"><span style="color:var(--mute)">No visits logged yet.</span></div>';
+}
+function openHist(id){
+  cur=id;var d=new Date(),s=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+  $("hDate").max=s;$("hDate").value=s;$("hMsg").textContent="";hist();open("shHist");
+}
+function open(id){$(id).classList.add("open")}
+function closeAll(){document.querySelectorAll(".shade").forEach(function(s){s.classList.remove("open")})}
+function settings(){
+  pushStatus();yUI();
+  $("bk").value=JSON.stringify(S);$("im").value="";$("sm").textContent="";$("imb").textContent="Restore from backup";$("imb").dataset.ok="";
+  var cu=S.parks.filter(function(p){return p.x});
+  $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
+  open("shSet");
+}
+$("pc").innerHTML=Object.keys(CN).map(function(c){return '<option value="'+c+'">'+FL[c]+" "+CN[c]+'</option>'}).join("");
+var mo=MN.map(function(m,i){return '<option value="'+i+'">'+m+'</option>'}).join("");
+$("sM").innerHTML=mo;$("eM").innerHTML=mo;fillYears();syncC();
+["cS","cE","sM","sY","eM","eY"].forEach(function(id){$(id).addEventListener("change",readC)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button,.shade");if(!t)return;
+  var D=t.dataset;
+  if(D.g!==undefined){settings();return}
+  if(D.nd!==undefined){var ra2=Q.al[+D.nd];if(ra2){Q.al.splice(+D.nd,1);aSave();qRender();pushSync()}return}
+  if(D.nclr!==undefined){Q.al=[];nexp=false;aSave();qRender();pushSync();return}
+  if(D.nmore!==undefined){nexp=!nexp;nHome();return}
+  if(D.tadd!==undefined){tOpen();return}
+  if(D.cn!==undefined){var cm=+D.cn;if(cm===0){var nw=new Date();cal.y=nw.getFullYear();cal.m=nw.getMonth();cal.sel=nw.getDate()}else{var nd=new Date(cal.y,cal.m+cm,1);cal.y=nd.getFullYear();cal.m=nd.getMonth();cal.sel=null}calR();return}
+  if(D.cd!==undefined){cal.sel=+D.cd;calR();return}
+  if(D.clog!==undefined){var cpv=$("cpk").value;if(cpv&&cal.sel){var ct=cal.sel===new Date().getDate()&&cal.m===new Date().getMonth()&&cal.y===new Date().getFullYear();addVisit(cpv,ct?Date.now():new Date(cal.y,cal.m,cal.sel,12).getTime(),ct)}return}
+  if(D.cplan!==undefined){tOpen(dkey(cal.y,cal.m,cal.sel),$("cpk").value);return}
+  if(D.tcol!==undefined){tcol=!tcol;try{localStorage.setItem("parklog.tcol",tcol?"1":"0")}catch(e){}tHome();return}
+  if(D.tmore!==undefined){texp=!texp;tHome();return}
+  if(D.tdel!==undefined){S.dt=(S.dt||[]).concat(D.tdel).slice(-300);S.trips=(S.trips||[]).filter(function(x){return x.id!==D.tdel});save();tHome();if(tab==="cal")calR();return}
+  if(D.tlog!==undefined){var tl=(S.trips||[]).filter(function(x){return x.id===D.tlog})[0];if(tl){S.dt=(S.dt||[]).concat(tl.id).slice(-300);S.trips=S.trips.filter(function(x){return x.id!==tl.id});addVisit(tl.p,Date.now(),true)}return}
+  if(D.qopen!==undefined){qOpenSheet();return}
+  if(D.qp){qPick(D.qp);return}
+  if(D.qpr!==undefined){qLoadParks(true);return}
+  if(D.qrf!==undefined){qLive(true);return}
+  if(D.qs){Q.pref.sort=D.qs;qSave();qRender();return}
+  if(D.qexp){Q.exp[D.qexp]=!Q.exp[D.qexp];qRender();return}
+  if(D.qb){aOpen(D.qb);return}
+  if(D.qv){Q.pref.view=D.qv;qSave();qRender();return}
+  if(D.qam){aPick(+D.qam);return}
+  if(D.qamdel!==undefined){var o=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);if(o){Q.al.splice(Q.al.indexOf(o),1);aSave();qRender();pushSync()}closeAll();return}
+  if(D.qar){var ra=Q.al[+D.qar];if(ra){ra.armed=true;ra.firedAt=0;ra.firedWait=null;aSave();qRender();aPoll();pushSync()}return}
+  if(D.qad){Q.al.splice(+D.qad,1);aSave();qRender();pushSync();return}
+  if(D.r){range=D.r;if(range==="custom"){fillYears();syncC();$("cMsg").textContent=""}render();return}
+  if(D.cm){C.mode=D.cm;syncC();$("cMsg").textContent="";home();return}
+  if(D.cf){
+    var k=D.cf;
+    if(k==="all"){fav=false;reg="";cty="";euOpen=false}else if(k==="fav")fav=!fav;else if(k==="eu"){euOpen=!euOpen;reg=euOpen?"eu":"";if(!euOpen)cty=""}else cty=cty===k?"":k;
+    log();return}
+  if(D.ts){ts=D.ts;trophies();return}
+  if(D.tc){tc=D.tc;trophies();return}
+  if(D.t){tab=D.t;render();window.scrollTo(0,0);if(tab==="queue")qEnter();return}
+  if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);S.ft=Date.now();save();render();pushSync();return}
+  if(D.d){openHist(D.d);return}
+  if(D.p){addVisit(D.p,Date.now(),true);return}
+  if(D.m){
+    var a=S.visits[D.m]||[],best=-1;
+    a.forEach(function(x,i){if(best<0||x>a[best])best=i});
+    if(best>=0){dvAdd(D.m,a[best]);a.splice(best,1);save();render()}return}
+  if(D.vd){
+    var l=S.visits[cur]||[],j=l.indexOf(+D.vd);
+    if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tap to confirm";return}
+    if(j>=0){dvAdd(cur,l[j]);l.splice(j,1);save();hist();render()}return}
+  if(D.del){
+    var id=D.del,n=(S.visits[id]||[]).length;
+    if(D.sure!==id){t.dataset.sure=id;t.textContent=n?"Remove with "+n+" visits?":"Tap to confirm";return}
+    if(S.parks.some(function(p){return p.id===id&&p.x}))S.dp=(S.dp||[]).concat(id).slice(-100);
+    S.parks=S.parks.filter(function(p){return p.id!==id});delete S.visits[id];S.favs=S.favs.filter(function(f){return f!==id});save();render();settings();return}
+  if(D.close!==undefined||t.classList.contains("shade")&&e.target===t){closeAll();return}
+  switch(t.id){
+    case"qamRm":var ex2=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);if(ex2){aRemove(ex2);aMark()}break;
+    case"qamSet":var cv=$("qaC").value.trim();aSet(cv===""?NaN:Number(cv));break;
+    case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
+    case"syOn":SY.err="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
+    case"syCon":
+      var yc=yClean($("syin").value);
+      if(yc.length!==25){$("sy").textContent="That code isn’t right. It has 25 letters and numbers.";break}
+      SY.code=yc;SY.v=0;SY.must=true;ySave();$("syin").value="";yUI();ySync();break;
+    case"syNow":ySync();break;
+    case"syOff":SY.err="";SY.code="";SY.v=0;ySave();yUI();break;
+    case"syCp":try{navigator.clipboard.writeText(SY.code).then(function(){$("sy").textContent="Code copied."},function(){$("sy").textContent="Select the code above and copy it."})}catch(e){$("sy").textContent="Select the code above and copy it."}break;
+    case"tsave":
+      var tdv=$("tdt").value;if(!tdv){$("tmsg").textContent="Pick a date first.";break}
+      if(tripDays(tdv)<0){$("tmsg").textContent="Pick today or a later date.";break}
+      (S.trips=S.trips||[]).push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),p:$("tpk").value,d:tdv,n:$("tnt").value.trim().slice(0,60)});
+      save();closeAll();tHome();if(tab==="cal")calR();break;
+    case"pgo":$("pgm").textContent="Setting up…";pushEnable(WORKER).then(function(){closeAll();aPoll();pushStatus()}).catch(function(e){$("pgm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
+    case"pOff":$("pm").textContent="Turning off…";pushOff().then(function(){pushStatus();$("pm").textContent="Background alerts are off."});break;
+    case"uname":$("nm").value=S.user;open("shName");setTimeout(function(){$("nm").focus()},50);break;
+    case"nSave":S.user=$("nm").value.trim().slice(0,24);S.ut=Date.now();save();closeAll();render();break;
+    case"addbtn":$("pn").value="";$("pc").value=cty||"NL";open("shAdd");setTimeout(function(){$("pn").focus()},50);break;
+    case"pSave":
+      var nm=$("pn").value.trim();if(!nm){$("pn").focus();break}
+      var id2="x-"+slug(nm),k2=0,base=id2;while(S.parks.some(function(p){return p.id===id2})||(S.dp||[]).indexOf(id2)>=0)id2=base+"-"+(++k2);
+      S.parks.push({id:id2,n:nm,c:$("pc").value,x:1});S.visits[id2]=[];cty=$("pc").value;euOpen=true;reg="eu";q="";$("q").value="";save();closeAll();render();break;
+    case"hAdd":
+      var v=$("hDate").value;if(!v){$("hMsg").textContent="Pick a date first.";break}
+      var dt=pd(v);dt.setHours(12);var nw=new Date(),isT=sod(dt)===sod(nw);
+      if(sod(dt)>sod(nw)){$("hMsg").textContent="Pick today or an earlier date.";break}
+      addVisit(cur,isT?Date.now():dt.getTime(),isT);hist();$("hMsg").textContent="Added "+fmt(dt.getTime())+".";break;
+    case"cp":
+      var ta=$("bk");ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+      var ok=false;try{ok=document.execCommand("copy")}catch(x){}
+      if(!ok&&navigator.clipboard){navigator.clipboard.writeText(ta.value).then(function(){$("sm").textContent="Copied."},function(){$("sm").textContent="Text selected. Use Copy from the iOS menu."});break}
+      $("sm").textContent=ok?"Copied.":"Text selected. Use Copy from the iOS menu.";break;
+    case"imb":
+      var c;try{c=clean(JSON.parse($("im").value))}catch(x){c=null}
+      if(!c){$("sm").textContent="That doesn’t look like a Park Log backup. Paste the full JSON and try again.";break}
+      if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Tap again to replace current data";break}
+      S=c;t.dataset.ok="";save();fillYears();syncC();closeAll();render();break;
+  }
+});
+$("q").addEventListener("input",function(){q=this.value;log()});
+$("im").addEventListener("input",function(){var b=$("imb");b.dataset.ok="";b.textContent="Restore from backup"});
+/* ===== Queue Times: ThemeParks.wiki (separate from Park Log data) ===== */
+var QK="parklog.queue.v1",QAPI="https://api.themeparks.wiki/v1";
+var QFILT=["all","OPERATING","DOWN","CLOSED","REFURBISHMENT","OTHER","NONE"];
+var Q={pref:{parkId:"",parkName:"",destName:"",sort:"desc",filter:"all",view:"attr"},parks:null,pstate:"idle",perr:"",q:"",live:null,lstate:"idle",lerr:"",lastOk:0,lastTry:0,busy:false,token:0,timer:null,ctrl:null,down:{},exp:{},al:[],atimer:null,abusy:{},swreg:null,sa:null,push:{url:"",err:""}};
+(function(){try{var r=JSON.parse(localStorage.getItem(QK)||"null");if(r&&typeof r==="object"){
+  if(typeof r.parkId==="string")Q.pref.parkId=r.parkId.slice(0,80);
+  if(typeof r.parkName==="string")Q.pref.parkName=r.parkName.slice(0,80);
+  if(typeof r.destName==="string")Q.pref.destName=r.destName.slice(0,80);
+  if(r.sort==="asc"||r.sort==="desc")Q.pref.sort=r.sort;
+  if(r.view==="show")Q.pref.view="show";
+  var f0=r.filter==="REFURBISHMENT"?"CLOSED":r.filter;if(QFILT.indexOf(f0)>=0)Q.pref.filter=f0;
+}}catch(e){}})();
+function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q.pref))}catch(e){}}
+var SL={OPERATING:"Operating",DOWN:"Down",CLOSED:"Closed",REFURBISHMENT:"Refurbishment"};
+var SC={OPERATING:"var(--st-ok)",DOWN:"var(--st-down)",CLOSED:"var(--st-closed)",REFURBISHMENT:"var(--st-ref)",OTHER:"var(--st-oth)"};
+function fk(i){var k=skey(i);return k==="REFURBISHMENT"?"CLOSED":k}
+function skey(i){return i.status===null?"NONE":SL[i.status]?i.status:"OTHER"}
+function slabel(i){if(i.status===null)return "No status";if(SL[i.status])return SL[i.status];return i.status.toLowerCase().replace(/_/g," ").replace(/^./,function(c){return c.toUpperCase()})}
+function scol(i){return i.status===null?"var(--mute)":(SC[i.status]||SC.OTHER)}
+function byName(a,b){return a.name.localeCompare(b.name)}
+function hms(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function ago(t){if(!t)return "Update time unavailable";var m=Math.floor((Date.now()-t)/60000);if(m<1)return "Updated just now";if(m<60)return "Updated "+m+" min ago";return "Updated "+Math.floor(m/60)+" h ago"}
+function qErr(e){if(e&&e.name==="AbortError")return "The request timed out.";var m=(e&&e.message)||"";if(/^The service/.test(m))return m;return "Couldn’t reach ThemeParks.wiki."}
+function qGet(path){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
+  var p=fetch(QAPI+path,{signal:c.signal,headers:{"Accept":"application/json"}}).then(function(r){
+    if(!r.ok)throw new Error("The service answered with HTTP "+r.status+".");
+    return r.json();
+  }).then(function(j){clearTimeout(t);return j},function(e){clearTimeout(t);throw e});
+  return {ctrl:c,p:p};
+}
+/* ---- park list (cached 24 h so it is not requested again and again) ---- */
+function qLoadParks(force){
+  if(Q.pstate==="loading")return;
+  var c=null;try{c=JSON.parse(localStorage.getItem(QK+".parks")||"null")}catch(e){}
+  var ok=c&&Array.isArray(c.l)&&c.l.length;
+  if(!force&&ok&&Date.now()-c.t<864e5){Q.parks=c.l;Q.pstate="ok";qSheet();setTimeout(pushSync,0);return}
+  Q.pstate="loading";qSheet();
+  qGet("/destinations").p.then(function(j){
+    var l=[];(j.destinations||[]).forEach(function(d){(d.parks||[]).forEach(function(p){if(p&&p.id&&p.name)l.push({id:String(p.id),n:String(p.name),d:String(d.name||"")})})});
+    if(!l.length)throw new Error("The service returned an empty park list.");
+    l.sort(function(a,b){return a.n.localeCompare(b.n)});
+    Q.parks=l;Q.pstate="ok";setTimeout(pushSync,0);
+    try{localStorage.setItem(QK+".parks",JSON.stringify({t:Date.now(),l:l}))}catch(e){}
+  }).catch(function(e){
+    if(ok){Q.parks=c.l;Q.pstate="ok"}else{Q.pstate="err";Q.perr=qErr(e)}
+  }).then(qSheet);
+}
+/* ---- reuse Park Log data: match its parks to API parks by name ---- */
+function qMatch(name){
+  var a=norm(name),i,b;if(!Q.parks)return null;
+  for(i=0;i<Q.parks.length;i++){if(norm(Q.parks[i].n)===a)return Q.parks[i]}
+  if(a.length>4)for(i=0;i<Q.parks.length;i++){b=norm(Q.parks[i].n);if(b.indexOf(a)>=0||a.indexOf(b)>=0)return Q.parks[i]}
+  return null;
+}
+function qSheet(){
+  var box=$("qres"),ch=$("qchips");if(!box)return;
+  if(Q.pstate==="loading"||Q.pstate==="idle"){ch.innerHTML="";box.innerHTML='<div class="qe">Loading the park list from ThemeParks.wiki…</div>';return}
+  if(Q.pstate==="err"){ch.innerHTML="";box.innerHTML='<div class="qe">'+esc(Q.perr)+' Check your connection.<button data-qpr>Retry</button></div>';return}
+  var inLog={},logIds=[];
+  S.parks.slice().sort(function(a,b){
+    var fa=S.favs.indexOf(a.id)>=0?1:0,fb=S.favs.indexOf(b.id)>=0?1:0;
+    return (fb-fa)||((S.visits[b.id]||[]).length-(S.visits[a.id]||[]).length);
+  }).forEach(function(p){
+    var isF=S.favs.indexOf(p.id)>=0,n=(S.visits[p.id]||[]).length;
+    var m=qMatch(p.n);if(m&&!inLog[m.id]){inLog[m.id]=1;if(isF||n)logIds.push({m:m,f:isF})}
+  });
+  var nq=norm(Q.q.trim());
+  ch.innerHTML=(!nq&&logIds.length)?'<label>From your Park Log</label><div class="qchips">'+logIds.slice(0,8).map(function(x){return '<button data-qp="'+esc(x.m.id)+'">'+(x.f?"⭐ ":"")+esc(x.m.n)+'</button>'}).join("")+'</div>':"";
+  var toks=nq.split(/\s+/).filter(Boolean);
+  var res=Q.parks.filter(function(p){var s=norm(p.n+" "+p.d);return toks.every(function(t){return s.indexOf(t)>=0})});
+  var more=res.length>60;res=res.slice(0,60);
+  box.innerHTML=res.length?res.map(function(p){
+    return '<button data-qp="'+esc(p.id)+'"><span><b>'+esc(p.n)+'</b>'+(p.d&&p.d!==p.n?'<small>'+esc(p.d)+'</small>':'')+'</span>'+(inLog[p.id]?'<em>In your Park Log</em>':'')+(p.id===Q.pref.parkId?'<em>Selected</em>':'')+'</button>';
+  }).join("")+(more?'<div class="qe">Showing the first 60. Search to narrow the list.</div>':""):'<div class="qe">No parks match “'+esc(Q.q.trim())+'”.</div>';
+}
+function qOpenSheet(){Q.q="";$("qs").value="";open("shPark");qLoadParks();qSheet();setTimeout(function(){$("qs").focus()},60)}
+function qPick(id){
+  var p=(Q.parks||[]).filter(function(x){return x.id===id})[0];if(!p)return;
+  Q.pref.parkId=p.id;Q.pref.parkName=p.n;Q.pref.destName=p.d;qSave();
+  if(Q.ctrl)Q.ctrl.abort();
+  Q.token++;Q.busy=false;Q.live=null;Q.lstate="idle";Q.lerr="";Q.lastOk=0;Q.down={};Q.exp={};Q.tr={};
+  closeAll();qRender();window.scrollTo(0,0);qLive(true);pushSync();
+}
+/* ---- what this app has seen today, used for "Now quiet" / "Now busy" ---- */
+var HK=QK+".hist";
+function dayKey(){var d=new Date(Date.now()-4*36e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var H=(function(){try{var r=JSON.parse(localStorage.getItem(HK)||"null");if(r&&r.d===dayKey()&&r.p&&typeof r.p==="object")return r}catch(e){}return {d:dayKey(),p:{}}})();
+function hRec(pid,items){
+  if(H.d!==dayKey())H={d:dayKey(),p:{}};
+  var P=H.p[pid]||(H.p[pid]={o:0,a:{}});P.o=Date.now();
+  items.forEach(function(i){
+    if(i.status!=="OPERATING"||i.wait===null||!i.upd)return;
+    var r=P.a[i.id];
+    if(!r){P.a[i.id]={c:1,s:i.wait,mn:i.wait,mx:i.wait,f:i.upd,l:i.upd};return}
+    if(i.upd<=r.l)return;
+    r.c++;r.s+=i.wait;r.mn=Math.min(r.mn,i.wait);r.mx=Math.max(r.mx,i.wait);r.l=i.upd;
+  });
+  Object.keys(H.p).sort(function(a,b){return H.p[b].o-H.p[a].o}).slice(3).forEach(function(k){delete H.p[k]});
+  try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}
+}
+/* Quiet = at its lowest of the day and well under its own average; busy = the mirror image.
+   Only judged after at least 8 updates spread over 45+ min and a day range of 10+ min, so a freshly opened app or a freshly opened park shows nothing.
+   If more than 40% of the judged attractions would get the same label, the whole park is moving together (opening, closing, a rush) and nobody is labelled. */
+/* All-day totals kept by the Cloudflare Worker (it keeps counting while the app is closed). Fetched at most every 4 minutes. */
+function hPull(){
+  var pid=Q.pref.parkId;if(!pid)return;
+  var same=Q.wh&&Q.wh.pid===pid;
+  if(same&&Date.now()-Q.wh.t<24e4)return;
+  Q.wh={pid:pid,a:same?Q.wh.a:{},t:Date.now()};
+  var day=new Date(Date.now()-3*36e5).toISOString().slice(0,10);
+  pJSON((Q.push.url||WORKER)+"/history?pid="+encodeURIComponent(pid),{}).then(function(j){
+    if(Q.pref.parkId!==pid||!j||j.d!==day||!j.a||typeof j.a!=="object")return;
+    Q.wh={pid:pid,a:j.a,t:Date.now()};qRender();
+  }).catch(function(){});
+}
+function hFlags(pid,items){
+  var out={},P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
+  var el=[],q=[],b=[],now=Date.now();
+  items.forEach(function(i){
+    if(i.status!=="OPERATING"||i.wait===null||!i.upd||now-i.upd>20*6e4)return;
+    var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);if(!r||r.c<8||r.l-r.f<45*6e4||r.mx-r.mn<10)return;
+    var avg=r.s/r.c;el.push(i);
+    if(i.wait<=r.mn+2&&i.wait<=avg*.75)q.push(i.id);
+    else if(i.wait>=r.mx-2&&i.wait>=avg*1.25)b.push(i.id);
+  });
+  if(el.length<4)return out;
+  if(q.length/el.length<=.4)q.forEach(function(id){out[id]="q"});
+  if(b.length/el.length<=.4)b.forEach(function(id){out[id]="b"});
+  return out;
+}
+/* ---- live data: one request at a time, refreshed about every 60 s ---- */
+function qItems(raw){
+  return raw.filter(function(e){return e&&e.entityType==="ATTRACTION"&&e.name}).map(function(e,n){
+    var w=e.queue&&e.queue.STANDBY&&typeof e.queue.STANDBY.waitTime==="number"?e.queue.STANDBY.waitTime:null;
+    return {id:String(e.id||e.name+n),name:String(e.name),status:typeof e.status==="string"&&e.status?e.status.toUpperCase():null,wait:w,upd:Date.parse(e.lastUpdated)||0};
+  });
+}
+function qLive(force){
+  if(force)Q.anim=true;
+  if(!Q.pref.parkId||Q.busy)return;
+  if(!force&&Date.now()-Q.lastTry<5000)return;
+  Q.busy=true;Q.lastTry=Date.now();
+  var tok=Q.token;Q.lstate=Q.live?"refreshing":"loading";qRender();
+  var r=qGet("/entity/"+encodeURIComponent(Q.pref.parkId)+"/live");Q.ctrl=r.ctrl;
+  r.p.then(function(j){
+    if(tok!==Q.token)return;
+    var raw=Array.isArray(j.liveData)?j.liveData:[];
+    var items=qItems(raw);
+    var prevI=Q.live&&Q.live.items;Q.tr=Q.tr||{};
+    if(prevI){var pm={};prevI.forEach(function(i){pm[i.id]=i});items.forEach(function(i){
+      var o=pm[i.id],ok=i.status==="OPERATING"&&i.wait!==null;
+      if(!ok){delete Q.tr[i.id];return}
+      if(o&&o.status==="OPERATING"&&o.wait!==null&&o.wait!==i.wait)Q.tr[i.id]=i.wait<o.wait?"dn":"up";
+    })}
+    hRec(Q.pref.parkId,items);hPull();
+    Q.live={items:items,shows:qShows(raw),other:raw.length-items.length};Q.lastOk=Date.now();Q.lstate="ok";Q.lerr="";
+    var now=Date.now(),nx={};items.forEach(function(i){if(i.status==="DOWN")nx[i.id]=Q.down[i.id]||{since:now}});Q.down=nx;
+    aCheck(Q.pref.parkId,items,Q.live.shows);
+  }).catch(function(e){
+    if(tok!==Q.token)return;
+    Q.lerr=qErr(e);Q.lstate=Q.live?"stale":"err";
+  }).then(function(){
+    if(tok!==Q.token)return;
+    Q.busy=false;qRender();qSchedule();
+  });
+}
+function qSchedule(){clearTimeout(Q.timer);Q.timer=setTimeout(qTick,60000)}
+function qTick(){if(tab==="queue"&&!document.hidden&&Q.pref.parkId&&!Q.busy)qLive(false);else qSchedule()}
+function qEnter(){
+  if(Q.pref.parkId&&!Q.busy&&(!Q.live||Date.now()-Q.lastOk>=60000))qLive(false);
+  qSchedule();
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&tab==="queue"&&Q.pref.parkId&&Date.now()-Q.lastOk>=60000)qLive(false)});
+/* ---- rendering ---- */
+function qDetail(i){
+  if(i.status==="DOWN"){var d=Q.down[i.id],m=d?Math.floor((Date.now()-d.since)/60000):0;return m>=1?"Down for at least <span data-cnt=\""+m+"\">"+m+"</span> min (observed by this app)":"Duration unavailable"}
+  if(i.status==="REFURBISHMENT")return "Planned refurbishment. Reopening date unavailable";
+  return "Duration unavailable";
+}
+function qUpdates(items){
+  var bad=items.filter(function(i){return i.status!==null&&i.status!=="OPERATING"});
+  var none=items.filter(function(i){return i.status===null}).length;
+  var h='<div class="cc"><h3>Park updates</h3>';
+  if(!bad.length){
+    return h+'<div class="qok"><span class="dot g"></span><span>'+(none?"No attractions report a problem. "+none+(none===1?" attraction has":" attractions have")+" no status data.":"All attractions are currently operating normally.")+'</span></div></div>';
+  }
+  if(bad.length===items.length)h+='<p class="qnote">Every attraction reports a status other than operating right now.</p>';
+  [["DOWN","Down"],["REFURBISHMENT","Under refurbishment"],["CLOSED","Closed"],["OTHER","Other status"]].forEach(function(g){
+    var l=bad.filter(function(i){return skey(i)===g[0]}).sort(byName);if(!l.length)return;
+    var cut=l.length>5&&!Q.exp[g[0]],sh=cut?l.slice(0,5):l;
+    h+='<div class="qg"><div class="qgh" style="--sc:'+SC[g[0]]+'"><i></i>'+g[1]+' ('+l.length+')</div>'+
+    sh.map(function(i){return '<div class="qi"><b>'+esc(i.name)+'</b>'+(g[0]==="OTHER"?'<span>'+esc(slabel(i))+'</span>':"")+'</div>'}).join("")+
+    (l.length>5?'<button class="lnk" data-qexp="'+g[0]+'">'+(cut?"Show all "+l.length:"Show fewer")+'</button>':"")+'</div>';
+  });
+  return h+'</div>';
+}
+function qRender(){
+  if(tab!=="queue")return;
+  var p=Q.pref;
+  $("qpark").innerHTML=p.parkId?'<span><small>Park</small><b>'+esc(p.parkName)+'</b>'+(p.destName&&p.destName!==p.parkName?'<small>'+esc(p.destName)+'</small>':"")+'</span><span class="chg">Change</span>':'<span><b>Choose a park</b><small>Search every park on ThemeParks.wiki</small></span><span class="chg">Select</span>';
+  var h="";
+  if(!p.parkId){
+    h='<div class="qwel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><h2>Live waiting times</h2><p>Select a theme park to see its current waits, which attractions are down and when the data was last updated.</p><button class="btn" data-qopen>Choose a park</button></div>';
+  }else if(!Q.live){
+    h=Q.lstate==="err"?'<div class="qerrc"><b>Couldn’t load live data</b><p>'+esc(Q.lerr)+' Check your connection and try again. If you opened this page inside claude.ai, the viewer blocks requests to outside sites, so use your hosted copy instead.</p><button class="btn" data-qrf>Try again</button></div>':'<div class="qload">Loading live queue times…<i></i><i></i><i></i><i></i></div>';
+  }else h=qLiveHTML();
+  $("qbody").innerHTML=h;
+  if(Q.anim&&!Q.busy&&Q.live&&p.parkId){Q.anim=false;runAnim($("qbody"))}
+}
+function qLiveHTML(){
+  var items=Q.live.items,h="",tsh=qTodayShows(),TR=Q.tr||{},HF=hFlags(Q.pref.parkId,items);
+  if(Q.lstate==="stale")h+='<div class="qwarn">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>';
+  if(!items.length&&!tsh.length){
+    return h+'<div class="cc"><h3>No attraction data</h3><p class="qnote">ThemeParks.wiki isn’t reporting any live attractions for this park right now'+(Q.live.other?" ("+Q.live.other+" other entries such as shows or restaurants were returned)":"")+'. This is different from the attractions being closed.</p></div>';
+  }
+  h+=qUpdates(items);
+  var ops=items.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
+  var showView=tsh.length&&Q.pref.view==="show";
+  if(tsh.length)h+='<div class="pills" style="margin-top:14px">'+[["attr","Attractions "+items.length],["show","Shows "+tsh.length]].map(function(x){return '<button data-qv="'+x[0]+'" class="'+((showView?"show":"attr")===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  if(showView)return h+qShowsHTML();
+  h+='<div class="pills" style="margin-top:6px">'+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var l=items.slice(),asc=Q.pref.sort==="asc";
+  var mx=ops.reduce(function(m,i){return Math.max(m,i.wait)},0);
+  l.sort(function(a,b){
+    var aw=a.status==="OPERATING"&&a.wait!==null,bw=b.status==="OPERATING"&&b.wait!==null;
+    if(aw&&bw)return ((asc?a.wait-b.wait:b.wait-a.wait))||byName(a,b);
+    if(aw)return -1;if(bw)return 1;
+    var ao=a.status==="OPERATING"?0:1,bo=b.status==="OPERATING"?0:1;
+    return (ao-bo)||byName(a,b);
+  });
+  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(l.length===1?" attraction":" attractions")+'</span></div><div class="list" style="margin-top:0">';
+  h+=l.length?l.map(function(i){
+    var right;
+    if(i.status==="OPERATING")right=i.wait!==null?'<b data-cnt="'+i.wait+'">'+i.wait+'</b><small>min</small>'+(TR[i.id]==="dn"?'<i class="ar dn" role="img" aria-label="Shorter than the previous update"><svg viewBox="0 0 12 12"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></i>':TR[i.id]==="up"?'<i class="ar up" role="img" aria-label="Longer than the previous update"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg></i>':"")+(mx>0?'<div class="qmb"><i style="width:'+Math.round(i.wait/mx*100)+'%"></i></div>':""):'<span class="nd">No data</span>';
+    else if(i.status==="REFURBISHMENT")right='<span class="sw" style="--sc:var(--st-closed)">Closed</span><span class="qref">(In refurbishment)</span>';
+    else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
+    var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
+    var ageM=i.status==="OPERATING"&&i.wait!==null&&i.upd?Math.round((Date.now()-i.upd)/6e4):0,old=ageM>30;
+    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(i.name)+'</div><div class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(old?'<span class="chip old">Data '+(ageM<60?ageM+" min":Math.floor(ageM/60)+" h")+' old</span>':"")+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</div></div><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(old?" stale":"")+'">'+right+'</div></div></div>';
+  }).join(""):'<div class="qempty">No attractions listed.</div>';
+  return h+'</div>';
+}
+/* ---- alerts: queue waits (notify at or below N min) and shows (notify N min before a show starts) ---- */
+var AK=QK+".alerts";
+(function(){try{var r=JSON.parse(localStorage.getItem(AK)||"null");if(Array.isArray(r))Q.al=r.filter(function(a){return a&&typeof a.id==="string"&&typeof a.parkId==="string"&&typeof a.max==="number"}).slice(0,60).map(function(a){var sh=a.kind==="show";return {id:a.id,name:String(a.name||"").slice(0,80),parkId:a.parkId,parkName:String(a.parkName||"").slice(0,80),max:a.max,kind:sh?"show":"queue",armed:sh?true:!!a.armed,firedAt:+a.firedAt||0,firedWait:typeof a.firedWait==="number"?a.firedWait:null,sent:Array.isArray(a.sent)?a.sent.filter(function(t){return typeof t==="number"&&isFinite(t)}).slice(-30):[]}})}catch(e){}})();
+var texp=false;
+function tripDays(d){var p=d.split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2]).getTime()-sod(new Date()))/864e5)}
+var tcol=false;try{tcol=localStorage.getItem("parklog.tcol")==="1"}catch(e){}
+function tHome(){
+  var l=(S.trips||[]).filter(function(t){return tripDays(t.d)>=0&&S.parks.some(function(p){return p.id===t.p})}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  $("tcol").setAttribute("aria-expanded",tcol?"false":"true");
+  $("tcn").textContent=String(l.length);$("tcn").hidden=!(tcol&&l.length);
+  $("tl").hidden=tcol;
+  if(tcol)return;
+  if(!l.length){$("tl").innerHTML='<p class="ncaught">No trips planned.</p>';return}
+  var sh=texp?l:l.slice(0,3);
+  $("tl").innerHTML=sh.map(function(t){
+    var p=S.parks.filter(function(x){return x.id===t.p})[0],n=tripDays(t.d);
+    var when=n===0?"Today":n===1?"Tomorrow":"In "+n+" days",dt=pd(t.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    return '<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="'+(n<=1?"on":"")+'">'+when+' · '+dt+(t.n?' · '+esc(t.n):"")+'</span></div>'+(n===0?'<button class="tlog" data-tlog="'+esc(t.id)+'">Log visit</button>':"")+'<button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>';
+  }).join("")+(l.length>3?'<button class="lnk" data-tmore>'+(texp?"Show fewer":"Show all "+l.length)+'</button>':"");
+}
+function parkOpts(){
+  return Object.keys(CN).map(function(c){
+    var l=S.parks.filter(function(p){return p.c===c}).sort(function(a,b){return a.n<b.n?-1:1});
+    return l.length?'<optgroup label="'+FL[c]+" "+CN[c]+'">'+l.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.n)+'</option>'}).join("")+'</optgroup>':"";
+  }).join("");
+}
+var cal={y:new Date().getFullYear(),m:new Date().getMonth(),sel:new Date().getDate()};
+function dkey(y,m,d){return y+"-"+p2(m+1)+"-"+p2(d)}
+function calR(){
+  var now=new Date(),ty=now.getFullYear(),tm=now.getMonth(),td=now.getDate();
+  var f=new Date(cal.y,cal.m,1),off=(f.getDay()+6)%7,dim=new Date(cal.y,cal.m+1,0).getDate(),vm={},pm={};
+  allV().forEach(function(v){var d=new Date(v.t);if(d.getFullYear()===cal.y&&d.getMonth()===cal.m)(vm[d.getDate()]=vm[d.getDate()]||[]).push(v)});
+  (S.trips||[]).forEach(function(t){var p=t.d.split("-");if(+p[0]===cal.y&&+p[1]-1===cal.m&&S.parks.some(function(x){return x.id===t.p}))(pm[+p[2]]=pm[+p[2]]||[]).push(t)});
+  var h='<div class="cal-h"><button data-cn="-1" aria-label="Previous month">‹</button><b>'+MN[cal.m]+' '+cal.y+'</b><span><button class="td" data-cn="0">Today</button> <button data-cn="1" aria-label="Next month">›</button></span></div>';
+  h+='<div class="cal-w">'+["Mo","Tu","We","Th","Fr","Sa","Su"].map(function(x){return '<span>'+x+'</span>'}).join("")+'</div><div class="cal-g">';
+  for(var i=0;i<off;i++)h+='<span class="kd e"></span>';
+  for(var d=1;d<=dim;d++){
+    var c="kd",hw=cal.m===9||(cal.m===10&&d<=2),wn=cal.m===11||(cal.m===0&&d<=6);
+    if(hw)c+=" hw";else if(wn)c+=" wn";
+    if(cal.y===ty&&cal.m===tm&&d===td)c+=" td";
+    if(cal.sel===d)c+=" sel";
+    h+='<button class="'+c+'" data-cd="'+d+'" aria-label="'+d+' '+MN[cal.m]+(vm[d]?', '+vm[d].length+' visit'+(vm[d].length>1?'s':''):'')+(pm[d]?', trip planned':'')+'">'+d+((vm[d]||pm[d])?'<span class="dt">'+(vm[d]?'<i></i>':'')+(pm[d]?'<i class="pl"></i>':'')+'</span>':'')+'</button>';
+  }
+  h+='</div><div class="cal-k"><span><i style="background:#30d158"></i>Visit</span><span><i style="box-shadow:inset 0 0 0 1.5px #4aa3ff"></i>Planned trip</span><span><i style="background:color-mix(in srgb,#ff8a1f 40%,transparent)"></i>Halloween (1 Oct to 2 Nov)</span><span><i style="background:color-mix(in srgb,#4aa3ff 40%,transparent)"></i>Winter (1 Dec to 6 Jan)</span></div>';
+  $("calw").innerHTML=h;
+  var dh="",n=0;Object.keys(vm).forEach(function(k){n+=vm[k].length});
+  if(!cal.sel){dh='<h3>'+MN[cal.m]+'</h3><div class="cc"><p class="ncaught" style="margin:10px 0">'+(n?n+(n===1?" visit":" visits")+" this month. Tap a day for details.":"No visits this month. Tap a day to log one or plan a trip.")+'</p></div>'}
+  else{
+    var sd=new Date(cal.y,cal.m,cal.sel),sk=dkey(cal.y,cal.m,cal.sel),past=sod(sd)<=sod(now),fut=sod(sd)>=sod(now);
+    dh='<h3>'+fmt(sd.getTime())+'</h3><div class="cc">';
+    (vm[cal.sel]||[]).forEach(function(v){dh+='<div class="trow"><span class="fl">'+FL[v.p.c]+'</span><div class="tm"><b>'+esc(v.p.n)+'</b><span>Visited</span></div></div>'});
+    (pm[cal.sel]||[]).forEach(function(t){var p=S.parks.filter(function(x){return x.id===t.p})[0];dh+='<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="on">Planned'+(t.n?' · '+esc(t.n):'')+'</span></div><button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>'});
+    if(!vm[cal.sel]&&!pm[cal.sel])dh+='<p class="ncaught" style="margin:10px 0">Nothing on this day.</p>';
+    dh+='<div class="cact"><select id="cpk" aria-label="Park">'+parkOpts()+'</select>'+(past?'<button class="tlog" data-clog>Log a visit</button>':'')+(fut?'<button class="tlog" data-cplan>Plan a trip</button>':'')+'</div></div>';
+  }
+  $("cdet").innerHTML=dh;
+  var sel=$("cpk");if(sel&&S.favs.length)sel.value=S.favs[0];
+}
+function tOpen(pre,pid){
+  $("tpk").innerHTML=parkOpts();
+  if(pid)$("tpk").value=pid;else if(S.favs.length)$("tpk").value=S.favs[0];
+  var d=new Date(),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  $("tdt").min=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+  $("tdt").value=pre||(t.getFullYear()+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate()));
+  $("tnt").value="";$("tmsg").textContent="";open("shTrip");
+}
+function nHome(){
+  var l=[];Q.al.forEach(function(a,i){if(a.armed)l.push({a:a,i:i})});l.reverse();
+  var n=l.length;
+  $("nc").textContent=n?String(n):"";$("nclr").hidden=!n;
+  if(!n){$("nl").innerHTML='<p class="ncaught">No notifications set.</p>';return}
+  var sh=nexp?l:l.slice(0,3);
+  $("nl").innerHTML=sh.map(function(x){var a=x.a;return '<div class="nrow"><div class="nm"><b>'+esc(a.name)+'</b><span>'+(a.kind==="show"?a.max+" min before it starts":"At "+a.max+" min or less")+' · '+esc(a.parkName)+'</span></div><button class="nx" data-nd="'+x.i+'" aria-label="Remove notification for '+esc(a.name)+'">✕</button></div>'}).join("")+(n>3?'<button class="lnk" data-nmore>'+(nexp?"Show fewer":"Show all "+n)+'</button>':"");
+}
+function aSave(){try{localStorage.setItem(AK,JSON.stringify(Q.al))}catch(e){}if(tab==='home')nHome()}
+function aFind(pid,id){for(var i=0;i<Q.al.length;i++)if(Q.al[i].parkId===pid&&Q.al[i].id===id)return Q.al[i];return null}
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(r){Q.swreg=r}).catch(function(){})}catch(e){}}
+function hm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function aNote(title,body,tag,toastText,park){
+  try{
+    if(!("Notification" in window)||Notification.permission!=="granted")return;
+    if(Q.swreg&&Q.swreg.showNotification){Q.swreg.showNotification(title,{body:body,tag:tag,icon:"icon-192.png"});return}
+    new Notification(title,{body:body,tag:tag,icon:"icon-192.png"});
+  }catch(e){}
+}
+function aNotify(a){
+  aNote(a.name+": "+a.firedWait+" min","The wait is now "+a.firedWait+" min at "+a.parkName+" (your alert: "+a.max+" min or less).","qt-"+a.parkId+"-"+a.id,a.name+": "+a.firedWait+" min · "+a.parkName,a.parkName);
+}
+function aNotifyShow(a,sh,x){
+  var mins=Math.max(1,Math.ceil((x.t-Date.now())/60000));
+  aNote(sh.name+" starts in "+mins+" min",sh.name+" at "+a.parkName+" starts at "+x.l+".","qs-"+a.parkId+"-"+a.id+"-"+x.t,sh.name+" starts in "+mins+" min · "+a.parkName,a.parkName);
+}
+function aCheck(pid,items,shows){
+  var f=[],ch=false,now=Date.now();
+  Q.al.forEach(function(a){
+    if(a.parkId!==pid)return;
+    if(a.kind==="show"){
+      var sh=(shows||[]).filter(function(x){return x.id===a.id})[0];if(!sh)return;
+      a.sent=a.sent.filter(function(t){return t>now-6*36e5});
+      sh.times.forEach(function(x){var d=x.t-now;if(d>0&&d<=a.max*6e4&&a.sent.indexOf(x.t)<0){a.sent.push(x.t);ch=true;aNotifyShow(a,sh,x)}});
+      return;
+    }
+    if(!a.armed)return;
+    var i=(items||[]).filter(function(x){return x.id===a.id})[0];
+    if(i&&i.status==="OPERATING"&&i.wait!==null&&i.wait<=a.max){a.armed=false;a.firedAt=Date.now();a.firedWait=i.wait;f.push(a)}
+  });
+  if(f.length||ch){aSave();f.forEach(aNotify);qRender();if(f.length)pushSync()}
+}
+function aPoll(){
+  clearTimeout(Q.atimer);Q.atimer=null;
+  var ids={};Q.al.forEach(function(a){if(a.armed)ids[a.parkId]=1});
+  if(!Object.keys(ids).length)return;
+  Q.atimer=setTimeout(aPoll,60000);
+  if(document.hidden)return;
+  Object.keys(ids).forEach(function(pid){
+    if(Q.abusy[pid]||(pid===Q.pref.parkId&&tab==="queue"))return;
+    Q.abusy[pid]=1;
+    qGet("/entity/"+encodeURIComponent(pid)+"/live").p.then(function(j){var raw=Array.isArray(j.liveData)?j.liveData:[];aCheck(pid,qItems(raw),qShows(raw))}).catch(function(){}).then(function(){delete Q.abusy[pid]});
+  });
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)aPoll()});
+aPoll();
+function aMark(){
+  var ex=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);
+  document.querySelectorAll("#qaP button").forEach(function(b){b.classList.toggle("on",!!ex&&+b.dataset.qam===ex.max)});
+  $("qaC").value=ex&&[5,10,15,20].indexOf(ex.max)<0?ex.max:"";
+  $("qamRm").hidden=!ex;
+}
+function aOpen(id){
+  var it=Q.live&&Q.live.items.filter(function(x){return x.id===id})[0],sh=Q.live&&!it&&Q.live.shows.filter(function(x){return x.id===id})[0];
+  var o=it||sh;if(!o)return;
+  Q.sa={id:o.id,name:o.name,kind:sh?"show":"queue",wait:(it&&it.status==="OPERATING")?it.wait:null};
+  $("qaN").textContent=o.name;$("qaK").hidden=!sh;aMark();open("shAlert");
+}
+function aRemove(a){Q.al.splice(Q.al.indexOf(a),1);aSave();qRender();pushSync()}
+function aPick(n){
+  var ex=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);
+  if(ex&&ex.max===n){aRemove(ex);aMark();return}
+  aSet(n);
+}
+function aSet(max){
+  if(!Q.sa)return;
+  var sh=Q.sa.kind==="show";
+  if(!isFinite(max)||max<0||max>180||Math.floor(max)!==max){toast("Enter a whole number from 0 to 180.");return}
+  if(!sh&&Q.sa.wait!==null&&Q.sa.wait<=max){toast("The wait is already "+Q.sa.wait+" min. Pick a lower time.");return}
+  var old=aFind(Q.pref.parkId,Q.sa.id);if(old)Q.al.splice(Q.al.indexOf(old),1);
+  Q.al.push({id:Q.sa.id,name:Q.sa.name,parkId:Q.pref.parkId,parkName:Q.pref.parkName,max:max,kind:sh?"show":"queue",armed:true,firedAt:0,firedWait:null,sent:[]});
+  aSave();qRender();aPoll();pushSync();aMark();
+  if(!Q.push.url&&!Q.askedPush&&pushOK()&&Notification.permission!=="denied"){Q.askedPush=true;closeAll();$("pgm").textContent="Turn on background alerts to get these notifications on this device even when Park Log is closed.";open("shPush");return}
+  var base=sh?"Alert set: "+max+" min before a show starts":"Alert set: wait of "+max+" min or less";
+  var ns="Notification" in window;
+  function fin(){
+    var perm=ns?Notification.permission:"unsupported",x="";
+    if(perm==="denied")x=" (notifications are blocked)";
+    else if(perm!=="granted"&&isIOS()&&!isStandalone())x=" (add to Home Screen for notifications)";
+    else if(perm!=="granted")x=" (in-app only)";
+    if(x)toast(base+x,3500);
+  }
+  if(ns&&Notification.permission==="default"){try{var r=Notification.requestPermission(function(){fin()});if(r&&r.then)r.then(fin)}catch(e){fin()}}else fin();
+}
+/* ---- shows ---- */
+function qShows(raw){
+  return raw.filter(function(e){return e&&e.entityType==="SHOW"&&e.name}).map(function(e,n){
+    var seen={},ts=(Array.isArray(e.showtimes)?e.showtimes:[]).map(function(x){
+      var t=Date.parse(x&&x.startTime);if(!isFinite(t)||seen[t])return null;seen[t]=1;
+      var m=/T(\d{2}:\d{2})/.exec(x.startTime),d=/^(\d{4})-(\d{2})-(\d{2})/.exec(x.startTime);
+      var o=/(Z|[+-]\d{2}):?(\d{2})?$/.exec(String(x.startTime));
+      return {t:t,l:m?m[1]:hm(t),d:d?d[0]:"",dm:d?d[3]+"/"+d[2]:"",o:o?(o[1]==="Z"?0:(+o[1])*60+(+o[1]<0?-1:1)*(+o[2]||0)):null};
+    }).filter(Boolean).sort(function(a,b){return a.t-b.t});
+    return {id:String(e.id||e.name+n),name:String(e.name),status:typeof e.status==="string"&&e.status?e.status.toUpperCase():null,times:ts};
+  });
+}
+/* A show is listed only while it still has a start time left today at the park (date read from the offset in the API time). */
+function qTodayShows(){
+  var now=Date.now(),loc=new Date(now).toISOString();
+  var fb=new Date(now-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  return ((Q.live&&Q.live.shows)||[]).filter(function(s){
+    return s.times.some(function(x){
+      var today=x.o===null?fb:new Date(now+x.o*6e4).toISOString().slice(0,10);
+      return x.d===today&&x.t>now;
+    });
+  });
+}
+function qShowsHTML(){
+  var sh=qTodayShows().slice(),now=Date.now();
+  if(!sh.length)return '';
+  sh.forEach(function(s){s.next=null;for(var i=0;i<s.times.length;i++){if(s.times[i].t>now){s.next=s.times[i];break}}});
+  sh.sort(function(a,b){if(a.next&&b.next)return (a.next.t-b.next.t)||byName(a,b);if(a.next)return -1;if(b.next)return 1;return byName(a,b)});
+  var h='<div class="qhd"><b>Shows</b><span>'+sh.length+(sh.length===1?" show":" shows")+'</span></div><div class="list" style="margin-top:0">';
+  h+=sh.map(function(s){
+    var off=s.status!==null&&s.status!=="OPERATING",first=s.times[0],on=!!aFind(Q.pref.parkId,s.id),right;
+    var chips=s.times.map(function(x){
+      var cls=x.t<=now?" past":(s.next&&x.t===s.next.t?" next":"");
+      return '<span class="stm'+cls+'">'+(first&&x.d!==first.d?x.dm+" ":"")+x.l+'</span>';
+    }).join("");
+    if(off)right='<span class="sw" style="--sc:'+scol(s)+'">'+esc(slabel(s))+'</span>';
+    else if(s.next){var m=Math.ceil((s.next.t-now)/6e4);right=m<60?'<b data-cnt="'+m+'">'+m+'</b><small>min</small>':'<b>'+s.next.l+'</b><small>next</small>'}
+    else right='<span class="nd">'+(s.times.length?"Done":"No times")+'</span>';
+    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(s.name)+'</div>'+(off?'<div class="qmeta"><span class="pill" style="--sc:'+scol(s)+'">'+esc(slabel(s))+'</span></div>':"")+
+    (s.times.length?'<div class="qtimes">'+chips+'</div>':'<div class="qmeta">No showtimes listed</div>')+'</div>'+
+    '<div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(s.id)+'" aria-label="'+(on?"Edit":"Set")+' a show alert for '+esc(s.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw">'+right+'</div></div></div>';
+  }).join("");
+  return h+'</div>';
+}
+/* ---- background alerts: optional Cloudflare Worker + Web Push ---- */
+var PK=QK+".push";
+var WORKER="https://park-log-alerts.merlijnkriekaardnl.workers.dev";
+try{var pj=JSON.parse(localStorage.getItem(PK)||"null");if(pj&&typeof pj.url==="string"&&/^https:\/\//.test(pj.url))Q.push.url=pj.url.slice(0,200)}catch(e){}
+function pushStore(){try{localStorage.setItem(PK,JSON.stringify({url:Q.push.url}))}catch(e){}}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function isStandalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))}
+function pushOK(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function b64uBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+function pJSON(url,opt){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);opt=opt||{};opt.signal=c.signal;
+  return fetch(url,opt).then(function(r){return r.json().catch(function(){return {}}).then(function(j){clearTimeout(t);if(!r.ok)throw new Error(j.error||("The alerts server answered HTTP "+r.status+"."));return j})},function(e){clearTimeout(t);throw new Error(e&&e.name==="AbortError"?"The alerts server didn’t answer in time.":"Couldn’t reach the alerts server. Check the address.")});
+}
+function swReady(){
+  return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){setTimeout(function(){no(new Error("The notification helper (sw.js) isn’t installed. Upload sw.js next to index.html, then reopen the app."))},8000)})]);
+}
+/* The park you are looking at plus up to 5 starred parks that can be matched to a ThemeParks.wiki park, so the Worker records their waits all day. */
+function watchList(){
+  var l=[];if(Q.pref.parkId)l.push(Q.pref.parkId);
+  if(Q.parks)S.favs.forEach(function(fid){
+    if(l.length>=6)return;
+    var p=S.parks.filter(function(x){return x.id===fid})[0],m=p&&qMatch(p.n);
+    if(m&&l.indexOf(m.id)<0)l.push(m.id);
+  });
+  return l;
+}
+function pushSync(){
+  if(!Q.push.url||!pushOK())return Promise.resolve();
+  return swReady().then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    if(!sub)return;
+    var al=Q.al.filter(function(a){return a.armed}).map(function(a){return {pid:a.parkId,id:a.id,name:a.name,park:a.parkName,max:a.max,kind:a.kind}});
+    return pJSON(Q.push.url+"/sync",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({sub:sub.toJSON(),alerts:al,watch:watchList()})}).then(function(j){
+      Q.push.err=j.lastError||"";var ch=false;
+      (j.fired||[]).forEach(function(f){var a=aFind(f.pid,f.id);if(a&&a.armed){a.armed=false;a.firedAt=f.at;a.firedWait=f.wait;ch=true}});
+      if(ch){aSave();qRender()}
+    });
+  }).catch(function(){});
+}
+function sameKey(sub,key){try{var a=new Uint8Array(sub.options.applicationServerKey),b=key;if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(e){return false}}
+function pushEnable(url){
+  url=url.trim().replace(/\/+$/,"");
+  if(!/^https:\/\/[^\s\/]+(\/[^\s]*)?$/.test(url))return Promise.reject(new Error("Enter the full https:// address of your Cloudflare Worker."));
+  if(!pushOK())return Promise.reject(new Error(isIOS()&&!isStandalone()?"On iPhone, open this page from its Home Screen icon first, then try again.":"This browser doesn’t support background notifications."));
+  return Notification.requestPermission().then(function(perm){
+    if(perm!=="granted")throw new Error("Notifications are blocked. Allow them in your phone’s settings and try again.");
+    return pJSON(url+"/vapid");
+  }).then(function(v){
+    if(!v.key)throw new Error("That address didn’t answer like the alerts server.");
+    var key=b64uBytes(v.key);
+    return swReady().then(function(reg){
+      return reg.pushManager.getSubscription().then(function(s){
+        if(s&&sameKey(s,key))return s;
+        return (s?s.unsubscribe():Promise.resolve()).then(function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})});
+      });
+    });
+  }).then(function(){Q.push.url=url;pushStore();return pushSync()});
+}
+function pushOff(){
+  return swReady().then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    if(!sub)return;
+    if(Q.push.url)pJSON(Q.push.url+"/unsubscribe",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){});
+    return sub.unsubscribe();
+  }).catch(function(){}).then(function(){Q.push.url="";pushStore()});
+}
+function pushStatus(){
+  var el=$("pm");
+  function vis(on){$("pOn").hidden=on;$("pOff").hidden=!on}
+  if(!Q.push.url){vis(false);el.textContent="Off. Without it, alerts only work while the app is open.";return}
+  vis(true);el.textContent="Checking…";
+  pushSync().then(swReady).then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    vis(!!sub);el.textContent=sub?"On. Your alerts are watched on your server, even when the app is closed."+(Q.push.err?" Last problem: "+Q.push.err:""):"Not subscribed on this device. Tap Turn on again.";
+  }).catch(function(e){el.textContent=e.message||"Couldn’t check."});
+}
+pushSync();
+$("qs").addEventListener("input",function(){Q.q=this.value;qSheet()});
+
+/* ---- sync between devices (through your Worker; the private code is the only key) ---- */
+var YK="parklog.sync";
+var SY={code:"",v:0,busy:false,again:false,err:"",t:0,timer:0,skip:false,must:false};
+try{var yj=JSON.parse(localStorage.getItem(YK)||"null");if(yj&&/^[A-Z2-7]{25}$/.test(yj.code)){SY.code=yj.code;SY.v=+yj.v||0}}catch(e){}
+function ySave(){try{localStorage.setItem(YK,JSON.stringify({code:SY.code,v:SY.v}))}catch(e){}}
+function yGen(){var a=new Uint8Array(25),al="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",r="";crypto.getRandomValues(a);for(var i=0;i<25;i++)r+=al[a[i]%32];return r}
+function yShow(c){return c.replace(/(.{5})(?=.)/g,"$1-")}
+function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
+function ySnap(o){
+  var vs={};Object.keys(o.visits).sort().forEach(function(k){vs[k]=o.visits[k].slice().sort(function(a,b){return a-b})});
+  var byId=function(a,b){return a.id<b.id?-1:1};
+  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort()};
+}
+/* Visits, custom parks and trips are combined from both sides; anything deleted on either side stays deleted (the dv/dp/dt lists). Name and favourites: the most recent change wins. */
+function yMerge(a,b){
+  var dv={},dp={},dt={},lim=Date.now()-365*864e5;
+  [a,b].forEach(function(x){
+    (x.dv||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t<lim))dv[k]=1});
+    (x.dp||[]).forEach(function(k){dp[k]=1});(x.dt||[]).forEach(function(k){dt[k]=1});
+  });
+  var parks=[],seen={};
+  [a,b].forEach(function(x){x.parks.forEach(function(p){if(seen[p.id]||(p.x&&dp[p.id]))return;seen[p.id]=1;parks.push(p)})});
+  var visits={};
+  parks.forEach(function(p){var set={};[a,b].forEach(function(x){(x.visits[p.id]||[]).forEach(function(t){if(!dv[p.id+"|"+t])set[t]=1})});visits[p.id]=Object.keys(set).map(Number).sort(function(x,y){return x-y})});
+  var tm={};
+  [a,b].forEach(function(x){(x.trips||[]).forEach(function(t){if(!tm[t.id]&&!dt[t.id]&&seen[t.p]&&tripDays(t.d)>=-7)tm[t.id]=t})});
+  var ub=(b.ut||0)>(a.ut||0),fb=(b.ft||0)>(a.ft||0);
+  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300)};
+}
+function yUI(){
+  if(!$("sy"))return;
+  var on=!!SY.code;
+  $("syBox").hidden=!on;$("syOn").hidden=on;$("syJoin").hidden=on;$("syc").textContent=on?yShow(SY.code):"";
+  var keep=" Keep this code private. Anyone who has it can see your visits.";
+  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, favourites and trips stay on this device only.");
+}
+function ySoon(){clearTimeout(SY.timer);SY.timer=setTimeout(ySync,4000)}
+function ySync(){
+  if(!SY.code)return Promise.resolve();
+  if(SY.busy){SY.again=true;return Promise.resolve()}
+  SY.busy=true;SY.err="";yUI();
+  var tries=0;
+  function post(path,body){
+    return fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})});
+  }
+  function fail(r){return new Error((r.j&&r.j.error)||("The sync server answered HTTP "+r.s+"."))}
+  function attempt(v,remote){
+    var rc=remote?clean(remote):null;
+    if(rc){
+      var m=clean(yMerge(S,rc));
+      if(m&&JSON.stringify(ySnap(m))!==JSON.stringify(ySnap(S))){S=m;SY.skip=true;save();SY.skip=false;render()}
+      if(JSON.stringify(ySnap(S))===JSON.stringify(ySnap(rc))){SY.v=v;ySave();return}
+    }
+    return post("/data/push",{code:SY.code,base:v,data:ySnap(S)}).then(function(r){
+      if(r.s===409&&tries++<3)return attempt(r.j.v,r.j.data);
+      if(r.s!==200)throw fail(r);
+      SY.v=r.j.v;ySave();
+    });
+  }
+  return post("/data/pull",{code:SY.code}).then(function(r){
+    if(r.s!==200)throw fail(r);
+    if(SY.must&&!r.j.data){SY.code="";SY.v=0;ySave();throw new Error("No synced data was found for that code. Check it and try again.")}
+    SY.must=false;
+    return attempt(r.j.v,r.j.data);
+  }).catch(function(e){SY.err=(e&&e.message)||"Couldn’t reach the sync server."}).then(function(){
+    SY.busy=false;SY.t=Date.now();yUI();
+    if(SY.again){SY.again=false;ySoon()}
+  });
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&SY.code)ySync()});
+if(Q.push.url&&S.favs.length)setTimeout(function(){qLoadParks(false)},1500);
+render();
+if(SY.code)ySync();
+})();
+</script>
+</body>
+</html>
