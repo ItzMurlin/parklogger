@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe country filters. Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -770,21 +770,49 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 <script>
 (function(){
 var KEY="parklog.v1";
-var CN={NL:"Netherlands",BE:"Belgium",DE:"Germany",FR:"France",GB:"UK",ES:"Spain",IT:"Italy",DK:"Denmark",SE:"Sweden",PL:"Poland"};
-var FL={NL:"🇳🇱",BE:"🇧🇪",DE:"🇩🇪",FR:"🇫🇷",GB:"🇬🇧",ES:"🇪🇸",IT:"🇮🇹",DK:"🇩🇰",SE:"🇸🇪",PL:"🇵🇱"};
-var CC={NL:"#ff7a1a",BE:"#d4a017",DE:"#e5352b",FR:"#3b6fd8",GB:"#7a4bd8",ES:"#e8445a",IT:"#2fa35a",DK:"#c8315a",SE:"#1b8fc4",PL:"#8a8f98"};
-var REG={};Object.keys(CN).forEach(function(c){REG[c]="eu"});
+var CN={NL:"Netherlands",BE:"Belgium",DE:"Germany",FR:"France",GB:"UK",ES:"Spain",IT:"Italy",DK:"Denmark",SE:"Sweden",PL:"Poland",AT:"Austria",US:"United States",CA:"Canada",MX:"Mexico"};
+var FL={NL:"🇳🇱",BE:"🇧🇪",DE:"🇩🇪",FR:"🇫🇷",GB:"🇬🇧",ES:"🇪🇸",IT:"🇮🇹",DK:"🇩🇰",SE:"🇸🇪",PL:"🇵🇱",AT:"🇦🇹",US:"🇺🇸",CA:"🇨🇦",MX:"🇲🇽"};
+var CC={NL:"#ff7a1a",BE:"#d4a017",DE:"#e5352b",FR:"#3b6fd8",GB:"#7a4bd8",ES:"#e8445a",IT:"#2fa35a",DK:"#c8315a",SE:"#1b8fc4",PL:"#8a8f98",AT:"#c2548a",US:"#1aa3a3",CA:"#c4622d",MX:"#7cb518"};
+/* Two regions in the Park Log: Europe and North America. */
+var REG={},REGN={eu:"Europe",na:"North America"};Object.keys(CN).forEach(function(c){REG[c]="eu"});["US","CA","MX"].forEach(function(c){REG[c]="na"});
 var DEF={
-NL:["Efteling","Walibi Holland","Toverland","Attractiepark Slagharen","Duinrell","Drievliet","Julianatoren","Hellendoorn"],
-BE:["Plopsaland De Panne","Walibi Belgium","Bobbejaanland","Bellewaerde","Boudewijn Seapark"],
-DE:["Europa-Park","Phantasialand","Movie Park Germany","Heide Park","Hansa-Park","Tripsdrill","LEGOLAND Deutschland"],
-FR:["Disneyland Paris","Walt Disney Studios Park","Parc Astérix","Puy du Fou","Futuroscope","Nigloland"],
+NL:["Efteling","Walibi Holland","Toverland","Attractiepark Slagharen","Duinrell","Drievliet","Julianatoren","Hellendoorn","Bommelwereld","Plopsa Indoor Coevorden","Dippiedoe","Waarbeek","Mondo Verde","Billybird Hemelrijk","Valkeveen"],
+BE:["Plopsaland Belgium","Walibi Belgium","Bobbejaanland","Bellewaerde","Boudewijn Seapark","Plopsaland Ardennes"],
+DE:["Europa-Park","Phantasialand","Movie Park Germany","Heide Park","Hansa-Park","Tripsdrill","LEGOLAND Deutschland","Plopsaland Deutschland","Wunderland Kalkar Freizeitpark","Wild- und Freizeitpark Klotten","Freizeitpark Plohn","Potts Park","Belantis","Tier- und Freizeitpark Thüle GmbH","Rasti-Land"],
+FR:["Disneyland Paris","Walt Disney Studios Park","Parc Astérix","Puy du Fou","Futuroscope","Nigloland","Walibi Rhône-Alpes","Walygator Grand Est"],
 GB:["Alton Towers","Thorpe Park","Chessington World of Adventures","LEGOLAND Windsor","Blackpool Pleasure Beach"],
 ES:["PortAventura Park","Ferrari Land","Parque Warner Madrid","Parque de Atracciones de Madrid"],
 IT:["Gardaland","Mirabilandia","Movieland Park"],
 DK:["Tivoli Gardens","Bakken","Djurs Sommerland","Fårup Sommerland"],
 SE:["Liseberg","Gröna Lund","Kolmården"],
-PL:["Energylandia","Legendia"]};
+PL:["Energylandia","Legendia"],
+AT:["Familypark Neusiedlersee","Wiener Prater","Fantasiana Erlebnispark"],
+US:[],
+CA:["Canada's Wonderland","La Ronde"],
+MX:["Six Flags México"]};
+/* United States: grouped by state in the Park Log, in this order. */
+var USST=[
+["Florida",["Magic Kingdom Park","EPCOT","Disney's Hollywood Studios","Disney's Animal Kingdom","Universal Studios Florida","Universal Islands of Adventure","Universal Epic Universe","Universal Volcano Bay","SeaWorld Orlando","Busch Gardens Tampa","LEGOLAND Florida","Peppa Pig Theme Park Florida"]],
+["California",["Disneyland Park","Disney California Adventure Park","Universal Studios Hollywood","Knott's Berry Farm","Six Flags Magic Mountain","SeaWorld San Diego","California's Great America","Six Flags Discovery Kingdom","LEGOLAND California"]],
+["Pennsylvania",["Hersheypark","Kennywood","Dorney Park","Knoebels Amusement Resort"]],
+["Texas",["SeaWorld San Antonio","Six Flags Over Texas","Six Flags Fiesta Texas"]],
+["New York",["Six Flags Darien Lake","LEGOLAND New York"]],
+["Ohio",["Cedar Point","Kings Island"]],
+["Virginia",["Busch Gardens Williamsburg","Kings Dominion"]],
+["Georgia",["Six Flags Over Georgia"]],
+["Illinois",["Six Flags Great America"]],
+["Kentucky",["Kentucky Kingdom"]],
+["Massachusetts",["Six Flags New England"]],
+["Missouri",["Silver Dollar City"]],
+["New Jersey",["Six Flags Great Adventure"]],
+["North Carolina",["Carowinds"]],
+["Oklahoma",["Frontier City"]],
+["Tennessee",["Dollywood"]]];
+var STOF={};USST.forEach(function(g){g[1].forEach(function(n){DEF.US.push(n);STOF[n]=g[0]})});
+/* A park keeps its id when its name changes, so visits, favourites, trips and coaster ticks stay attached. */
+var IDS={"Plopsaland Belgium":"plopsaland-de-panne"};
+var CANON={};for(var cc0 in DEF)DEF[cc0].forEach(function(n){CANON[cc0.toLowerCase()+"-"+(IDS[n]||slug(n))]=n});
+function pidOf(c,n){return c.toLowerCase()+"-"+(IDS[n]||slug(n))}
 /* Coaster list per park. Source: RCDB (rcdb.com), October 2026. Operating coasters only, none under construction.
    A name ending in ~ is temporarily closed. Park names must match the park list above. */
 var COASTERS={
@@ -798,7 +826,7 @@ NL:{
 "Julianatoren":["Jul's RollerSkates","Vlinder","Texas Twister"],
 "Hellendoorn":["Balagos","Rioolrat","Donderstenen","RidderStrijd"]},
 BE:{
-"Plopsaland De Panne":["K3 Roller Skater","#LikeMe Coaster","Draconis","Anubis: The Ride","Heidi The Ride","Ride to Happiness"],
+"Plopsaland Belgium":["K3 Roller Skater","#LikeMe Coaster","Draconis","Anubis: The Ride","Heidi The Ride","Ride to Happiness"],
 "Walibi Belgium":["Mecalodon","Pulsar","Tiki-Waka","Fun Pilot","Kondaa","Turbine","Vampire","Calamity Mine","Cobra","Loup-Garou"],
 "Bobbejaanland":["Dreamcatcher","Revolution","Bob Express","Oki Doki","Typhoon","Speedy Bob","Naga Bay","Fury"],
 "Bellewaerde":["Huracan","Dawson Duel","Wakala","Brazilian Buggies","Boomerang"],
@@ -847,7 +875,7 @@ PL:{
 function rng(){var y=new Date().getFullYear();return [["year",String(y)],["prev",String(y-1)],["month","This Month"],["last","Last Month"],["custom","Custom"]]}
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var S,prevTab=null,nexp=false,range="year",tab="home",q="",cur=null,cvTok=0,toastT,RB=[0,0];
-var fav=false,reg="",cty="",euOpen=false;
+var fav=false,reg="",cty="",regOpen="";
 var coPop="";
 var now0=new Date(),yr=now0.getFullYear();
 var C={mode:"d",s:yr+"-"+p2(now0.getMonth()+1)+"-01",e:yr+"-"+p2(now0.getMonth()+1)+"-"+p2(now0.getDate()),sm:0,sy:yr,em:now0.getMonth(),ey:yr};
@@ -857,8 +885,9 @@ function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function merge(s){
-  var have={};s.parks.forEach(function(p){have[p.id]=1});
-  for(var c in DEF)DEF[c].forEach(function(n){var id=c.toLowerCase()+"-"+slug(n);if(!have[id]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
+  var have={},mine={};
+  s.parks.forEach(function(p){have[p.id]=1;if(p.x)mine[p.c+"|"+norm(p.n)]=1;else if(CANON[p.id])p.n=CANON[p.id]});
+  for(var c in DEF)DEF[c].forEach(function(n){var id=pidOf(c,n);if(!have[id]&&!mine[c+"|"+norm(n)]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
   return s;
 }
 function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},dv:[],dp:[],dt:[]})}
@@ -977,12 +1006,12 @@ function home(){
   nHome();tHome();paHome();dHome();arRender();
 }
 function log(){
-  var o=[["all","All"],["fav","⭐ Favorites"],["eu","🌍 Europe"]];
+  var o=[["all","All"],["fav","⭐ Favorites"],["eu","🌍 Europe"],["na","🌎 North America"]];
   $("cf").innerHTML=o.map(function(x){
-    var on=x[0]==="all"?(!fav&&!euOpen&&!cty):x[0]==="fav"?fav:euOpen;
-    return '<button data-cf="'+x[0]+'" class="'+(on?"on":"")+'"'+(x[0]==="eu"?' aria-expanded="'+euOpen+'"':'')+'>'+x[1]+(x[0]==="eu"?'<svg class="chev'+(euOpen?' open':'')+'" viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg>':'')+'</button>'}).join("");
-  var av=Object.keys(CN).filter(function(c){return S.parks.some(function(p){return p.c===c})});
-  $("cf2").hidden=!euOpen;
+    var isR=x[0]==="eu"||x[0]==="na",on=x[0]==="all"?(!fav&&!regOpen&&!cty):x[0]==="fav"?fav:regOpen===x[0];
+    return '<button data-cf="'+x[0]+'" class="'+(on?"on":"")+'"'+(isR?' aria-expanded="'+(regOpen===x[0])+'"':'')+'>'+x[1]+(isR?'<svg class="chev'+(regOpen===x[0]?' open':'')+'" viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg>':'')+'</button>'}).join("");
+  var av=Object.keys(CN).filter(function(c){return (!regOpen||REG[c]===regOpen)&&S.parks.some(function(p){return p.c===c})});
+  $("cf2").hidden=!regOpen;
   $("cf2").innerHTML=av.map(function(c){return '<button data-cf="'+c+'" class="'+(cty===c?"on":"")+'">'+FL[c]+" "+CN[c]+'</button>'}).join("");
   var nq=norm(q.trim());
   var ps=S.parks.filter(function(p){
@@ -995,7 +1024,7 @@ function log(){
   var nv=0,tv=0,cs={};
   ps.forEach(function(p){var n=(S.visits[p.id]||[]).length;tv+=n;if(n){nv++;cs[p.c]=1}});
   var pct=ps.length?Math.round(nv/ps.length*100):0,ncn=Object.keys(cs).length;
-  $("lsum").innerHTML='<div class="n" data-cnt="'+nv+'">'+nv+'</div><div class="l">'+(nv===1?"Park":"Parks")+' visited</div><div class="l2">of '+ps.length+' '+(ps.length===1?"park":"parks")+(cty?" in "+CN[cty]:reg?" in Europe":"")+(fav?" · favorites":"")+(nq?" · matching search":"")+' · '+pct+'%</div>'+
+  $("lsum").innerHTML='<div class="n" data-cnt="'+nv+'">'+nv+'</div><div class="l">'+(nv===1?"Park":"Parks")+' visited</div><div class="l2">of '+ps.length+' '+(ps.length===1?"park":"parks")+(cty?" in "+CN[cty]:reg?" in "+REGN[reg]:"")+(fav?" · favorites":"")+(nq?" · matching search":"")+' · '+pct+'%</div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="hx-st"><span><b>'+tv+'</b> '+(tv===1?"visit":"visits")+' in total</span><span><b>'+ncn+'</b> '+(ncn===1?"country":"countries")+'</span></div>';
   function row(p){
     var a=S.visits[p.id]||[],n=a.length,sub=[];
@@ -1011,9 +1040,15 @@ function log(){
   }
   var gk=Object.keys(CN).filter(function(c){return ps.some(function(p){return p.c===c})});
   ps.forEach(function(p){if(gk.indexOf(p.c)<0)gk.push(p.c)});
+  function sect(fl,title,l){
+    var v=l.filter(function(p){return (S.visits[p.id]||[]).length>0}).length;
+    return '<div class="lgh"><span class="fl">'+fl+'</span><b>'+esc(title)+'</b><span class="c'+(v===l.length?" d":"")+'">'+(v===l.length&&l.length>1?"✓ ":"")+v+' of '+l.length+' visited</span></div><div class="list">'+l.map(row).join("")+'</div>';
+  }
   $("list").innerHTML=gk.map(function(c){
-    var l=ps.filter(function(p){return p.c===c}),v=l.filter(function(p){return (S.visits[p.id]||[]).length>0}).length;
-    return '<div class="lgh"><span class="fl">'+(FL[c]||"🏳️")+'</span><b>'+esc(CN[c]||c)+'</b><span class="c'+(v===l.length?" d":"")+'">'+(v===l.length&&l.length>1?"✓ ":"")+v+' of '+l.length+' visited</span></div><div class="list">'+l.map(row).join("")+'</div>';
+    var l=ps.filter(function(p){return p.c===c});
+    if(c!=="US")return sect(FL[c]||"🏳️",CN[c]||c,l);
+    var out=USST.map(function(g){var m=l.filter(function(p){return !p.x&&STOF[p.n]===g[0]});return m.length?sect(FL.US,g[0],m):""}).join(""),rest=l.filter(function(p){return p.x||!STOF[p.n]});
+    return out+(rest.length?sect(FL.US,"United States",rest):"");
   }).join("")||'<div class="co-empty">'+(fav&&!q&&!reg&&!cty?"No favorites yet. Tap a ⭐ to pin a park.":"No parks match these filters.")+'</div>';
 }
 function render(){
@@ -1142,7 +1177,7 @@ document.addEventListener("click",function(e){
   if(D.cm){C.mode=D.cm;syncC();$("cMsg").textContent="";home();return}
   if(D.cf){
     var k=D.cf;
-    if(k==="all"){fav=false;reg="";cty="";euOpen=false}else if(k==="fav")fav=!fav;else if(k==="eu"){euOpen=!euOpen;reg=euOpen?"eu":"";if(!euOpen)cty=""}else cty=cty===k?"":k;
+    if(k==="all"){fav=false;reg="";cty="";regOpen=""}else if(k==="fav")fav=!fav;else if(k==="eu"||k==="na"){regOpen=regOpen===k?"":k;reg=regOpen;if(!regOpen||(cty&&REG[cty]!==k))cty=""}else cty=cty===k?"":k;
     log();return}
   if(D.t){tab=D.t;render();window.scrollTo(0,0);if(tab==="queue")qEnter();return}
   if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);S.ft=Date.now();save();render();pushSync();return}
@@ -1197,7 +1232,7 @@ document.addEventListener("click",function(e){
     case"pSave":
       var nm=$("pn").value.trim();if(!nm){$("pn").focus();break}
       var id2="x-"+slug(nm),k2=0,base=id2;while(S.parks.some(function(p){return p.id===id2})||(S.dp||[]).indexOf(id2)>=0)id2=base+"-"+(++k2);
-      S.parks.push({id:id2,n:nm,c:$("pc").value,x:1});S.visits[id2]=[];cty=$("pc").value;euOpen=true;reg="eu";q="";$("q").value="";save();closeAll();render();break;
+      S.parks.push({id:id2,n:nm,c:$("pc").value,x:1});S.visits[id2]=[];cty=$("pc").value;regOpen=REG[cty]||"eu";reg=regOpen;q="";$("q").value="";save();closeAll();render();break;
     case"hAdd":
       var v=$("hDate").value;if(!v){$("hMsg").textContent="Pick a date first.";break}
       var dt=pd(v);dt.setHours(12);var nw=new Date(),isT=sod(dt)===sod(nw);
@@ -1225,7 +1260,7 @@ var COB={},COI={};
 function cid(p,n){var m=norm(n),k=slug(m);if(!/[a-z0-9]/.test(m))k="u-"+Array.from(n).map(function(c){return c.codePointAt(0).toString(36)}).join("").slice(0,40);return p+"|"+k}
 (function(){
   Object.keys(COASTERS).forEach(function(c){Object.keys(COASTERS[c]).forEach(function(pn){
-    var pid=c.toLowerCase()+"-"+slug(pn);
+    var pid=pidOf(c,pn);
     COB[pid]=COASTERS[c][pn].map(function(raw){var cl=/~$/.test(raw),n=raw.replace(/~$/,""),o={id:cid(pid,n),n:n,p:pid,cl:cl};COI[o.id]=o;return o});
   })});
 })();
@@ -1470,7 +1505,13 @@ function qLoadParks(force){
   }).then(function(){qSheet();if(tab==="day")dRender()});
 }
 /* ---- reuse Park Log data: match its parks to API parks by name ---- */
+var QALT={"Plopsaland Belgium":["Plopsaland De Panne"]};
 function qMatch(name){
+  var r=qMatch1(name),l=QALT[name]||[];
+  for(var k=0;!r&&k<l.length;k++)r=qMatch1(l[k]);
+  return r;
+}
+function qMatch1(name){
   var a=norm(name),i,b;if(!Q.parks)return null;
   for(i=0;i<Q.parks.length;i++){if(norm(Q.parks[i].n)===a)return Q.parks[i]}
   if(a.length>4)for(i=0;i<Q.parks.length;i++){b=norm(Q.parks[i].n);if(b.indexOf(a)>=0||a.indexOf(b)>=0)return Q.parks[i]}
