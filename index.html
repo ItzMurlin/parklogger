@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe country filters. Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe country filters. Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -479,6 +479,13 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .dwk-w svg{width:22px;height:22px;display:block;flex:none}
 .dwk-w b{font-weight:700;font-variant-numeric:tabular-nums}
 .dwk-w small{font-size:12px;color:var(--wet);font-weight:700;min-width:26px;text-align:right}
+.cf .pc{height:150px;gap:2px}
+.cf .pc-c{grid-template-rows:14px 1fr 28px}
+.cf .pc-x{display:flex;flex-direction:column;align-items:center;padding-top:2px;line-height:12px;font-size:10px}
+.cf .pc-x span{font-size:9px;opacity:.8}
+.cf .pc-c.t .pc-x{color:var(--acc);font-weight:700}
+.cf .pc-c.we .pc-x{color:var(--ink)}
+.cf a,.cfn a{color:inherit;text-decoration:underline}
 .dsrc{margin:18px 4px 6px;text-align:center;font-size:12px;color:var(--mute)}
 .dsrc a{color:inherit;text-decoration:underline}
 #rsPlan{margin-top:10px}
@@ -717,6 +724,9 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
   <div class="msg" id="arm"></div>
   <button class="btn" id="arOn">Turn on arrival mode</button>
   <button class="btn g" id="arOff" hidden>Turn off</button>
+  <span class="hsec">Crowd forecast</span>
+  <div class="msg" id="cfm"></div>
+  <button class="btn g" id="cfChk">Check connection</button>
   <span class="hsec">Backup</span>
   <div class="row2"><button class="btn g" id="cp">Copy backup</button><button class="btn g" id="rst">Restore…</button></div>
   <textarea id="bk" class="vh" readonly tabindex="-1" aria-hidden="true"></textarea>
@@ -1063,7 +1073,7 @@ function openHist(id){
 function open(id){$(id).classList.add("open")}
 function closeAll(){document.querySelectorAll(".shade").forEach(function(s){s.classList.remove("open")})}
 function settings(){
-  pushStatus();yUI();arUI();
+  pushStatus();yUI();arUI();cfUI();
   $("rbox").hidden=true;uiR();$("im").value="";$("sm").textContent="";$("imb").textContent="Restore from backup";$("imb").dataset.ok="";
   var cu=S.parks.filter(function(p){return p.x});
   $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
@@ -1145,6 +1155,7 @@ document.addEventListener("click",function(e){
   switch(t.id){
     case"qamRm":var ex2=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);if(ex2){aRemove(ex2);aMark()}break;
     case"qamSet":var cv=$("qaC").value.trim();aSet(cv===""?NaN:Number(cv));break;
+    case"cfChk":cfCheck();break;
     case"arOn":arEnable();break;
     case"arOff":arDisable();break;
     case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
@@ -1348,8 +1359,8 @@ function hrText(id,date){
 function dayIn(tz){try{return new Date().toLocaleDateString("en-CA",{timeZone:tz||undefined})}catch(e){return new Date().toLocaleDateString("en-CA")}}
 function tripLine(t){
   var p=S.parks.filter(function(x){return x.id===t.p})[0],m=p&&qMatch(p.n);if(!m)return "";
-  var a=[],h=hrText(m.id,t.d),w=wxText(TI.geo[m.id],t.d);
-  if(h)a.push(h);if(w)a.push(w);return a.join(" · ");
+  var a=[],h=hrText(m.id,t.d),w=wxText(TI.geo[m.id],t.d),cv=cfVal(m.id,t.d);
+  if(h)a.push(h);if(w)a.push(w);if(cv!==null)a.push("Crowd forecast "+cv+"% ("+cfWord(cv).toLowerCase()+")");return a.join(" · ");
 }
 function tiRedraw(){if(tab==="home")tHome();else if(qTab())qRender()}
 function tripInfo(n){
@@ -1363,6 +1374,7 @@ function tripInfo(n){
   var seen={};
   ts.forEach(function(t){
     var p=S.parks.filter(function(x){return x.id===t.p})[0],m=p&&qMatch(p.n);if(!m||seen[m.id])return;seen[m.id]=1;
+    cfPull(m.id);
     if(TI.tried[m.id]&&Date.now()-TI.tried[m.id]<10*6e4)return;TI.tried[m.id]=Date.now();
     Promise.all([tiSch(m.id).catch(function(){return null}),tiGeo(m.id).then(tiWx).catch(function(){return null})]).then(tiRedraw);
   });
@@ -1921,6 +1933,93 @@ function dMine(sp){
   var yr=new Date().getFullYear(),ty=v.filter(function(t){return new Date(t).getFullYear()===yr}).length,last=v[v.length-1],dd=Math.round((sod(new Date())-sod(new Date(last)))/864e5);
   return '<div class="cc dmine"><div class="dh"><h3>Your visits here</h3></div><div class="dgr"><div><b>'+v.length+'</b><small>'+(v.length===1?"visit":"visits")+'</small></div><div><b>'+ty+'</b><small>in '+yr+'</small></div><div><b>'+(dd<=0?"Today":dd+" d")+'</b><small>'+(dd<=0?"last visit":"since last")+'</small></div></div><p class="pt-cap">First visit '+fmt(v[0],1)+(v.length>1?" · last visit "+fmt(last,1):"")+'.</p></div>';
 }
+/* ===== Crowd forecast: the expected crowd per day from ParkQueueTimes.com, asked through your Worker (the key stays there). Only real values are shown. ===== */
+var CFK="parklog.crowd.v1",CF=(function(){
+  var o={d:{},off:null,st:{},busy:{},chk:null},r=null;
+  try{r=JSON.parse(localStorage.getItem(CFK)||"null")}catch(e){}
+  if(r&&typeof r==="object"){
+    if(r.d&&typeof r.d==="object")Object.keys(r.d).slice(0,12).forEach(function(k){
+      var e=r.d[k];if(!e||typeof e!=="object"||!e.d||typeof e.d!=="object")return;
+      var d={};Object.keys(e.d).slice(0,80).forEach(function(x){var v=e.d[x];if(/^\d{4}-\d\d-\d\d$/.test(x)&&typeof v==="number"&&v>=0&&v<=100)d[x]=Math.round(v)});
+      o.d[k]={t:+e.t||0,n:typeof e.n==="string"?e.n.slice(0,80):"",u:typeof e.u==="string"?e.u.slice(0,40):"",nf:e.nf===true,d:d};
+    });
+    if(r.off&&(r.off.code==="nokey"||r.off.code==="old")&&Date.now()-(+r.off.t||0)<36e5)o.off={t:+r.off.t,code:r.off.code};
+  }
+  return o;
+})();
+function cfSave(){try{var k=Object.keys(CF.d).sort(function(a,b){return CF.d[b].t-CF.d[a].t}).slice(0,12),d={};k.forEach(function(x){d[x]=CF.d[x]});localStorage.setItem(CFK,JSON.stringify({d:d,off:CF.off}))}catch(e){}}
+function cfVal(pid,date){var c=CF.d[pid];return c&&!c.nf&&typeof c.d[date]==="number"?c.d[date]:null}
+function cfBand(v){return v<=33?"lo":v<=66?"mid":"hi"}
+function cfWord(v){return v<=33?"Quiet":v<=66?"Moderate":"Busy"}
+function cfPull(pid,force){
+  if(!pid||CF.busy[pid])return;
+  var now=Date.now();
+  if(CF.off&&now-CF.off.t<36e5)return;
+  var c=CF.d[pid];
+  if(!force&&c&&now-c.t<(c.nf?432e5:108e5))return;
+  if(!force&&CF.st[pid]&&now-CF.st[pid]<9e5)return;
+  var g=TI.geo[pid];
+  if(!g){CF.busy[pid]=1;tiGeo(pid).then(function(){CF.busy[pid]=0;cfPull(pid,force)}).catch(function(){CF.busy[pid]=0;CF.st[pid]=Date.now()});return}
+  var pk=Q.parks&&Q.parks.filter(function(x){return x.id===pid})[0],nm=pk?pk.n:Q.pref.parkId===pid?Q.pref.parkName:"";
+  var m0=dayIn(dTz(pid)).slice(0,7),y=+m0.slice(0,4),mo=+m0.slice(5),m1=mo===12?(y+1)+"-01":y+"-"+p2(mo+1);
+  CF.busy[pid]=1;
+  pJSON((Q.push.url||WORKER)+"/crowd?n="+encodeURIComponent(nm||"")+"&la="+g.la+"&lo="+g.lo+"&m="+m0+","+m1,{}).then(function(j){
+    var t=Date.now();
+    if(j&&j.ok===true&&j.days&&typeof j.days==="object"){
+      var d={};Object.keys(j.days).slice(0,80).forEach(function(x){var v=j.days[x];if(/^\d{4}-\d\d-\d\d$/.test(x)&&typeof v==="number"&&v>=0&&v<=100)d[x]=Math.round(v)});
+      CF.d[pid]={t:t,n:j.park&&typeof j.park.name==="string"?j.park.name.slice(0,80):"",u:typeof j.until==="string"?j.until.slice(0,40):"",nf:false,d:d};
+      delete CF.st[pid];CF.off=null;
+    }else if(j&&j.code==="nokey"){CF.off={t:t,code:"nokey"}}
+    else if(j&&j.code==="notfound"){CF.d[pid]={t:t,n:"",u:"",nf:true,d:{}}}
+    else if(j&&j.service){CF.off={t:t,code:"old"}}
+    else{CF.st[pid]=t;CF.err=j&&j.code||"down"}
+  }).catch(function(){CF.st[pid]=Date.now();CF.err="down"}).then(function(){CF.busy[pid]=0;cfSave();cfUI();tiRedraw()});
+}
+function dCrowd(id){
+  var c=CF.d[id];if(!c||c.nf)return "";
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(dayIn(dTz(id)));if(!m)return "";
+  var a=[],byN={};
+  for(var n=0;n<15;n++){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n)),k=dt.toISOString().slice(0,10),v=c.d[k];if(typeof v==="number"){var o={k:k,v:v,n:n,dt:dt};a.push(o);byN[n]=o}}
+  if(!a.length)return "";
+  var f=a[0].n,l=a[a.length-1].n,lo=a[0],hi=a[0];
+  a.forEach(function(x){if(x.v<lo.v)lo=x;if(x.v>hi.v)hi=x});
+  function nm(x){return x.dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
+  var h='<div class="cc cf"><div class="dh"><h3>Crowd forecast</h3><span>Higher is busier</span></div><div class="pc" role="img" aria-label="Expected crowd per day, higher is busier">';
+  for(var i=f;i<=l;i++){
+    var x=byN[i],dt2=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+i)),wd=dt2.getUTCDay(),
+      show=x&&(x===lo||x===hi||i===0);
+    h+='<div class="pc-c'+(i===0?" t":"")+(wd===0||wd===6?" we":"")+'"><span class="pc-v">'+(show?x.v:"")+'</span><div class="pc-t">'+(x?'<i class="pc-b '+cfBand(x.v)+'" style="height:'+Math.max(4,x.v)+'%"></i>':"")+'</div><span class="pc-x"><span>'+"SMTWTFS".charAt(wd)+'</span>'+dt2.getUTCDate()+'</span></div>';
+  }
+  h+='</div>';
+  if(a.length>=3&&hi.v-lo.v>=10)h+='<p class="pt-tip">Quietest: '+nm(lo)+' ('+lo.v+'%). Busiest: '+nm(hi)+' ('+hi.v+'%).</p>';
+  else if(a.length>=3)h+='<p class="pt-tip">Crowds look about the same on these days.</p>';
+  var tv=byN[0]?byN[0].v:null;
+  if(tv!==null)h+='<p class="pt-cap" style="font-size:13px;margin-top:2px">Today: '+tv+'% · '+cfWord(tv).toLowerCase()+'.</p>';
+  h+='<p class="pt-cap cfn">Expected crowd for the whole park, as a percentage. '+(/^\d{4}-\d\d-\d\d/.test(c.u)?"The forecast reaches to "+fmt(pd(c.u.slice(0,10)).getTime(),1)+". ":"")+'<a href="https://parkqueuetimes.com" target="_blank" rel="noopener">Powered by ParkQueueTimes.com</a></p></div>';
+  return h;
+}
+function cfUI(){
+  var el=$("cfm");if(!el)return;
+  var k=CF.chk,t;
+  if(k==="load")t="Checking…";
+  else if(k&&k.msg)t=k.msg;
+  else if(CF.off&&CF.off.code==="nokey")t="Not set up yet. A free key from parkqueuetimes.com, added to your Worker as a secret named PQT_KEY, switches on a daily crowd forecast for each park. A free key covers about the next 14 days.";
+  else if(CF.off&&CF.off.code==="old")t="Your Worker doesn’t have the crowd forecast yet. Paste the newest worker.js into Cloudflare.";
+  else t="A daily crowd forecast for each park, from ParkQueueTimes.com through your Worker. Tap Check connection to see if it is ready.";
+  el.textContent=t;
+}
+function cfCheck(){
+  CF.chk="load";cfUI();
+  pJSON((Q.push.url||WORKER)+"/crowd/status",{}).then(function(j){
+    var m;
+    if(!j||j.ok!==true||!("key" in j)){m="Your Worker doesn’t have the crowd forecast yet. Paste the newest worker.js into Cloudflare.";CF.off={t:Date.now(),code:"old"}}
+    else if(j.key===false){m="Not set up yet. A free key from parkqueuetimes.com, added to your Worker as a secret named PQT_KEY, switches it on.";CF.off={t:Date.now(),code:"nokey"}}
+    else if(j.works){m="On. Daily crowd forecasts"+(j.parks?" for "+j.parks+" parks":"")+" come from ParkQueueTimes.com. A free key covers about the next 14 days.";CF.off=null}
+    else{m={badkey:"ParkQueueTimes rejected the key. Check the PQT_KEY secret in Cloudflare.",tier:"This key can’t read the forecast.",limit:"The daily limit of this key is used up. Try again later."}[j.code]||"ParkQueueTimes couldn’t be reached right now. Try again in a minute.";CF.off=null}
+    CF.chk={msg:m};cfSave();
+    if(!CF.off){CF.st={};if(Q.pref.parkId)cfPull(Q.pref.parkId,true)}
+  }).catch(function(){CF.chk={msg:"Couldn’t reach your Worker."}}).then(cfUI);
+}
 /* ===== Arrival mode: offers to log a visit when you open the app at one of your parks. Your position is only compared on this device. It is never saved or sent anywhere. ===== */
 var ARK="parklog.arrival",ARR=1500,AR=(function(){
   var r=null,o={on:false,dis:{},g:{}};
@@ -2096,7 +2195,7 @@ function dRender(){
   qHoursLoad(p.parkId);dWxLoad(p.parkId);
   var sp=dayPark(),U=dUsual();
   var h='<button class="qpark'+(Q.fx?" ld":"")+'" data-qopen>'+qParkInner(p,Q.fx)+'</button>';
-  h+=dWarn()+dNow(U)+dToday(sp)+dWeather()+dPlan()+dShort()+dCompare(U)+dSkip()+dShows()+dCoasters(sp)+(Q.live?qUpdates(Q.live.items):"")+dWeek(p.parkId)+patCard()+dMine(sp)+'<button class="btn g" data-dattr style="margin-top:12px">All attractions</button>'+dSrc();
+  h+=dWarn()+dNow(U)+dToday(sp)+dWeather()+dPlan()+dShort()+dCompare(U)+dSkip()+dShows()+dCoasters(sp)+(Q.live?qUpdates(Q.live.items):"")+dCrowd(p.parkId)+dWeek(p.parkId)+patCard()+dMine(sp)+'<button class="btn g" data-dattr style="margin-top:12px">All attractions</button>'+dSrc();
   var hw=B.querySelector(".hw"),sl=hw?hw.scrollLeft:0;
   B.innerHTML=h;coPop="";
   if(sl){var hw2=B.querySelector(".hw");if(hw2)hw2.scrollLeft=sl}
@@ -2115,6 +2214,7 @@ function qTab(){return tab==="queue"||tab==="day"}
 function patRedraw(){qRender();if($("shRide").classList.contains("open"))rideSheet()}
 function patPull(force){
   var pid=Q.pref.parkId;if(!pid)return;
+  cfPull(pid);
   var same=PT.pid===pid;
   if(same&&PT.st==="load")return;
   if(same&&!force&&PT.st!=="idle"&&Date.now()-PT.t<(PT.st==="err"?12e4:18e5))return;
@@ -2552,7 +2652,7 @@ function pJSON(url,opt){
 function swReady(){
   return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,no){setTimeout(function(){no(new Error("The notification helper (sw.js) isn’t installed. Upload sw.js next to index.html, then reopen the app."))},8000)})]);
 }
-/* The park you are looking at plus up to 5 starred parks that can be matched to a ThemeParks.wiki park, so the Worker records their waits all day. */
+/* The park you are looking at, parks with a trip in the next 60 days and starred parks (6 in all), as far as they can be matched to a ThemeParks.wiki park, so the Worker records their waits all day. */
 function watchList(){
   var l=[];if(Q.pref.parkId)l.push(Q.pref.parkId);
   if(!Q.parks)return l;
@@ -2561,7 +2661,7 @@ function watchList(){
     var p=S.parks.filter(function(x){return x.id===pid})[0],m=p&&qMatch(p.n);
     if(m&&l.indexOf(m.id)<0)l.push(m.id);
   }
-  (S.trips||[]).filter(function(t){var n=tripDays(t.d);return n>=0&&n<=14}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(t){add(t.p)});
+  (S.trips||[]).filter(function(t){var n=tripDays(t.d);return n>=0&&n<=60}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(t){add(t.p)});
   S.favs.forEach(add);
   return l;
 }
