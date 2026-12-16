@@ -278,19 +278,17 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
 .chip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip.q{--sc:var(--st-ok)}.chip.b{--sc:var(--st-down)}.chip.n{--sc:var(--mute)}
-.qt{display:flex;align-items:center;gap:6px;min-width:0}
-.qt .qn{min-width:0;line-height:1.25}
-.qt .chip{flex:none;white-space:nowrap}
-.chip .cs{display:none}
-.chip.s1 .ct{display:none}.chip.s1 .cs{display:inline}
-.chip.s2{position:relative;gap:0;padding:2px 5px}.chip.s2 svg{width:13px;height:13px}
-.chip.s2 .ct{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.chip.alt{display:none}
-.qm.mv .qt .chip{display:none}
-.qm.mv .qmeta .chip.alt{display:inline-flex}
-.chip.alt .ct{display:none}.chip.alt .cs{display:inline}
-.chip.alt.s2 .ct{display:inline}.chip.alt.s2 .cs{display:none}
-.qwhy{font-size:12px;color:var(--mute);white-space:nowrap}
+#qbody .qn{display:block;line-height:1.25}
+.chip[role=img]{padding:3px 6px}
+.chip[role=img] svg{width:13px;height:13px}
+.qtl{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.qtl .pills{flex:1;min-width:0}
+.qfl{flex:none;display:flex;gap:6px}
+.qf{width:38px;height:34px;border-radius:20px;background:var(--seg);display:grid;place-items:center;border:0;cursor:pointer}
+.qf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qf.q{color:var(--st-ok)}.qf.b{color:var(--st-down)}
+.qf.q.on{background:var(--st-ok);color:var(--bg)}.qf.b.on{background:var(--st-down);color:var(--bg)}
+.qf:disabled{opacity:.35;cursor:default}
 .rs-lv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 0}
 .rs-lv p{margin:0;font-size:14px;line-height:1.4;color:var(--mute)}
 #tl{margin-bottom:16px}
@@ -1127,9 +1125,9 @@ document.addEventListener("click",function(e){
   if(D.qp){qPick(D.qp);return}
   if(D.qpr!==undefined){qLoadParks(true);return}
   if(D.qrf!==undefined){qLive(true);return}
-  if(D.qs){Q.pref.sort=D.qs;Q.qq=false;qSave();qRender();return}
-  if(D.qq!==undefined){Q.qq=!Q.qq;qRender();return}
-  if(D.qqgo!==undefined){Q.qq=true;Q.pref.view="attr";qSave();tab="queue";render();window.scrollTo(0,0);qEnter();return}
+  if(D.qs){Q.pref.sort=D.qs;qSave();qRender();return}
+  if(D.qf!==undefined){if(D.qf==="b")Q.qb=!Q.qb;else Q.qq=!Q.qq;qRender();return}
+  if(D.qqgo!==undefined){Q.qq=true;Q.qb=false;Q.pref.view="attr";qSave();tab="queue";render();window.scrollTo(0,0);qEnter();return}
   if(D.qexp){Q.exp[D.qexp]=!Q.exp[D.qexp];qRender();return}
   if(D.qb){closeAll();aOpen(D.qb);return}
   if(D.qride!==undefined){rideOpen(D.qride);return}
@@ -1562,42 +1560,16 @@ function hLevels(pid,items){
     else if(!bs.length&&w<=QLO)lv={k:"q",c:"Quiet now",x:null};
     else lv={k:"n",x:null};
     lv.w=w;lv.refs=refs;lv.g=lv.x?w/lv.x.v:lv.k==="q"?1+w/1000:0;
-    if(lv.c)lv.s=lv.c==="Quieter than usual"?"Quieter":lv.c==="Busier than usual"?"Busier":lv.c;
     var trig=lv.k==="q"?qs:lv.k==="b"?bs:[];
     lv.y=trig.filter(function(x){return x.b==="h"})[0]||(!lv.x&&refs[0]&&refs[0].b==="h"?refs[0]:null);
     out[i.id]=lv;
   });
   return out;
 }
-function lvChip(v,alt){
+function lvChip(v){
   if(!v||v.k==="n")return "";
-  return '<span class="chip '+v.k+(alt?" alt":"")+'">'+(v.k==="q"?QI:BI)+'<span class="ct">'+esc(v.c)+'</span><span class="cs">'+esc(v.s)+'</span></span>';
+  return '<span class="chip '+v.k+'" role="img" aria-label="'+esc(v.c)+'" title="'+esc(v.c)+'">'+(v.k==="q"?QI:BI)+'</span>';
 }
-function lvWhy(v){return v&&v.k!=="n"&&v.y?'<span class="qwhy">'+esc(v.y.s)+'</span>':""}
-/* The label sits next to the attraction name on one line. Rows get the full wording when it fits, a short word when it does not, and only the icon when even that would push the name onto a second line. A name so long that even the icon does not fit keeps its label on the status line instead, so every row keeps the same height. */
-function fitRows(root){
-  var ts=[].slice.call((root||document).querySelectorAll(".qt")).filter(function(t){return t.querySelector(".chip")});
-  if(!ts.length)return;
-  function wr(t){var n=t.querySelector(".qn"),lh=parseFloat(getComputedStyle(n).lineHeight)||20;return n.offsetHeight>lh*1.5}
-  ts.forEach(function(t){var q=t.parentNode;[].forEach.call(q.querySelectorAll(".chip"),function(c){c.classList.remove("s1","s2")});q.classList.remove("mv");var w=q.querySelector(".qwhy");if(w)w.hidden=false});
-  var a=ts.filter(wr);
-  a.forEach(function(t){t.querySelector(".chip").classList.add("s1")});
-  a=a.filter(wr);
-  a.forEach(function(t){var c=t.querySelector(".chip");c.classList.remove("s1");c.classList.add("s2")});
-  a=a.filter(wr);
-  a.forEach(function(t){t.parentNode.classList.add("mv")});
-  a.filter(wr).forEach(function(t){t.parentNode.classList.remove("mv")});
-  var ms=ts.map(function(t){return t.parentNode.querySelector(".qmeta")});
-  function mw(m){return m&&m.offsetHeight>m.firstElementChild.offsetHeight*1.5}
-  ms.filter(function(m){return mw(m)&&m.querySelector(".qwhy")}).forEach(function(m){m.querySelector(".qwhy").hidden=true});
-  ms.filter(function(m){return mw(m)&&m.parentNode.classList.contains("mv")}).forEach(function(m){m.querySelector(".chip.alt").classList.add("s2")});
-}
-(function(){
-  var lw=0,t=0,el=$("qbody");
-  function go(){fitRows($("qbody"))}
-  if(window.ResizeObserver&&el)new ResizeObserver(function(e){var w=e[0]?Math.round(e[0].contentRect.width):0;if(!w){lw=0;return}if(w!==lw){lw=w;cancelAnimationFrame(t);t=requestAnimationFrame(go)}}).observe(el);
-  else window.addEventListener("resize",go);
-})();
 function lvSheet(v){
   var t=v.refs.filter(function(r){return r.b==="h"}).map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
   if(v.k==="n"){
@@ -2383,7 +2355,6 @@ function qRender(){
   var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.fx));
   $("qbody").classList.toggle("fx",!!(p.parkId&&Q.fx));
   $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,14))});
-  fitRows($("qbody"));
   var rs=qp.querySelector(".rs");if(p.parkId&&Q.fx&&!rs){var ch=qp.querySelector(".chg");if(ch)ch.insertAdjacentHTML("beforebegin",'<span class="rs" aria-hidden="true"></span>')}
   if(Q.anim&&!Q.busy&&Q.live&&p.parkId){Q.anim=false;runAnim($("qbody"));
     if(!RM()){var qb=$("qbody");qb.querySelectorAll(".qrow,.cc,.qhd").forEach(function(e,i){e.style.setProperty("--i",Math.min(i,16))});qb.classList.remove("qin");void qb.offsetWidth;qb.classList.add("qin");setTimeout(function(){qb.classList.remove("qin")},1100)}}
@@ -2399,9 +2370,10 @@ function qLiveHTML(){
   var showView=nsh&&Q.pref.view==="show";
   if(nsh)h+='<div class="pills" style="margin-top:14px">'+[["attr","Attractions "+items.length],["show","Shows "+nsh]].map(function(x){return '<button data-qv="'+x[0]+'" class="'+((showView?"show":"attr")===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(showView)return h+qShowsHTML();
-  var nq=0;items.forEach(function(i){var v=HF[i.id];if(v&&v.k==="q")nq++});
-  if(!nq)Q.qq=false;
-  var sp='<div class="pills" style="margin:0 0 8px">'+(nq?'<button data-qq class="'+(Q.qq?"on":"")+'" aria-pressed="'+(Q.qq?"true":"false")+'">Quiet now · '+nq+'</button>':"")+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(!Q.qq&&Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var nq=0,nb=0;items.forEach(function(i){var v=HF[i.id];if(v&&v.k==="q")nq++;else if(v&&v.k==="b")nb++});
+  if(!nq)Q.qq=false;if(!nb)Q.qb=false;
+  function qf(k,n){var on=k==="q"?Q.qq:Q.qb;return '<button class="qf '+k+(on?" on":"")+'" data-qf="'+k+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+(k==="q"?"Quiet attractions":"Busy attractions")+', '+n+'" title="'+(k==="q"?"Quiet":"Busy")+' · '+n+'"'+(n?"":" disabled")+'>'+(k==="q"?QI:BI)+'</button>'}
+  var sp='<div class="qtl"><div class="pills">'+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'+(nq||nb?'<div class="qfl" role="group" aria-label="Show only">'+qf("q",nq)+qf("b",nb)+'</div>':"")+'</div>';
   var l=items.slice(),asc=Q.pref.sort==="asc";
   var mx=ops.reduce(function(m,i){return Math.max(m,i.wait)},0);
   l.sort(function(a,b){
@@ -2411,15 +2383,16 @@ function qLiveHTML(){
     var ao=a.status==="OPERATING"?0:1,bo=b.status==="OPERATING"?0:1;
     return (ao-bo)||byName(a,b);
   });
-  if(Q.qq){l=l.filter(function(i){return HF[i.id]&&HF[i.id].k==="q"});l.sort(function(a,b){return (HF[a.id].g-HF[b.id].g)||(a.wait-b.wait)||byName(a,b)})}
-  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(Q.qq?" quiet now":l.length===1?" attraction":" attractions")+'</span></div>'+sp+'<div class="list" style="margin-top:0">';
+  var fl=Q.qq||Q.qb;
+  if(fl)l=l.filter(function(i){var v=HF[i.id];return v&&((Q.qq&&v.k==="q")||(Q.qb&&v.k==="b"))});
+  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(fl?(Q.qq&&Q.qb?" quiet or busy":Q.qq?" quiet":" busy"):l.length===1?" attraction":" attractions")+'</span></div>'+sp+'<div class="list" style="margin-top:0">';
   h+=l.length?l.map(function(i){
     var right;
     if(i.status==="OPERATING")right=i.wait!==null?'<b data-cnt="'+i.wait+'">'+i.wait+'</b><small>min</small>'+(TR[i.id]==="dn"?'<i class="ar dn" role="img" aria-label="Shorter than the previous update"><svg viewBox="0 0 12 12"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></i>':TR[i.id]==="up"?'<i class="ar up" role="img" aria-label="Longer than the previous update"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg></i>':"")+(mx>0?'<div class="qmb"><i style="width:'+Math.round(i.wait/mx*100)+'%"></i></div>':""):'<span class="nd">No data</span>';
     else if(i.status==="REFURBISHMENT")right='<span class="sw" style="--sc:var(--st-closed)">Closed</span><span class="qref">(In refurbishment)</span>';
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
-    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qt"><span class="qn">'+esc(i.name)+'</span>'+lvChip(HF[i.id])+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id],1)+lvWhy(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
