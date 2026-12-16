@@ -278,6 +278,34 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .cal-k span{display:flex;align-items:center;gap:5px}
 .cal-k i{width:9px;height:9px;border-radius:5px;display:inline-block}
 .cdet{margin-top:12px;min-height:215px}
+.rd{flex:none;width:36px;height:36px;border-radius:18px;background:var(--seg);display:flex;align-items:center;justify-content:center;color:var(--mute);position:relative}
+.rd svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rd.on{color:var(--acc)}
+.rd .rn{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;padding:0 4px;background:var(--acc);color:var(--on);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rd[data-rc="0"] .rn{display:none}
+.rd.pop{animation:rpop .4s ease}
+@keyframes rpop{40%{transform:scale(1.28)}}
+@media (prefers-reduced-motion:reduce){.rd.pop{animation:none}}
+.myrw{margin:-6px 4px 10px;text-align:right}
+.rc{flex:none;font-weight:700;font-size:16px;margin-right:2px}
+.trow .tm span.tx{color:var(--mute)}
+.qpark .hrs{color:var(--acc);font-weight:600}
+.yrc{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:16px;border-radius:20px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 50%,#7a4bd8));color:var(--on);text-align:left}
+.yrc b{display:block;font-size:17px}.yrc small{font-size:13px;opacity:.9}
+.yrc span{font-size:26px;line-height:1}
+.yhero{background:var(--navy);color:#fff;border-radius:22px;padding:18px 20px;margin-top:10px}
+.yhero b{display:block;font-size:54px;line-height:1;letter-spacing:-2px}
+.yhero small{font-size:14px;opacity:.8}
+.ygrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.yt{background:var(--card);border-radius:16px;padding:12px}
+.yt small{display:block;font-size:12px;color:var(--mute)}
+.yt b{font-size:22px}
+.yt.w{grid-column:span 3}.yt.h{grid-column:span 3}
+.yt.w b,.yt.h b{font-size:17px}
+.ylist .trow .tm b{white-space:normal}
+.ybar{height:6px;border-radius:3px;background:var(--seg);margin-top:5px;overflow:hidden}.ybar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.yic{font-size:26px;letter-spacing:4px}
+#yrimg img{width:100%;border-radius:14px;margin-top:10px}
 .tabs{transform:translateZ(0)}
 .tabs button{white-space:nowrap}
 .hsec{font-size:13px;color:var(--mute);margin:16px 4px 6px;display:block}
@@ -350,6 +378,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
     <div class="cd c2"><div class="l">Top visited park</div><div><div class="t" id="tp">–</div><small id="tpn"></small></div></div>
   </div>
   <div class="cc"><h3>Visits by country</h3><div id="by"></div></div>
+  <button class="yrc" id="yrc" data-yr hidden></button>
   <div class="th"><h3>Achievements</h3><button class="lnk" data-t="trophies" id="trl"></button></div>
   <div class="tr" id="tr"></div>
   <div class="th"><h3>Notifications<span class="nh" id="nc"></span></h3><button class="lnk" data-nclr id="nclr" hidden>Clear all</button></div>
@@ -383,6 +412,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 <section class="page wrap" id="pQt" hidden>
   <div class="top"><h1>Queue Times</h1><button class="gear" data-g aria-label="Settings">⚙︎</button></div>
   <button class="qpark" id="qpark" data-qopen></button>
+  <div class="myrw"><button class="lnk" id="myr" data-myr></button></div>
   <div id="qbody"></div>
 </section>
 
@@ -452,6 +482,22 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
   <button class="btn g" data-close>Done</button>
 </div></div>
 
+<div class="shade" id="shRides"><div class="sheet">
+  <h2>My rides</h2>
+  <div class="acn" id="rsum" style="margin:0 4px 6px"></div>
+  <div class="cc nlist" id="rlist"></div>
+  <button class="btn g" data-close>Close</button>
+</div></div>
+
+<div class="shade" id="shYr"><div class="sheet">
+  <h2>Year in review</h2>
+  <div class="pills" id="yrp"></div>
+  <div id="yrb"></div>
+  <button class="btn" id="yrs">Share as image</button>
+  <div id="yrimg" hidden></div>
+  <button class="btn g" data-close>Close</button>
+</div></div>
+
 <div class="shade" id="shSet"><div class="sheet">
   <h2>Settings</h2>
   <span class="hsec">Appearance</span>
@@ -506,7 +552,7 @@ DK:["Tivoli Gardens","Bakken","Djurs Sommerland","Fårup Sommerland"],
 SE:["Liseberg","Gröna Lund","Kolmården"],
 PL:["Energylandia","Legendia"]};
 function rng(){var y=new Date().getFullYear();return [["year",String(y)],["prev",String(y-1)],["month","This Month"],["last","Last Month"],["custom","Custom"]]}
-var CATS=["Milestones","Loyalty","Travel","Seasonal","Calendar"];
+var CATS=["Milestones","Loyalty","Travel","Rides","Seasonal","Calendar"];
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var S,prevTab=null,nexp=false,range="year",tab="home",q="",cur=null,cvTok=0,toastT,RB=[0,0];
 var fav=false,reg="",cty="",euOpen=false,ts="all",tc="all";
@@ -522,7 +568,7 @@ function merge(s){
   for(var c in DEF)DEF[c].forEach(function(n){var id=c.toLowerCase()+"-"+slug(n);if(!have[id]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
   return s;
 }
-function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],dv:[],dp:[],dt:[]})}
+function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],rides:{},dv:[],dp:[],dt:[],dr:[]})}
 function clean(o){
   if(!o||!Array.isArray(o.parks)||typeof o.visits!=="object"||!o.visits)return null;
   var parks=[],seen={},v={};
@@ -533,7 +579,15 @@ function clean(o){
   var tr=[],ts={};
   (Array.isArray(o.trips)?o.trips:[]).forEach(function(t){if(t&&typeof t.id==="string"&&t.id.length<=40&&!ts[t.id]&&typeof t.p==="string"&&seen[t.p]&&typeof t.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.d)){ts[t.id]=1;tr.push({id:t.id,p:t.p,d:t.d,n:typeof t.n==="string"?t.n.slice(0,60):""})}});
   var sa=function(a,max){return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.length<=90}).slice(-max):[]};
-  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300)});
+  var rd={},rn=0;
+  if(o.rides&&typeof o.rides==="object")Object.keys(o.rides).slice(0,500).forEach(function(k){
+    var r=o.rides[k];
+    if(r&&typeof r.p==="string"&&typeof r.a==="string"&&r.p.length<=60&&r.a.length<=90&&k===r.p+"|"+r.a&&Array.isArray(r.t)){
+      var ts=r.t.filter(function(t){return typeof t==="number"&&isFinite(t)}).slice(-3000);
+      if(ts.length&&rn<6000){rn+=ts.length;rd[k]={p:r.p,a:r.a,n:String(r.n||"").slice(0,60),pn:String(r.pn||"").slice(0,60),t:ts}}
+    }
+  });
+  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),rides:rd,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),dr:sa(o.dr,1000)});
 }
 function load(){try{var r=localStorage.getItem(KEY);if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
@@ -590,6 +644,15 @@ function badges(){
     hit("mara",X.moM>=4);hit("loyal",X.pyM>=3);hit("cent",tot>=100);
     [10,25,50].forEach(function(n,i){if(tot>=n&&!lw[i])lw[i]=v.t});
   });
+  var RV=[];Object.keys(S.rides||{}).forEach(function(k){var r=S.rides[k];r.t.forEach(function(t){RV.push({k:k,p:r.p,t:t})})});
+  RV.sort(function(a,b){return a.t-b.t});
+  var rt=0,rk={},rkN=0,rmax=0,rdy={},rdM=0,rpk={},rpN=0;
+  RV.forEach(function(v){
+    rt++;if(!rk[v.k]){rk[v.k]=0;rkN++}rk[v.k]++;rmax=Math.max(rmax,rk[v.k]);
+    var dk=sod(new Date(v.t));rdy[dk]=(rdy[dk]||0)+1;rdM=Math.max(rdM,rdy[dk]);if(!rpk[v.p]){rpk[v.p]=1;rpN++}
+    function hit(id,ok){if(ok&&!W[id])W[id]=v.t}
+    hit("rfirst",rt>=1);hit("rcoll",rkN>=10);hit("rvet",rt>=50);hit("rrep",rmax>=5);hit("rmar",rdM>=10);hit("rexp",rpN>=3);
+  });
   var lv=tot>=50?3:tot>=25?2:tot>=10?1:0,nx=[10,25,50][lv];
   function b(o,val,tg){o.pct=Math.min(1,val/tg);o.full=o.full===undefined?o.d:o.full;return o}
   /* N(id, icon, name, category, colour, how to earn it, current value, target, unit shown after the progress) */
@@ -608,6 +671,12 @@ function badges(){
    N("coll","🏰","Park Collector","Travel","#4f46e5","Visit 20 different parks",uni,20,"unique parks"),
    N("glob","🌍","Globetrotter","Travel","#15803d","Visit parks in 5 different countries",X.ctyN,5,"countries"),
    N("leg3","⭐","Big Three","Travel","#b45309","Visit Efteling, Europa-Park and Phantasialand",X.legN,3,"of the big three"),
+   N("rfirst","🎠","Ride Rookie","Rides","#e11d48","Log your first ride in Queue Times",rt,1,""),
+   N("rcoll","🎪","Ride Collector","Rides","#9333ea","Ride 10 different attractions",rkN,10,"different rides"),
+   N("rvet","🚀","Ride Veteran","Rides","#2563eb","Log 50 rides",rt,50,"rides"),
+   N("rrep","🔁","Repeat Rider","Rides","#0d9488","Ride the same attraction 5 times",rmax,5,"on one ride"),
+   N("rmar","⏱️","Ride Marathon","Rides","#ea580c","Log 10 rides on one day",rdM,10,"rides in a day"),
+   N("rexp","🧳","Ride Explorer","Rides","#4f46e5","Log rides in 3 different parks",rpN,3,"parks"),
    N("hall","🎃","Halloween Freak","Seasonal","#ea580c","Visit a park between 1 Oct and 2 Nov",X.hal,1,""),
    N("hallr","🦇","Halloween Regular","Seasonal","#6d28d9","Make 5 visits between 1 Oct and 2 Nov in one year",X.halM,5,"in one season"),
    N("wint","❄️","Winter Wonder","Seasonal","#0284c7","Visit a park between 1 Dec and 6 Jan",X.wn,1,""),
@@ -664,6 +733,8 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&tab
 function home(){
   RB=bounds();
   $("uname").textContent=S.user||"there";greet();
+  (function(){var ys=yrYears(),any=allV().length>0||rideTotal()>0,cy=new Date().getFullYear(),y=allV().some(function(v){return new Date(v.t).getFullYear()===cy})?cy:(ys.filter(function(k){return allV().some(function(v){return new Date(v.t).getFullYear()===k})})[0]||cy);
+    $("yrc").hidden=!any;$("yrc").dataset.yr=y;$("yrc").innerHTML='<div><b>Your '+y+' in review</b><small>Visits, parks, rides and trophies</small></div><span>›</span>'})();
   var last=0,lastP=null;allV().forEach(function(v){if(v.t>last){last=v.t;lastP=v.p}});
   if(last){
     var days=Math.max(0,Math.round((sod(new Date())-sod(new Date(last)))/864e5)),cl=days<=14?"g":days<=45?"y":"r";
@@ -825,6 +896,14 @@ document.addEventListener("click",function(e){
   if(D.nd!==undefined){var ra2=Q.al[+D.nd];if(ra2){Q.al.splice(+D.nd,1);aSave();qRender();pushSync()}return}
   if(D.nclr!==undefined){Q.al=[];nexp=false;aSave();qRender();pushSync();return}
   if(D.nmore!==undefined){nexp=!nexp;nHome();return}
+  if(D.rd!==undefined){
+    var ri=Q.live&&Q.live.items.filter(function(x){return x.id===D.rd})[0];
+    if(ri){var rc=addRide(Q.pref.parkId,Q.pref.parkName,ri.id,ri.name);t.dataset.rc=rc;t.querySelector(".rn").textContent=rc;t.classList.add("on");t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");myrUpd();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+    return}
+  if(D.myr!==undefined){rR();open("shRides");return}
+  if(D.rdel!==undefined){var rr=(S.rides||{})[D.rdel];if(rr){delRide(D.rdel,rr.t.reduce(function(m,x){return x>m?x:m},0));rR();myrUpd();if(tab==="queue")qRender()}return}
+  if(D.yr!==undefined){yrSel=+D.yr;yrR();open("shYr");return}
+  if(D.yry!==undefined){yrSel=+D.yry;yrR();return}
   if(D.th){UI.theme=D.th;uiSave();return}
   if(D.ac){UI.acc=D.ac;uiSave();return}
   if(D.tadd!==undefined){tOpen();return}
@@ -912,6 +991,14 @@ document.addEventListener("click",function(e){
         $("rbox").hidden=false;$("im").value=bt;$("im").focus();$("im").select();$("sm").textContent="Couldn’t copy automatically. Select the text below and copy it."};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(bt).then(done,fb);else fb();
       break;
+    case"yrs":
+      var yd=yrData(yrSel);t.disabled=true;
+      yrCanvas(yd,function(blob){
+        t.disabled=false;if(!blob)return;
+        var f=null;try{f=new File([blob],"park-log-"+yd.y+".png",{type:"image/png"})}catch(x){}
+        if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"My "+yd.y+" at the parks"}).catch(function(){})}
+        else{var u=URL.createObjectURL(blob);$("yrimg").hidden=false;$("yrimg").innerHTML='<img alt="Your year in review" src="'+u+'"><div class="acn">Press and hold the image to save or share it.</div>'}
+      });break;
     case"rst":$("rbox").hidden=!$("rbox").hidden;if(!$("rbox").hidden)$("im").focus();break;
     case"imb":
       var c;try{c=clean(JSON.parse($("im").value))}catch(x){c=null}
@@ -922,6 +1009,162 @@ document.addEventListener("click",function(e){
 });
 $("q").addEventListener("input",function(){q=this.value;log()});
 $("im").addEventListener("input",function(){var b=$("imb");b.dataset.ok="";b.textContent="Restore from backup"});
+/* ===== Rides ===== */
+function rKey(p,a){return p+"|"+a}
+function rideN(p,a){var r=(S.rides||{})[rKey(p,a)];return r?r.t.length:0}
+function rideTotal(){var n=0;Object.keys(S.rides||{}).forEach(function(k){n+=S.rides[k].t.length});return n}
+function addRide(p,pn,a,an){
+  S.rides=S.rides||{};var k=rKey(p,a),r=S.rides[k]||(S.rides[k]={p:p,a:a,n:"",pn:"",t:[]});
+  r.n=String(an).slice(0,60);r.pn=String(pn).slice(0,60);
+  var t=Date.now();while(r.t.indexOf(t)>=0||(S.dr||[]).indexOf(k+"|"+t)>=0)t++;
+  r.t.push(t);save();return r.t.length;
+}
+function delRide(k,t){var r=(S.rides||{})[k];if(!r)return;var i=r.t.indexOf(t);if(i<0)return;r.t.splice(i,1);S.dr=(S.dr||[]).concat(k+"|"+t).slice(-1000);if(!r.t.length)delete S.rides[k];save()}
+function rideBtn(i){
+  var n=rideN(Q.pref.parkId,i.id);
+  return '<button class="rd'+(n?" on":"")+'" data-rd="'+esc(i.id)+'" data-rc="'+n+'" aria-label="Log a ride on '+esc(i.name)+(n?", ridden "+n+(n===1?" time":" times"):"")+'"><svg viewBox="0 0 24 24"><path d="M3 17c3.5 0 3-10 6.5-10S13 15 16 15s2-5 5-5"/><path d="M3 21h18"/></svg><span class="rn">'+n+'</span></button>';
+}
+function myrUpd(){var e=$("myr");if(e){var n=rideTotal();e.textContent=n?"My rides · "+n:"My rides"}}
+function rR(){
+  var ks=Object.keys(S.rides||{}).map(function(k){return S.rides[k]}).sort(function(a,b){return b.t.length-a.t.length||(a.n<b.n?-1:1)}),tot=rideTotal();
+  $("rsum").textContent=tot?tot+(tot===1?" ride":" rides")+" · "+ks.length+" different":"";
+  $("rlist").innerHTML=ks.length?ks.slice(0,300).map(function(r){
+    var last=r.t.reduce(function(m,t){return t>m?t:m},0);
+    return '<div class="trow"><div class="tm"><b>'+esc(r.n)+'</b><span>'+esc(r.pn)+' · last '+fmt(last,1)+'</span></div><span class="rc">'+r.t.length+'×</span><button class="nx" data-rdel="'+esc(rKey(r.p,r.a))+'" aria-label="Remove one ride of '+esc(r.n)+'">−</button></div>';
+  }).join(""):'<p class="ncaught">No rides yet. Tap the ride button next to an attraction in Queue Times to count a ride.</p>';
+}
+
+/* ===== Hours and weather for planned trips and the chosen park ===== */
+var GK="parklog.queue.v1.geo",SK="parklog.queue.v1.sch",WK="parklog.queue.v1.wx";
+function lsj(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{}}catch(e){return {}}}
+function lss(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+function lsPrune(o,n){var ks=Object.keys(o);if(ks.length>n){ks.sort(function(a,b){return (o[a].t||0)-(o[b].t||0)}).slice(0,ks.length-n).forEach(function(k){delete o[k]})}}
+var TI={geo:lsj(GK),sch:lsj(SK),wx:lsj(WK),tried:{},tt:0};
+function jget(url){var c=new AbortController(),t=setTimeout(function(){c.abort()},12000);return fetch(url,{signal:c.signal,cache:"no-store",headers:{Accept:"application/json"}}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()},function(e){clearTimeout(t);throw e})}
+function tiGeo(id){
+  var g=TI.geo[id];if(g)return Promise.resolve(g);
+  return jget(QAPI+"/entity/"+encodeURIComponent(id)).then(function(j){
+    var l=j&&j.location;if(!l||typeof l.latitude!=="number"||typeof l.longitude!=="number")throw new Error("no location");
+    g={la:Math.round(l.latitude*1e4)/1e4,lo:Math.round(l.longitude*1e4)/1e4,tz:typeof j.timezone==="string"?j.timezone:"",t:Date.now()};
+    TI.geo[id]=g;lsPrune(TI.geo,40);lss(GK,TI.geo);return g;
+  });
+}
+function tiSch(id){
+  var c=TI.sch[id];if(c&&Date.now()-c.t<3*36e5)return Promise.resolve(c);
+  return jget(QAPI+"/entity/"+encodeURIComponent(id)+"/schedule").then(function(j){
+    var l=(Array.isArray(j&&j.schedule)?j.schedule:[]).filter(function(e){return e&&typeof e.date==="string"&&typeof e.openingTime==="string"&&typeof e.closingTime==="string"&&e.openingTime.length>=16&&e.closingTime.length>=16}).map(function(e){return {d:e.date,o:e.openingTime.slice(11,16),c:e.closingTime.slice(11,16),ty:String(e.type||"OPERATING")}});
+    var o={t:Date.now(),tz:typeof j.timezone==="string"?j.timezone:"",l:l.slice(0,150)};
+    TI.sch[id]=o;lsPrune(TI.sch,8);lss(SK,TI.sch);return o;
+  });
+}
+function wxKey(g){return g.la+","+g.lo}
+function tiWx(g){
+  var k=wxKey(g),c=TI.wx[k];if(c&&Date.now()-c.t<3*36e5)return Promise.resolve(c);
+  return jget("https://api.open-meteo.com/v1/forecast?latitude="+g.la+"&longitude="+g.lo+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=16&timezone=auto").then(function(j){
+    var d=j&&j.daily;if(!d||!Array.isArray(d.time)||!Array.isArray(d.temperature_2m_max))throw new Error("no forecast");
+    var o={t:Date.now(),d:{}};
+    d.time.forEach(function(day,i){o.d[day]=[d.weather_code?d.weather_code[i]:null,d.temperature_2m_max[i],d.temperature_2m_min?d.temperature_2m_min[i]:null,d.precipitation_probability_max?d.precipitation_probability_max[i]:null]});
+    TI.wx[k]=o;lsPrune(TI.wx,8);lss(WK,TI.wx);return o;
+  });
+}
+function wxIcon(c){return c===0?"☀️":c===1?"🌤️":c===2?"⛅":c===3?"☁️":(c===45||c===48)?"🌫️":(c>=51&&c<=57)?"🌦️":(c>=61&&c<=67)?"🌧️":(c>=71&&c<=77)||c===85||c===86?"🌨️":(c>=80&&c<=82)?"🌦️":c>=95?"⛈️":"🌡️"}
+function wxText(g,date){
+  var o=g&&TI.wx[wxKey(g)],e=o&&o.d[date];if(!e||typeof e[1]!=="number")return "";
+  var r=wxIcon(e[0])+" "+(typeof e[2]==="number"?Math.round(e[2])+"–":"")+Math.round(e[1])+"°";
+  if(typeof e[3]==="number")r+=" · "+Math.round(e[3])+"% rain";
+  return r;
+}
+function hrText(id,date){
+  var s=TI.sch[id];if(!s)return "";
+  var l=s.l.filter(function(e){return e.d===date});
+  if(!l.length)return "No hours listed";
+  var op=l.filter(function(e){return e.ty==="OPERATING"}),a=[];
+  if(op.length)a.push("Open "+op.map(function(e){return e.o+"–"+e.c}).join(", "));
+  l.filter(function(e){return e.ty!=="OPERATING"}).forEach(function(e){a.push((e.ty==="TICKETED_EVENT"?"Event ":"Extra hours ")+e.o+"–"+e.c)});
+  return a.join(" · ");
+}
+function dayIn(tz){try{return new Date().toLocaleDateString("en-CA",{timeZone:tz||undefined})}catch(e){return new Date().toLocaleDateString("en-CA")}}
+function tripLine(t){
+  var p=S.parks.filter(function(x){return x.id===t.p})[0],m=p&&qMatch(p.n);if(!m)return "";
+  var a=[],h=hrText(m.id,t.d),w=wxText(TI.geo[m.id],t.d);
+  if(h)a.push(h);if(w)a.push(w);return a.join(" · ");
+}
+function tiRedraw(){if(tab==="home")tHome();else if(tab==="cal")calR();else if(tab==="queue")qRender()}
+function tripInfo(n){
+  var ts=(S.trips||[]).filter(function(t){var d=tripDays(t.d);return d>=0&&d<=30});if(!ts.length)return;
+  if(!Q.parks){
+    if(Q.pstate==="err")return;
+    if(Q.pstate!=="loading")qLoadParks(false);
+    if((n||0)<8)setTimeout(function(){tripInfo((n||0)+1)},1500);
+    return;
+  }
+  var seen={};
+  ts.forEach(function(t){
+    var p=S.parks.filter(function(x){return x.id===t.p})[0],m=p&&qMatch(p.n);if(!m||seen[m.id])return;seen[m.id]=1;
+    if(TI.tried[m.id]&&Date.now()-TI.tried[m.id]<10*6e4)return;TI.tried[m.id]=Date.now();
+    Promise.all([tiSch(m.id).catch(function(){return null}),tiGeo(m.id).then(tiWx).catch(function(){return null})]).then(tiRedraw);
+  });
+}
+function qHoursLoad(id){
+  var k="q"+id;if(TI.tried[k]&&Date.now()-TI.tried[k]<10*6e4)return;TI.tried[k]=Date.now();
+  Promise.all([tiSch(id).catch(function(){return null}),tiGeo(id).then(tiWx).catch(function(){return null})]).then(function(){if(tab==="queue")qRender()});
+}
+function qHoursLine(id){
+  var s=TI.sch[id],g=TI.geo[id];if(!s&&!g)return "";
+  var day=dayIn(s&&s.tz||g&&g.tz),a=[],h=s?hrText(id,day):"",w=wxText(g,day);
+  if(h)a.push(h.replace(/^Open /,"Today "));if(w)a.push(w);return a.join(" · ");
+}
+
+/* ===== Year in review ===== */
+var yrSel=0,WDN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function yrYears(){var o={},y=new Date().getFullYear();o[y]=1;allV().forEach(function(v){o[new Date(v.t).getFullYear()]=1});return Object.keys(o).map(Number).sort(function(a,b){return b-a})}
+function yrData(y){
+  var V=allV().filter(function(v){return new Date(v.t).getFullYear()===y}).sort(function(a,b){return a.t-b.t}),pc={},cc={},mc=[0,0,0,0,0,0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0],days={};
+  V.forEach(function(v){var e=pc[v.p.id]||(pc[v.p.id]={p:v.p,n:0});e.n++;cc[v.p.c]=1;var d=new Date(v.t);mc[d.getMonth()]++;wc[d.getDay()]++;days[sod(d)]=1});
+  var tp=Object.keys(pc).map(function(k){return pc[k]}).sort(function(a,b){return b.n-a.n||(a.p.n<b.p.n?-1:1)});
+  var mx=Math.max.apply(null,mc),wx=Math.max.apply(null,wc),rt=0,tr=null;
+  Object.keys(S.rides||{}).forEach(function(k){var r=S.rides[k],n=r.t.filter(function(t){return new Date(t).getFullYear()===y}).length;rt+=n;if(n&&(!tr||n>tr.n))tr={n:n,name:r.n,park:r.pn}});
+  return {y:y,tot:V.length,days:Object.keys(days).length,parks:tp,countries:Object.keys(cc),bm:V.length?mc.indexOf(mx):-1,bmN:mx,bw:V.length?wc.indexOf(wx):-1,bwN:wx,first:V[0],last:V[V.length-1],rides:rt,topRide:tr,
+    trophies:badges().filter(function(b){return b.d&&b.w&&new Date(b.w).getFullYear()===y})};
+}
+function yrR(){
+  var ys=yrYears();if(ys.indexOf(yrSel)<0)yrSel=ys[0];
+  $("yrp").innerHTML=ys.map(function(y){return '<button data-yry="'+y+'" class="'+(y===yrSel?"on":"")+'">'+y+'</button>'}).join("");
+  var d=yrData(yrSel);$("yrimg").hidden=true;$("yrimg").innerHTML="";
+  if(!d.tot&&!d.rides){$("yrb").innerHTML='<div class="cc" style="margin-top:10px"><p class="ncaught" style="margin:10px 0">No visits or rides logged in '+d.y+' yet.</p></div>';$("yrs").hidden=true;return}
+  $("yrs").hidden=false;
+  var h='<div class="yhero"><small>'+d.y+' at the parks</small><b>'+d.tot+'</b><small>'+(d.tot===1?"visit":"visits")+' on '+d.days+(d.days===1?" day":" different days")+'</small></div>';
+  h+='<div class="ygrid"><div class="yt"><small>Parks</small><b>'+d.parks.length+'</b></div><div class="yt"><small>Countries</small><b>'+d.countries.length+'</b></div><div class="yt"><small>Rides</small><b>'+d.rides+'</b></div>';
+  if(d.tot){
+    h+='<div class="yt w"><small>Most visited</small><div class="ylist">'+d.parks.slice(0,3).map(function(x){return '<div class="trow"><span class="fl">'+FL[x.p.c]+'</span><div class="tm"><b>'+esc(x.p.n)+'</b><div class="ybar"><i style="width:'+Math.round(x.n/d.parks[0].n*100)+'%"></i></div></div><span class="rc">'+x.n+'×</span></div>'}).join("")+'</div></div>';
+    h+='<div class="yt w"><small>Busiest month</small><b>'+MN[d.bm]+' · '+d.bmN+(d.bmN===1?" visit":" visits")+'</b></div>';
+    h+='<div class="yt w"><small>Favourite day to go</small><b>'+WDN[d.bw]+' · '+d.bwN+(d.bwN===1?" visit":" visits")+'</b></div>';
+    h+='<div class="yt w"><small>First and last visit</small><b>'+fmt(d.first.t,1)+' · '+esc(d.first.p.n)+'</b>'+(d.last.t!==d.first.t?'<b style="display:block;margin-top:2px">'+fmt(d.last.t,1)+' · '+esc(d.last.p.n)+'</b>':'')+'</div>';
+  }
+  if(d.topRide)h+='<div class="yt w"><small>Most ridden</small><b>'+esc(d.topRide.name)+' · '+d.topRide.n+'×</b></div>';
+  if(d.trophies.length)h+='<div class="yt w"><small>'+d.trophies.length+(d.trophies.length===1?" trophy":" trophies")+' unlocked</small><div class="yic">'+d.trophies.map(function(b){return b.i}).join(" ")+'</div></div>';
+  $("yrb").innerHTML=h+'</div>';
+}
+function yrCanvas(d,cb){
+  var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#14213d");g.addColorStop(1,"#0b1020");x.fillStyle=g;x.fillRect(0,0,W,H);
+  var acc=UI.acc;x.fillStyle=acc;x.globalAlpha=.18;x.beginPath();x.arc(W-60,120,330,0,7);x.fill();x.globalAlpha=1;
+  var F='-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
+  function t(s,px,py,sz,w,col,al){x.font=w+" "+sz+"px "+F;x.fillStyle=col||"#fff";x.textAlign=al||"left";x.fillText(s,px,py)}
+  t("PARK LOG",70,110,34,"700",acc);
+  t("My "+d.y+" at the parks",70,190,60,"800");
+  t(String(d.tot),70,420,260,"800",acc);
+  t(d.tot===1?"visit":"visits",70,490,52,"600","#cbd2e6");
+  t(d.parks.length+" parks  ·  "+d.countries.length+" countries  ·  "+d.rides+" rides",70,570,40,"600");
+  var y=680;
+  if(d.parks.length){t("MOST VISITED",70,y,28,"700","#8f9abb");y+=60;
+    d.parks.slice(0,3).forEach(function(p){t((FL[p.p.c]||"")+" "+p.p.n.slice(0,26),70,y,46,"700");t(p.n+"×",W-70,y,46,"700",acc,"right");y+=70});y+=20}
+  if(d.bm>=0){t("BUSIEST MONTH",70,y,28,"700","#8f9abb");t("FAVOURITE DAY",W/2+20,y,28,"700","#8f9abb");y+=58;t(MN[d.bm],70,y,46,"700");t(WDN[d.bw],W/2+20,y,46,"700");y+=90}
+  if(d.topRide){t("MOST RIDDEN",70,y,28,"700","#8f9abb");y+=58;t(d.topRide.name.slice(0,28)+" · "+d.topRide.n+"×",70,y,46,"700");y+=90}
+  if(d.trophies.length){t(d.trophies.length+(d.trophies.length===1?" TROPHY":" TROPHIES")+" UNLOCKED",70,y,28,"700","#8f9abb");y+=66;t(d.trophies.slice(0,12).map(function(b){return b.i}).join(" "),70,y,54,"400")}
+  t("Made with Park Log",W/2,H-26,26,"600","#8f9abb","center");
+  c.toBlob(function(b){cb(b)},"image/png");
+}
 /* ===== Appearance (per device, not synced) ===== */
 var UK="parklog.ui",UI={theme:"auto",acc:"#ff5a36"};
 var ACS=[["Coaster","#ff5a36"],["Green","#30c458"],["Lime","#a3e635"],["Yellow","#ffd60a"],["Kinda yellow","#f2b01e"],["The Hub","#ff9000"],["Poop","#8a5a2b"],["Kinda red","#ff6b6b"],["Red","#e5252a"],["Pink","#ff4d8d"],["Unicorn","#c36bff"],["Purple","#7c4dff"],["Blue","#2f7bff"],["Sky","#29b6f6"]];
@@ -1153,8 +1396,8 @@ function qUpdates(items){
 }
 function qRender(){
   if(tab!=="queue")return;
-  var p=Q.pref;
-  $("qpark").innerHTML=p.parkId?'<span><small>Park</small><b>'+esc(p.parkName)+'</b>'+(p.destName&&p.destName!==p.parkName?'<small>'+esc(p.destName)+'</small>':"")+'</span><span class="chg">Change</span>':'<span><b>Choose a park</b><small>Search every park on ThemeParks.wiki</small></span><span class="chg">Select</span>';
+  var p=Q.pref;myrUpd();if(p.parkId)qHoursLoad(p.parkId);
+  $("qpark").innerHTML=p.parkId?'<span><small>Park</small><b>'+esc(p.parkName)+'</b>'+(p.destName&&p.destName!==p.parkName?'<small>'+esc(p.destName)+'</small>':"")+(qHoursLine(p.parkId)?'<small class="hrs">'+esc(qHoursLine(p.parkId))+'</small>':"")+'</span><span class="chg">Change</span>':'<span><b>Choose a park</b><small>Search every park on ThemeParks.wiki</small></span><span class="chg">Select</span>';
   var h="";
   if(!p.parkId){
     h='<div class="qwel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><h2>Live waiting times</h2><p>Select a theme park to see its current waits, which attractions are down and when the data was last updated.</p><button class="btn" data-qopen>Choose a park</button></div>';
@@ -1198,7 +1441,7 @@ function qLiveHTML(){
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
     var ageM=i.status==="OPERATING"&&i.wait!==null&&i.upd?Math.round((Date.now()-i.upd)/6e4):0,old=ageM>30;
-    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(i.name)+'</div><div class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(old?'<span class="chip old">Data '+(ageM<60?ageM+" min":Math.floor(ageM/60)+" h")+' old</span>':"")+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</div></div><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(old?" stale":"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><div class="qm"><div class="qn">'+esc(i.name)+'</div><div class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(old?'<span class="chip old">Data '+(ageM<60?ageM+" min":Math.floor(ageM/60)+" h")+' old</span>':"")+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</div></div><div class="qr">'+rideBtn(i)+'<button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(old?" stale":"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
@@ -1209,6 +1452,7 @@ var texp=false;
 function tripDays(d){var p=d.split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2]).getTime()-sod(new Date()))/864e5)}
 var tcol=false;try{tcol=localStorage.getItem("parklog.tcol")==="1"}catch(e){}
 function tHome(){
+  tripInfo();
   var l=(S.trips||[]).filter(function(t){return tripDays(t.d)>=0&&S.parks.some(function(p){return p.id===t.p})}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   $("tcol").setAttribute("aria-expanded",tcol?"false":"true");
   $("tcn").textContent=String(l.length);$("tcn").hidden=!(tcol&&l.length);
@@ -1219,7 +1463,7 @@ function tHome(){
   $("tl").innerHTML=sh.map(function(t){
     var p=S.parks.filter(function(x){return x.id===t.p})[0],n=tripDays(t.d);
     var when=n===0?"Today":n===1?"Tomorrow":"In "+n+" days",dt=pd(t.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-    return '<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="'+(n<=1?"on":"")+'">'+when+' · '+dt+(t.n?' · '+esc(t.n):"")+'</span></div>'+(n===0?'<button class="tlog" data-tlog="'+esc(t.id)+'">Log visit</button>':"")+'<button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>';
+    return '<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="'+(n<=1?"on":"")+'">'+when+' · '+dt+(t.n?' · '+esc(t.n):"")+'</span>'+(tripLine(t)?'<span class="tx">'+esc(tripLine(t))+'</span>':"")+'</div>'+(n===0?'<button class="tlog" data-tlog="'+esc(t.id)+'">Log visit</button>':"")+'<button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>';
   }).join("")+(l.length>3?'<button class="lnk" data-tmore>'+(texp?"Show fewer":"Show all "+l.length)+'</button>':"");
 }
 function parkOpts(){
@@ -1231,6 +1475,7 @@ function parkOpts(){
 var cal={y:new Date().getFullYear(),m:new Date().getMonth(),sel:new Date().getDate()};
 function dkey(y,m,d){return y+"-"+p2(m+1)+"-"+p2(d)}
 function calR(){
+  tripInfo();
   var now=new Date(),ty=now.getFullYear(),tm=now.getMonth(),td=now.getDate();
   var f=new Date(cal.y,cal.m,1),off=(f.getDay()+6)%7,dim=new Date(cal.y,cal.m+1,0).getDate(),vm={},pm={};
   allV().forEach(function(v){var d=new Date(v.t);if(d.getFullYear()===cal.y&&d.getMonth()===cal.m)(vm[d.getDate()]=vm[d.getDate()]||[]).push(v)});
@@ -1254,7 +1499,7 @@ function calR(){
     var sd=new Date(cal.y,cal.m,cal.sel),sk=dkey(cal.y,cal.m,cal.sel),past=sod(sd)<=sod(now),fut=sod(sd)>=sod(now);
     dh='<h3>'+fmt(sd.getTime())+'</h3><div class="cc">';
     (vm[cal.sel]||[]).forEach(function(v){dh+='<div class="trow"><span class="fl">'+FL[v.p.c]+'</span><div class="tm"><b>'+esc(v.p.n)+'</b><span>Visited</span></div></div>'});
-    (pm[cal.sel]||[]).forEach(function(t){var p=S.parks.filter(function(x){return x.id===t.p})[0];dh+='<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="on">Planned'+(t.n?' · '+esc(t.n):'')+'</span></div><button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>'});
+    (pm[cal.sel]||[]).forEach(function(t){var p=S.parks.filter(function(x){return x.id===t.p})[0];dh+='<div class="trow"><span class="fl">'+FL[p.c]+'</span><div class="tm"><b>'+esc(p.n)+'</b><span class="on">Planned'+(t.n?' · '+esc(t.n):'')+'</span>'+(tripLine(t)?'<span class="tx">'+esc(tripLine(t))+'</span>':'')+'</div><button class="nx" data-tdel="'+esc(t.id)+'" aria-label="Remove trip to '+esc(p.n)+'">✕</button></div>'});
     if(!vm[cal.sel]&&!pm[cal.sel])dh+='<p class="ncaught" style="margin:10px 0">Nothing on this day.</p>';
     dh+='<div class="cact"><select id="cpk" aria-label="Park">'+parkOpts()+'</select>'+(past?'<button class="tlog" data-clog>Log a visit</button>':'')+(fut?'<button class="tlog" data-cplan>Plan a trip</button>':'')+'</div></div>';
   }
@@ -1494,8 +1739,9 @@ function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
 function ySnap(o){
   var vs={};Object.keys(o.visits).sort().forEach(function(k){vs[k]=o.visits[k].slice().sort(function(a,b){return a-b})});
   var byId=function(a,b){return a.id<b.id?-1:1};
-  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort()};
+  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),rides:ySnapR(o.rides),dr:(o.dr||[]).slice().sort()};
 }
+function ySnapR(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={p:e.p,a:e.a,n:e.n,pn:e.pn,t:e.t.slice().sort(function(a,b){return a-b})}});return x}
 /* Visits, custom parks and trips are combined from both sides; anything deleted on either side stays deleted (the dv/dp/dt lists). Name and favourites: the most recent change wins. */
 function yMerge(a,b){
   var dv={},dp={},dt={},lim=Date.now()-365*864e5;
@@ -1509,15 +1755,19 @@ function yMerge(a,b){
   parks.forEach(function(p){var set={};[a,b].forEach(function(x){(x.visits[p.id]||[]).forEach(function(t){if(!dv[p.id+"|"+t])set[t]=1})});visits[p.id]=Object.keys(set).map(Number).sort(function(x,y){return x-y})});
   var tm={};
   [a,b].forEach(function(x){(x.trips||[]).forEach(function(t){if(!tm[t.id]&&!dt[t.id]&&seen[t.p]&&tripDays(t.d)>=-7)tm[t.id]=t})});
+  var dr={};[a,b].forEach(function(x){(x.dr||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t<lim))dr[k]=1})});
+  var rides={};
+  [a,b].forEach(function(x){Object.keys(x.rides||{}).forEach(function(k){var e=x.rides[k],m=rides[k]||(rides[k]={p:e.p,a:e.a,n:e.n,pn:e.pn,t:[]}),have={};m.t.forEach(function(t){have[t]=1});e.t.forEach(function(t){if(!have[t]&&!dr[k+"|"+t]){have[t]=1;m.t.push(t)}})})});
+  Object.keys(rides).forEach(function(k){if(!rides[k].t.length)delete rides[k];else rides[k].t.sort(function(x,y){return x-y})});
   var ub=(b.ut||0)>(a.ut||0),fb=(b.ft||0)>(a.ft||0);
-  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300)};
+  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),rides:rides,dr:Object.keys(dr).slice(-1000)};
 }
 function yUI(){
   if(!$("sy"))return;
   var on=!!SY.code;
   $("syBox").hidden=!on;$("syOn").hidden=on;$("syJoin").hidden=on;$("syc").textContent=on?yShow(SY.code):"";
   var keep=" Keep this code private. Anyone who has it can see your visits.";
-  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, favourites and trips stay on this device only.");
+  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, rides, favourites and trips stay on this device only.");
 }
 function ySoon(){clearTimeout(SY.timer);SY.timer=setTimeout(ySync,4000)}
 function ySync(){
