@@ -298,7 +298,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qfx i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--seg);border-top-color:var(--acc);animation:qspin .7s linear infinite}
 @keyframes qpop{from{opacity:0;transform:translate(-50%,-10px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 .fx .qrow,.fx .cc{position:relative;overflow:hidden}
-.fx .qrow::after,.fx .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--acc) 26%,transparent) 50%,transparent 75%);transform:translateX(-110%);animation:qshim 1.15s ease-in-out infinite;animation-delay:calc(var(--d,0)*55ms)}
+.fx .qrow::after,.fx .cc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--acc) 26%,transparent) 50%,transparent 75%);transform:translateX(-110%);animation:qshim 1.1s ease-in-out 1 both;animation-delay:calc(var(--d,0)*45ms)}
 @keyframes qshim{to{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){.fx .qrow::after,.fx .cc::after,.qfx i{animation:none}.qfx{animation:none}}
 @keyframes qspin{to{transform:rotate(360deg)}}
@@ -968,7 +968,7 @@ function ago(t){if(!t)return "Update time unavailable";var m=Math.floor((Date.no
 function qErr(e){if(e&&e.name==="AbortError")return "The request timed out.";var m=(e&&e.message)||"";if(/^The service/.test(m))return m;return "Couldn’t reach ThemeParks.wiki."}
 function qGet(path){
   var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
-  var p=fetch(QAPI+path,{signal:c.signal,headers:{"Accept":"application/json"}}).then(function(r){
+  var p=fetch(QAPI+path,{signal:c.signal,cache:"no-store",headers:{"Accept":"application/json"}}).then(function(r){
     if(!r.ok)throw new Error("The service answered with HTTP "+r.status+".");
     return r.json();
   }).then(function(j){clearTimeout(t);return j},function(e){clearTimeout(t);throw e});
@@ -1109,9 +1109,18 @@ function qLive(force){
   }).then(function(){
     if(tok!==Q.token)return;
     Q.busy=false;qRender();qSchedule();
-    clearTimeout(Q.fxT);Q.fxT=setTimeout(function(){qFx(false)},Math.max(0,Q.fxS+2400-Date.now()));
+    clearTimeout(Q.fxT);Q.fxT=setTimeout(function(){qFx(false)},Math.max(0,Q.fxS+1900-Date.now()));
   });
 }
+/* Self-healing refresh loop: phones can pause or drop timers and stalled requests, so a short ticker re-checks and restarts anything stuck. */
+function qWatch(){
+  if(tab!=="queue"||document.hidden||!Q.pref.parkId)return;
+  var now=Date.now();
+  if(Q.busy&&now-Q.lastTry>25000){try{Q.ctrl&&Q.ctrl.abort()}catch(e){}Q.busy=false;Q.token++;Q.lstate=Q.live?"stale":"err";Q.lerr="The request took too long.";qFx(false)}
+  if(!Q.busy&&now-Q.lastTry>=60000)qLive(false);
+}
+setInterval(qWatch,5000);
+["pageshow","focus","online"].forEach(function(ev){window.addEventListener(ev,function(){if(tab==="queue")qWatch()})});
 function qSchedule(){clearTimeout(Q.timer);Q.timer=setTimeout(qTick,60000)}
 function qTick(){if(tab==="queue"&&!document.hidden&&Q.pref.parkId&&!Q.busy)qLive(false);else qSchedule()}
 function qEnter(){
@@ -1155,7 +1164,7 @@ function qRender(){
   $("qbody").innerHTML=h;
   var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.fx));
   $("qbody").classList.toggle("fx",!!(p.parkId&&Q.fx));
-  $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,40))});
+  $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,14))});
   var rs=qp.querySelector(".rs");if(p.parkId&&Q.fx&&!rs){var ch=qp.querySelector(".chg");if(ch)ch.insertAdjacentHTML("beforebegin",'<span class="rs" aria-hidden="true"></span>')}
   if(Q.anim&&!Q.busy&&Q.live&&p.parkId){Q.anim=false;runAnim($("qbody"));
     if(!RM()){var qb=$("qbody");qb.querySelectorAll(".qrow,.cc,.qhd").forEach(function(e,i){e.style.setProperty("--i",Math.min(i,16))});qb.classList.remove("qin");void qb.offsetWidth;qb.classList.add("qin");setTimeout(function(){qb.classList.remove("qin")},1100)}}
