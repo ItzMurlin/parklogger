@@ -1947,7 +1947,13 @@ function dSkip(){
   return h+'</div></div>';
 }
 var SHOWLINK={"toverland":["Toverland’s live info board","https://waitingdisplay.toverland.nl/"]};
-function dShowLink(){var l=SHOWLINK[norm(String(Q.pref.parkName||""))];return l?'<a class="lnk dm" href="'+l[1]+'" target="_blank" rel="noopener">Show times: '+esc(l[0])+' ↗</a>':""}
+/* A park with no show times in the data gets a link: its own page where we know one, otherwise a web search for that park. No times are ever made up. */
+function dShowLink(){
+  var nm=String(Q.pref.parkName||"").trim(),l=SHOWLINK[norm(nm)];
+  if(l)return '<a class="lnk dm" href="'+l[1]+'" target="_blank" rel="noopener">Show times: '+esc(l[0])+' ↗</a>';
+  if(!nm)return "";
+  return '<a class="lnk dm" href="https://www.google.com/search?q='+encodeURIComponent(nm+" show times today")+'" target="_blank" rel="noopener">Look up show times online ↗</a>';
+}
 function dShows(){
   var L=Q.live;if(!L)return "";
   var sh=qShowList(),un=qUntimed(),all=L.shows||[],now=Date.now(),n=sh.length+un.length,h='<div class="cc dshw"><div class="dh"><h3>Shows today</h3><span>'+(n?n+(n===1?" show":" shows"):"")+'</span></div>';
@@ -1955,7 +1961,7 @@ function dShows(){
   if(un.length)h+='<div class="dgh m">No show times in the data</div><div class="list">'+un.slice(0,6).map(qUntimedRow).join("")+'</div><p class="pt-cap" style="padding:8px 0 0">ThemeParks.wiki lists '+(un.length===1?"this show":"these shows")+' without show times. The park’s own app or website usually has them.</p>';
   if(!n)h+='<p class="qnote">'+(all.some(qShowDay)?"All of today’s shows have finished.":all.length?"ThemeParks.wiki has no show times for today.":"ThemeParks.wiki doesn’t list any shows for this park. Some parks only publish show times in their own app.")+'</p>';
   if(sh.length>4||un.length>6)h+='<button class="lnk dm" data-dshows>All '+n+' shows</button>';
-  if(!sh.length)h+=dShowLink();
+  if(!all.some(qShowDay))h+=dShowLink();
   return h+'</div>';
 }
 function dHrs(id,day){
