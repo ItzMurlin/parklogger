@@ -542,6 +542,8 @@ button.dbr{cursor:pointer}
 .dbc.lo{--sc:var(--st-ok)}.dbc.mid{--sc:var(--st-oth)}.dbc.hi{--sc:var(--st-down)}
 .dbc b{font-variant-numeric:tabular-nums}
 .dbr svg.go{width:10px;height:10px;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.calsub{font-size:14px;color:var(--mute);margin:-2px 4px 6px}
+#calb .msg{margin:10px 4px 0;min-height:0}
 .tbd{margin-top:2px}
 .tbdl{font-size:13px;color:var(--mute);margin:12px 4px 6px}
 .tbdc{display:flex;flex-wrap:wrap;gap:8px}
@@ -702,6 +704,13 @@ button.dbr{cursor:pointer}
   <div id="qchips"></div>
   <div class="qres" id="qres"></div>
   <button class="btn g" data-close>Close</button>
+</div></div>
+
+<div class="shade" id="shCal"><div class="sheet">
+  <h2>Add to calendar</h2>
+  <p class="calsub" id="calsub"></p>
+  <div id="calb"></div>
+  <button class="btn g" data-close>Cancel</button>
 </div></div>
 
 <div class="shade" id="shTrip"><div class="sheet">
@@ -1159,6 +1168,7 @@ $("sM").innerHTML=mo;$("eM").innerHTML=mo;fillYears();syncC();
 $("tpk").addEventListener("change",function(){tbdLoad()});$("tdt").addEventListener("change",tbdRender);$("tdt").addEventListener("input",tbdRender);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
 document.addEventListener("click",function(e){
+  if(e.target.closest("a.calx")){setTimeout(closeAll,250);return}
   var t=e.target.closest("button,.shade");if(!t)return;
   var D=t.dataset;
   if(D.g!==undefined){settings();return}
@@ -1185,6 +1195,7 @@ document.addEventListener("click",function(e){
   if(D.bdgo!==undefined){var bg=D.bdgo.split("|");tOpen(bg[1],bg[0]);return}
   if(D.tbd!==undefined){$("tdt").value=D.tbd;tbdRender();return}
   if(D.tcal!==undefined){tripCal(D.tcal);return}
+  if(D.calf!==undefined){tripCalFile(D.calf);closeAll();return}
   if(D.tdel!==undefined){S.dt=(S.dt||[]).concat(D.tdel).slice(-300);S.trips=(S.trips||[]).filter(function(x){return x.id!==D.tdel});save();tHome();pushSync();return}
   if(D.tlog!==undefined){var tl=(S.trips||[]).filter(function(x){return x.id===D.tlog})[0];if(tl){S.dt=(S.dt||[]).concat(tl.id).slice(-300);S.trips=S.trips.filter(function(x){return x.id!==tl.id});addVisit(tl.p,Date.now(),true)}return}
   if(D.qopen!==undefined){qOpenSheet();return}
@@ -2568,12 +2579,14 @@ function icsFold(x){
   }
   return o;
 }
+function tripEv(t,p){
+  return {title:"Trip to "+p.n,loc:p.n+", "+(CN[p.c]||""),note:t.n||"",d:t.d,nx:new Date(Date.UTC(+t.d.slice(0,4),+t.d.slice(5,7)-1,+t.d.slice(8,10)+1)).toISOString().slice(0,10)};
+}
 function tripIcs(t,p){
-  var nx=new Date(Date.UTC(+t.d.slice(0,4),+t.d.slice(5,7)-1,+t.d.slice(8,10)+1)).toISOString().slice(0,10).replace(/-/g,""),
-    st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),
+  var v=tripEv(t,p),st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),
     L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Park Log//Trips//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+t.id+"@park-log","DTSTAMP:"+st,
-      "DTSTART;VALUE=DATE:"+t.d.replace(/-/g,""),"DTEND;VALUE=DATE:"+nx,"SUMMARY:"+icsT("Trip to "+p.n),"LOCATION:"+icsT(p.n+", "+(CN[p.c]||""))];
-  if(t.n)L.push("DESCRIPTION:"+icsT(t.n));
+      "DTSTART;VALUE=DATE:"+v.d.replace(/-/g,""),"DTEND;VALUE=DATE:"+v.nx.replace(/-/g,""),"SUMMARY:"+icsT(v.title),"LOCATION:"+icsT(v.loc)];
+  if(v.note)L.push("DESCRIPTION:"+icsT(v.note));
   L.push("TRANSP:TRANSPARENT","END:VEVENT","END:VCALENDAR");
   return L.map(icsFold).join("\r\n")+"\r\n";
 }
@@ -2585,7 +2598,7 @@ function icsSave(txt,fn){
     toast("Calendar file downloaded. Open it to add the trip.",3500);
   }catch(e){toast("Couldn’t make the calendar file.")}
 }
-function tripCal(id){
+function tripCalFile(id){
   var t=(S.trips||[]).filter(function(x){return x.id===id})[0],p=t&&S.parks.filter(function(x){return x.id===t.p})[0];if(!p)return;
   var txt=tripIcs(t,p),fn="park-log-"+slug(p.n)+"-"+t.d+".ics",f=null;
   try{f=new File([txt],fn,{type:"text/calendar"})}catch(e){}
@@ -2594,6 +2607,19 @@ function tripCal(id){
     if(ok){navigator.share({files:[f],title:"Trip to "+p.n}).catch(function(e){if(!(e&&e.name==="AbortError"))icsSave(txt,fn)});return}
   }
   icsSave(txt,fn);
+}
+/* Google Calendar has an add-event link. Apple Calendar has none, so the Worker serves a one-event .ics page that Safari offers to add. The file is the fallback. */
+function tripCal(id){
+  var t=(S.trips||[]).filter(function(x){return x.id===id})[0],p=t&&S.parks.filter(function(x){return x.id===t.p})[0];if(!p)return;
+  var v=tripEv(t,p),q=encodeURIComponent,d8=function(x){return x.replace(/-/g,"")},
+    g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+q(v.title)+"&dates="+d8(v.d)+"/"+d8(v.nx)+"&location="+q(v.loc)+(v.note?"&details="+q(v.note):""),
+    a=(Q.push.url||WORKER)+"/ics?u="+q(t.id)+"&t="+q(v.title)+"&d="+v.d+"&l="+q(v.loc)+(v.note?"&x="+q(v.note):""),
+    lk=function(h,l,main){return '<a class="btn calx'+(main?"":" g")+'" href="'+esc(h)+'" target="_blank" rel="noopener">'+l+'</a>'},
+    ios=isIOS();
+  $("calsub").textContent=v.title+" · "+pd(v.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  $("calb").innerHTML=(ios?lk(a,"Apple Calendar",1)+lk(g,"Google Calendar",0):lk(g,"Google Calendar",1)+lk(a,"Apple Calendar",0))+
+    '<button class="btn g" data-calf="'+esc(t.id)+'">Calendar file (.ics)</button><p class="msg">Apple Calendar opens a page in your browser with an Add button. Use the file for Outlook and other calendars.</p>';
+  open("shCal");
 }
 /* ===== Season passes (jaarkaart) ===== */
 function ymd(t){var d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
