@@ -277,7 +277,11 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .qw .ar.dn{color:var(--st-ok)}.qw .ar.up{color:var(--st-down)}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px 2px 6px;border-radius:10px;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
 .chip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chip.q{--sc:var(--st-ok)}.chip.b{--sc:var(--st-down)}
+.chip.q{--sc:var(--st-ok)}.chip.b{--sc:var(--st-down)}.chip.n{--sc:var(--mute)}
+.qlv{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 6px}
+.qwhy{font-size:12px;color:var(--mute)}
+.rs-lv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 0}
+.rs-lv p{margin:0;font-size:14px;line-height:1.4;color:var(--mute)}
 #tl{margin-bottom:16px}
 #tl[hidden]+.pills{margin-top:12px}
 .tcol{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:var(--ink);padding:2px 0}
@@ -1100,7 +1104,9 @@ document.addEventListener("click",function(e){
   if(D.qp){qPick(D.qp);return}
   if(D.qpr!==undefined){qLoadParks(true);return}
   if(D.qrf!==undefined){qLive(true);return}
-  if(D.qs){Q.pref.sort=D.qs;qSave();qRender();return}
+  if(D.qs){Q.pref.sort=D.qs;Q.qq=false;qSave();qRender();return}
+  if(D.qq!==undefined){Q.qq=!Q.qq;qRender();return}
+  if(D.qqgo!==undefined){Q.qq=true;Q.pref.view="attr";qSave();tab="queue";render();window.scrollTo(0,0);qEnter();return}
   if(D.qexp){Q.exp[D.qexp]=!Q.exp[D.qexp];qRender();return}
   if(D.qb){closeAll();aOpen(D.qb);return}
   if(D.qride!==undefined){rideOpen(D.qride);return}
@@ -1493,9 +1499,6 @@ function hRec(pid,items){
   Object.keys(H.p).sort(function(a,b){return H.p[b].o-H.p[a].o}).slice(3).forEach(function(k){delete H.p[k]});
   try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}
 }
-/* Quiet = at its lowest of the day and well under its own average; busy = the mirror image.
-   Only judged after at least 8 updates spread over 45+ min and a day range of 10+ min, so a freshly opened app or a freshly opened park shows nothing.
-   If more than 40% of the judged attractions would get the same label, the whole park is moving together (opening, closing, a rush) and nobody is labelled. */
 /* All-day totals kept by the Cloudflare Worker (it keeps counting while the app is closed). Fetched at most every 4 minutes. */
 function hPull(){
   var pid=Q.pref.parkId;if(!pid)return;
@@ -1508,20 +1511,50 @@ function hPull(){
     Q.wh={pid:pid,a:j.a,t:Date.now()};qRender();
   }).catch(function(){});
 }
-function hFlags(pid,items){
-  var out={},P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
-  var el=[],q=[],b=[],now=Date.now();
+/* ---- Quiet now / busier than usual ----
+   Every running attraction is compared with what is normal for it, using recorded readings only:
+   "hour" = its average for this hour on this kind of day (weekday or weekend) from the history your Worker records (3+ days, 5+ readings for that hour),
+   "day"  = its own average so far today (6+ readings over 30+ min, from this app and the Worker).
+   Quiet: at most 75% of a reference and 4+ min under it, or simply 10 min or less unless it is clearly busy.
+   Busier than usual: 15+ min, at least 135% of a reference and 6+ min over it. References that disagree give no label.
+   Nothing is guessed: without a reference and above 10 min there is no label. */
+var QLO=10,QI='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>',BI='<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>';
+function patAt(P,id,dt,h){var r=P.a[id],e=r&&r[dt+h];return Array.isArray(e)&&e[1]>=5?e[0]/e[1]:null}
+function hLevels(pid,items){
+  var out={},now=Date.now(),tz=dTz(pid),ck=tz?dClock(tz):null,dt=ck&&(ck.wd===0||ck.wd===6)?"e":"w",
+    Pt=PT.pid===pid&&PT.d&&(+PT.d.n||0)>=PDAYS?PT.d:null,
+    P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
   items.forEach(function(i){
-    if(i.status!=="OPERATING"||i.wait===null||!i.upd||now-i.upd>20*6e4)return;
-    var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);if(!r||r.c<8||r.l-r.f<45*6e4||r.mx-r.mn<10)return;
-    var avg=r.s/r.c;el.push(i);
-    if(i.wait<=r.mn+2&&i.wait<=avg*.75)q.push(i.id);
-    else if(i.wait>=r.mx-2&&i.wait>=avg*1.25)b.push(i.id);
+    if(i.status!=="OPERATING"||i.wait===null||(i.upd&&now-i.upd>60*6e4))return;
+    var w=i.wait,refs=[],u=Pt&&ck?patAt(Pt,i.id,dt,ck.h):null;
+    if(u!==null)refs.push({v:u,b:"h",s:"usually "+Math.round(u)+" min",t:"Usually "+Math.round(u)+" min around "+p2(ck.h)+":00"});
+    var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
+    if(r&&r.c>=6&&r.l-r.f>=30*6e4){var av=r.s/r.c;refs.push({v:av,b:"d",s:"avg "+Math.round(av)+" min today",t:"Averaging "+Math.round(av)+" min today"})}
+    var qs=refs.filter(function(x){return w<=x.v*.75&&x.v-w>=4}).sort(function(a,b){return b.v-a.v}),
+        bs=refs.filter(function(x){return w>=15&&w>=x.v*1.35&&w-x.v>=6}).sort(function(a,b){return a.v-b.v}),lv;
+    if(qs.length&&!bs.length)lv={k:"q",c:w<=20?"Quiet now":"Quieter than usual",x:qs[0]};
+    else if(bs.length&&!qs.length)lv={k:"b",c:"Busier than usual",x:bs[0]};
+    else if(!bs.length&&w<=QLO)lv={k:"q",c:"Quiet now",x:null};
+    else lv={k:"n",x:null};
+    lv.w=w;lv.refs=refs;lv.g=lv.x?w/lv.x.v:lv.k==="q"?1+w/1000:0;
+    out[i.id]=lv;
   });
-  if(el.length<4)return out;
-  if(q.length/el.length<=.4)q.forEach(function(id){out[id]="q"});
-  if(b.length/el.length<=.4)b.forEach(function(id){out[id]="b"});
   return out;
+}
+function lvChip(v){
+  if(!v||v.k==="n")return "";
+  var r=v.x||v.refs[0];
+  return '<span class="qlv"><span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+v.c+'</span>'+(r?'<span class="qwhy">'+esc(r.s)+'</span>':"")+'</span>';
+}
+function lvSheet(v){
+  var t=v.refs.map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
+  if(v.k==="n"){
+    if(!v.refs.length)return "";
+    return h+'<span class="chip n">Nothing unusual</span><p>'+esc(t)+'.</p></div>';
+  }
+  h+='<span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+v.c+'</span>';
+  var pre=!v.x?"A short wait, "+QLO+" min or less."+(t?" ":""):"";
+  return h+'<p>'+esc(pre+(t?t+".":""))+'</p></div>';
 }
 /* ---- live data: one request at a time, refreshed about every 60 s ---- */
 function qItems(raw){
@@ -1696,17 +1729,14 @@ function dHours(id){
 /* The crowd compared with the usual for this weekday type and hour, from the history your Worker records. */
 function dUsual(){
   var pid=Q.pref.parkId,L=Q.live&&Q.live.items,P=PT.pid===pid&&PT.d?PT.d:null;
-  if(!L||!P||(+P.n||0)<PDAYS)return null;
+  if(!L)return null;
   var ck=dClock(dTz(pid)),dt=ck.wd===0||ck.wd===6?"e":"w",out={q:[],b:[],avg:null,usual:null,h:ck.h};
   var ops=L.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
-  if(ops.length>=4){var t=0;ops.forEach(function(i){t+=i.wait});out.avg=t/ops.length;var pv=patPark(P,dt)[ck.h];out.usual=pv&&pv.v!==null?pv.v:null}
-  ops.forEach(function(i){
-    var r=patRide(P,i.id,dt)[ck.h];if(!r||r.v===null)return;
-    if(r.v>=15&&i.wait<=r.v-10&&i.wait<=r.v*.7)out.q.push({i:i,u:r.v});
-    else if(i.wait>=15&&i.wait>=r.v+10&&i.wait>=r.v*1.4)out.b.push({i:i,u:r.v});
-  });
-  out.q.sort(function(a,b){return (a.i.wait-a.u)-(b.i.wait-b.u)});
-  out.b.sort(function(a,b){return (b.i.wait-b.u)-(a.i.wait-a.u)});
+  if(P&&(+P.n||0)>=PDAYS&&ops.length>=4){var t=0;ops.forEach(function(i){t+=i.wait});out.avg=t/ops.length;var pv=patPark(P,dt)[ck.h];out.usual=pv&&pv.v!==null?pv.v:null}
+  var LV=hLevels(pid,L);
+  ops.forEach(function(i){var v=LV[i.id];if(!v||!v.x)return;if(v.k==="q")out.q.push({i:i,v:v,u:v.x.v});else if(v.k==="b")out.b.push({i:i,v:v,u:v.x.v})});
+  out.q.sort(function(a,b){return (a.v.g-b.v.g)||(a.i.wait-b.i.wait)});
+  out.b.sort(function(a,b){return (b.v.g-a.v.g)||(b.i.wait-a.i.wait)});
   return out;
 }
 function dWarn(){return Q.lstate==="stale"?'<div class="qwarn" style="margin-top:12px">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>':""}
@@ -1829,12 +1859,12 @@ function dPlan(){
 }
 function dCompare(U){
   if(!U||(!U.q.length&&!U.b.length))return "";
-  function rows(l){return '<div class="list">'+l.slice(0,4).map(function(x){var i=x.i;
-    return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta">Usually '+Math.round(x.u)+' min</span></button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>'}).join("")+'</div>'}
+  function rows(l){return '<div class="list">'+l.slice(0,5).map(function(x){var i=x.i;
+    return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta">'+esc(x.v.x.t)+'</span></button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>'}).join("")+'</div>'}
   var h='<div class="cc dcmp"><div class="dh"><h3>Compared with usual</h3><span>around '+p2(U.h)+':00</span></div>';
-  if(U.q.length)h+='<div class="dgh q">Quieter than usual</div>'+rows(U.q);
+  if(U.q.length)h+='<div class="dgh q">Quieter than usual</div>'+rows(U.q)+(U.q.length>5?'<button class="lnk" data-qqgo>See all quiet attractions</button>':"");
   if(U.b.length)h+='<div class="dgh b">Busier than usual</div>'+rows(U.b);
-  return h+'<p class="pt-cap">Each wait is compared with that attraction’s average for this hour, from the history your Worker records. Only clear differences are listed.</p></div>';
+  return h+'<p class="pt-cap">Each wait is compared with that attraction’s average for this hour (from the history your Worker records) and with its own average so far today. Only clear differences are listed.</p></div>';
 }
 function dSkip(){
   var L=Q.live;if(!L)return "";
@@ -2168,6 +2198,7 @@ function rideSheet(){
   $("rsPlan").hidden=false;$("rsPlan").textContent=dpHas(Q.pref.parkId,it.id)?"Remove from my plan":"Add to my plan";
   var h='<div class="rs-top"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(it))+'">'+esc(rf?"Closed":slabel(it))+'</span>'+(op?'<span class="rs-w"><b>'+it.wait+'</b>min</span>':"")+'</div>';
   if(it.upd&&op)h+='<p class="qnote">Updated at '+hm(it.upd)+'</p>';
+  if(op){var LV=hLevels(Q.pref.parkId,[it])[it.id];if(LV)h+=lvSheet(LV)}
   var P1=(H.d===dayKey()&&H.p[Q.pref.parkId])||{a:{}},W=(Q.wh&&Q.wh.pid===Q.pref.parkId)?Q.wh.a:{},L=P1.a[it.id],K=W[it.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
   if(r&&r.c>=3)h+='<div class="rs-st"><div><b>'+Math.round(r.s/r.c)+'</b><small>avg today</small></div><div><b>'+r.mn+'</b><small>lowest</small></div><div><b>'+r.mx+'</b><small>highest</small></div></div>';
   h+='<div class="rs-h">Usual wait by hour</div>';
@@ -2217,7 +2248,7 @@ function qRender(){
     if(!RM()){var qb=$("qbody");qb.querySelectorAll(".qrow,.cc,.qhd").forEach(function(e,i){e.style.setProperty("--i",Math.min(i,16))});qb.classList.remove("qin");void qb.offsetWidth;qb.classList.add("qin");setTimeout(function(){qb.classList.remove("qin")},1100)}}
 }
 function qLiveHTML(){
-  var items=Q.live.items,h="",tsh=qTodayShows(),nsh=tsh.length+qUntimed().length,TR=Q.tr||{},HF=hFlags(Q.pref.parkId,items);
+  var items=Q.live.items,h="",tsh=qTodayShows(),nsh=tsh.length+qUntimed().length,TR=Q.tr||{},HF=hLevels(Q.pref.parkId,items);
   if(Q.lstate==="stale")h+='<div class="qwarn">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>';
   if(!items.length&&!nsh){
     return h+'<div class="cc"><h3>No attraction data</h3><p class="qnote">ThemeParks.wiki isn’t reporting any live attractions for this park right now'+(Q.live.other?" ("+Q.live.other+" other entries such as shows or restaurants were returned)":"")+'. This is different from the attractions being closed.</p></div>';
@@ -2227,7 +2258,9 @@ function qLiveHTML(){
   var showView=nsh&&Q.pref.view==="show";
   if(nsh)h+='<div class="pills" style="margin-top:14px">'+[["attr","Attractions "+items.length],["show","Shows "+nsh]].map(function(x){return '<button data-qv="'+x[0]+'" class="'+((showView?"show":"attr")===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(showView)return h+qShowsHTML();
-  var sp='<div class="pills" style="margin:0 0 8px">'+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var nq=0;items.forEach(function(i){var v=HF[i.id];if(v&&v.k==="q")nq++});
+  if(!nq)Q.qq=false;
+  var sp='<div class="pills" style="margin:0 0 8px">'+(nq?'<button data-qq class="'+(Q.qq?"on":"")+'" aria-pressed="'+(Q.qq?"true":"false")+'">Quiet now · '+nq+'</button>':"")+[["desc","Longest → Shortest"],["asc","Shortest → Longest"]].map(function(x){return '<button data-qs="'+x[0]+'" class="'+(!Q.qq&&Q.pref.sort===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   var l=items.slice(),asc=Q.pref.sort==="asc";
   var mx=ops.reduce(function(m,i){return Math.max(m,i.wait)},0);
   l.sort(function(a,b){
@@ -2237,14 +2270,15 @@ function qLiveHTML(){
     var ao=a.status==="OPERATING"?0:1,bo=b.status==="OPERATING"?0:1;
     return (ao-bo)||byName(a,b);
   });
-  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(l.length===1?" attraction":" attractions")+'</span></div>'+sp+'<div class="list" style="margin-top:0">';
+  if(Q.qq){l=l.filter(function(i){return HF[i.id]&&HF[i.id].k==="q"});l.sort(function(a,b){return (HF[a.id].g-HF[b.id].g)||(a.wait-b.wait)||byName(a,b)})}
+  h+='<div class="qhd"><b>Attractions</b><span>'+l.length+(Q.qq?" quiet now":l.length===1?" attraction":" attractions")+'</span></div>'+sp+'<div class="list" style="margin-top:0">';
   h+=l.length?l.map(function(i){
     var right;
     if(i.status==="OPERATING")right=i.wait!==null?'<b data-cnt="'+i.wait+'">'+i.wait+'</b><small>min</small>'+(TR[i.id]==="dn"?'<i class="ar dn" role="img" aria-label="Shorter than the previous update"><svg viewBox="0 0 12 12"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></i>':TR[i.id]==="up"?'<i class="ar up" role="img" aria-label="Longer than the previous update"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg></i>':"")+(mx>0?'<div class="qmb"><i style="width:'+Math.round(i.wait/mx*100)+'%"></i></div>':""):'<span class="nd">No data</span>';
     else if(i.status==="REFURBISHMENT")right='<span class="sw" style="--sc:var(--st-closed)">Closed</span><span class="qref">(In refurbishment)</span>';
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
-    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+(HF[i.id]==="q"?'<span class="chip q"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>Now quiet</span>':HF[i.id]==="b"?'<span class="chip b"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>Now busy</span>':"")+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
