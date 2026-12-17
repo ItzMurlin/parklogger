@@ -21,7 +21,7 @@
 :root[data-theme="dark"]{--bg:#0a0922;--card:#171442;--ink:#f6f3ff;--mute:#b6b2dd;--line:rgba(166,156,255,.16);--seg:#221f58;--minus:#25225e;--navy:#26304f;--teal:#0b6f71;--sheet:#14113a;--gold:#f4b64a;--pon:#f2dcb8;--pont:#2a1c0c;--acx:color-mix(in srgb,var(--acc) 56%,#fff);--glass:rgba(24,21,70,.74);--tsh:rgba(6,4,40,.55);--shadow:0 10px 28px rgba(3,2,20,.45);--edge:inset 0 0 0 1px rgba(166,156,255,.13);--s1:#110c3a;--s2:#1f1560;--s3:#38207a;--s4:#7a3a88;--s5:#b9527e;--castle:#2a2080;--castle2:#4535a2;--win:#ffd98a;--star:#fff;color-scheme:dark}
 :root[data-theme="oled"]{--bg:#000;--card:#0d0b1f;--ink:#f6f3ff;--mute:#b0acd6;--line:rgba(166,156,255,.12);--seg:#171431;--minus:#1a1736;--navy:#141a2c;--teal:#08585a;--sheet:#0a0918;--gold:#f4b64a;--pon:#f2dcb8;--pont:#2a1c0c;--acx:color-mix(in srgb,var(--acc) 56%,#fff);--glass:rgba(10,9,28,.8);--tsh:rgba(6,4,40,.55);--shadow:0 10px 28px rgba(0,0,0,.6);--edge:inset 0 0 0 1px rgba(166,156,255,.10);--s1:#07061c;--s2:#150f48;--s3:#2c1a66;--s4:#6a3278;--s5:#a44a76;--castle:#241b70;--castle2:#3a2c90;--win:#ffd98a;--star:#fff;color-scheme:dark}
 :root[data-theme="oled"] .tabs{background:rgba(8,7,24,.86)}
-:root{--on:#fff}
+:root{--on:#fff;--tb:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none}
@@ -669,7 +669,7 @@ h1 button{border-bottom:1.5px dotted color-mix(in srgb,currentColor 38%,transpar
 .pm.p{background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 80%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 76%,#000));box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
 .add{border-radius:20px;box-shadow:var(--edge);color:var(--acx)}
 /* tab bar */
-.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;padding:6px 6px;border:0;border-radius:32px;align-items:center;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:var(--edge),0 14px 38px rgba(4,3,24,.5)}
+.tabs{left:12px;right:12px;bottom:var(--tb);max-width:536px;margin:0 auto;padding:6px 6px;border:0;border-radius:32px;align-items:center;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:var(--edge),0 14px 38px rgba(4,3,24,.5)}
 .tabs button{position:relative;isolation:isolate;flex:1;max-width:none;padding:8px 0 6px;font-size:12px;letter-spacing:.1px;gap:3px;border-radius:22px;color:var(--mute)}
 .tabs button.on{color:var(--acx)}
 .tabs button.on::before{content:"";position:absolute;inset:2px 3px;border-radius:22px;background:color-mix(in srgb,var(--acc) 20%,transparent);z-index:-1}
@@ -689,7 +689,7 @@ h1 button{border-bottom:1.5px dotted color-mix(in srgb,currentColor 38%,transpar
 input,select,textarea{background:var(--card);border:0;box-shadow:var(--edge);border-radius:16px}
 .btn{border-radius:18px;padding:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc) 52%,color-mix(in srgb,var(--acc) 76%,#000));box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
 .btn.g{background:var(--seg);box-shadow:var(--edge);color:var(--ink)}
-.toast{bottom:calc(116px + env(safe-area-inset-bottom,0px));background:rgba(22,19,62,.94);box-shadow:var(--edge),0 10px 28px rgba(3,2,20,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.toast{bottom:calc(var(--tb) + 106px);background:rgba(22,19,62,.94);box-shadow:var(--edge),0 10px 28px rgba(3,2,20,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .qfx{background:var(--glass);box-shadow:var(--edge),0 8px 24px rgba(3,2,20,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media (max-width:359px){.hgr{font-size:40px}.tabs button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.stars i.tw{animation:none}}
@@ -698,8 +698,8 @@ input,select,textarea{background:var(--card);border:0;box-shadow:var(--edge);bor
 :root{--goldt:#855200}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--goldt:#f4b64a}}
 :root[data-theme="dark"],:root[data-theme="oled"]{--goldt:#f4b64a}
-body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 22%,color-mix(in srgb,var(--bg) 0%,transparent));pointer-events:none;z-index:2}
+body{padding-bottom:calc(var(--tb) + 122px)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--tb) + 108px);background:linear-gradient(to top,var(--bg) 22%,color-mix(in srgb,var(--bg) 0%,transparent));pointer-events:none;z-index:2}
 /* one accent: purple. Gold is for first visits and milestones only. */
 .pills button.on,.subf button.on{background:color-mix(in srgb,var(--acc) 90%,#000);color:var(--on);box-shadow:0 3px 12px color-mix(in srgb,var(--acc) 40%,transparent)}
 .ach{color:var(--goldt);font-weight:700}
