@@ -2119,8 +2119,10 @@ function hPull(){
    Quiet:  its usual wait is at least 12 min, and now it is at most 70% of that and at least 6 min under it.
    Busier: 15+ min now, at least 140% of its usual and at least 8 min over it.
    So a ride that is always 10 min never counts as quiet, and a ride that is usually 25 min is quiet at 15.
-   No label in the first hour after the park opens (queues are still building) or in the last 30 minutes before closing (queues are being cut off).
-   Without a usual wait for the ride there is no label at all: nothing is guessed. */
+   Without a usual wait from the Worker (not enough days recorded yet, or no data for that hour), the ride's own readings today are the reference instead:
+   its average so far today (6+ readings over 30+ minutes, from this app and the Worker), judged by exactly the same rules. A ride at 70 min all day that drops to 20 is quiet.
+   The usual wait always wins when it exists. No label in the first hour after the park opens (queues are still building) or in the last 30 minutes before closing.
+   Without either reference there is no label at all: nothing is guessed. */
 var QI='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>',BI='<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>';
 function patAt(P,id,dt,h){var r=P.a[id],e=r&&r[dt+h];return Array.isArray(e)&&e[1]>=5?e[0]/e[1]:null}
 /* The hour's average describes the middle of that hour. Within the hour, lean toward the next or previous hour when it has data too. */
@@ -2141,18 +2143,23 @@ function parkClock(pid){
 function hLevels(pid,items){
   var out={},now=Date.now(),tz=dTz(pid),ck=tz?dClock(tz):null,dt=ck&&(ck.wd===0||ck.wd===6)?"e":"w",
     Pt=PT.pid===pid&&PT.d&&(+PT.d.n||0)>=PDAYS?PT.d:null,pc=parkClock(pid),
-    early=!!pc&&(pc.since<60||pc.left<30);
+    early=!!pc&&(pc.since<60||pc.left<30),
+    P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
   items.forEach(function(i){
     if(i.status!=="OPERATING"||i.wait===null||(i.upd&&now-i.upd>60*6e4))return;
     var w=i.wait,refs=[],u=Pt&&ck?patNow(Pt,i.id,dt,ck):null;
     if(u!==null)refs.push({v:u,b:"h",s:"usually "+Math.round(u)+" min",t:"Usually "+Math.round(u)+" min around "+p2(ck.h)+":00"});
+    else{
+      var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
+      if(r&&r.c>=6&&r.l-r.f>=30*6e4){var av=r.s/r.c;refs.push({v:av,b:"d",s:"avg "+Math.round(av)+" min today",t:"Averaging "+Math.round(av)+" min today"})}
+    }
     var lv={k:"n",x:null,w:w,refs:refs,g:0,y:null};
     if(early)lv.early=pc.since<60?"open":"close";
     else if(refs.length){
       var x=refs[0];
       if(x.v>=12&&w<=x.v*.7&&x.v-w>=6){lv.k="q";lv.c=w<=20?"Quiet now":"Quieter than usual";lv.x=x}
       else if(w>=15&&w>=x.v*1.4&&w-x.v>=8){lv.k="b";lv.c="Busier than usual";lv.x=x}
-      if(lv.x){lv.g=w/x.v;lv.y=x}
+      if(lv.x){lv.g=w/x.v;lv.y=x.b==="h"?x:null}
     }
     out[i.id]=lv;
   });
@@ -2163,7 +2170,7 @@ function lvChip(v){
   return '<span class="chip '+v.k+'" role="img" aria-label="'+esc(v.c)+'" title="'+esc(v.c)+'">'+(v.k==="q"?QI:BI)+'</span>';
 }
 function lvSheet(v){
-  var t=v.refs.filter(function(r){return r.b==="h"}).map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
+  var t=v.refs.map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
   if(v.k==="n"){
     if(v.early)return h+'<span class="chip n">'+(v.early==="open"?"Just opened":"Closing soon")+'</span><p>'+(v.early==="open"?"Queues are still building in the first hour, so there is no comparison with the usual yet.":"Queues are being cut off before closing, so there is no comparison with the usual.")+'</p></div>';
     if(!v.refs.length)return "";
