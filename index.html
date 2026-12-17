@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#f3f0fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0922" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f3f0fc;--card:#fff;--ink:#1b1744;--mute:#5c5885;--line:rgba(70,50,150,.14);--seg:#ebe7fa;--minus:#ece8fa;--acc:#7c5cf5;--navy:#14213d;--teal:#0f8b8d;--g:#30d158;--y:#ffcc00;--r:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light;--sheet:#faf8ff;--gold:#d98b0f;--pon:#241f5a;--pont:#fff;--acx:color-mix(in srgb,var(--acc) 76%,#000);--glass:rgba(255,255,255,.8);--tsh:rgba(255,255,255,.6);--shadow:0 8px 24px rgba(60,40,140,.10);--edge:inset 0 0 0 1px rgba(70,50,150,.11);--s1:#c9b9f7;--s2:#d8ccfa;--s3:#e8defc;--s4:#f6dfec;--s5:#fdeedd;--castle:#5a47b8;--castle2:#8472d4;--win:#ffe9a6;--star:rgba(255,255,255,0)}
@@ -847,8 +848,48 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(118px 
 .sws select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0;border:0;box-shadow:none;background:none;cursor:pointer}
 .sws .chd2{position:static;margin:0;width:10px;height:10px;color:var(--acx)}
 </style>
+<style>
+#splash{display:none}
+#splash.on{display:flex;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;background:#070620;overflow:hidden;opacity:1;transition:opacity .5s ease .08s;touch-action:none}
+#splash .spB{position:absolute;inset:0;background:radial-gradient(75% 34% at 50% 57%,rgba(255,160,120,.5),rgba(208,80,154,.2) 50%,rgba(208,80,154,0) 76%),linear-gradient(180deg,#0a0922 0%,#1a1264 58%,#0a0922 100%);opacity:0}
+#splash .spX{position:absolute;inset:0}
+#splash .spX i{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);border-radius:50%;background:#fff;opacity:0}
+#splash .spS{position:relative;width:min(78vw,340px);display:flex;flex-direction:column;align-items:center;gap:22px;transition:transform .7s cubic-bezier(.5,0,.9,.5)}
+#splash .spM{position:relative;width:100%;aspect-ratio:252/214}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#splash .spC{opacity:0;transform:translateY(26px) scale(.94);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+#splash .spC .w{opacity:0}
+#splash .spT path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 100;stroke-dashoffset:100}
+#splash .p1{stroke:#7a5cff;stroke-width:9;opacity:.5}
+#splash .p2{stroke:#d9ceff;stroke-width:3.4}
+#splash .h1,#splash .h2{stroke-dasharray:5 100!important;stroke-dashoffset:5;opacity:0}
+#splash .h1{stroke:#ffb86b;stroke-width:11;opacity:0}
+#splash .h2{stroke:#fff2cf;stroke-width:5}
+#splash .spN{font:700 30px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color:#f6f3ff;letter-spacing:.34em;margin-right:-.34em;opacity:0;transform:translateY(10px)}
+#splash.go .spB{animation:spFade .9s ease-out both}
+#splash.go .spX i{animation:spTw 2.4s ease-in-out var(--d) infinite}
+#splash.go .spC{animation:spUp .75s cubic-bezier(.2,.8,.2,1) .1s both}
+#splash.go .spC .w{animation:spWin .35s ease-out both;animation-delay:calc(.75s + var(--i)*.05s)}
+#splash.go .p1,#splash.go .p2{animation:spDraw 1.15s cubic-bezier(.45,0,.25,1) .35s both}
+#splash.go .h1,#splash.go .h2{animation:spRun 1.15s cubic-bezier(.45,0,.25,1) .35s both}
+#splash.go .spN{animation:spWord .8s cubic-bezier(.2,.8,.2,1) 1.2s both}
+#splash.out{opacity:0;pointer-events:none}
+#splash.skip{transition:opacity .25s ease}
+#splash.skip .spS{transition-duration:.3s}
+#splash.out .spS{transform:scale(1.35)}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spTw{0%,100%{opacity:0}50%{opacity:.85}}
+@keyframes spUp{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes spWin{from{opacity:0}to{opacity:1}}
+@keyframes spDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes spRun{0%{stroke-dashoffset:5;opacity:1}99%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes spWord{from{opacity:0;letter-spacing:.34em;transform:translateY(10px)}to{opacity:1;letter-spacing:.1em;transform:none}}
+.seg2{grid-template-columns:repeat(2,1fr)}
+</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spB"></div><div class="spX"><i style="left:45%;top:23%;--d:0.9s;--s:2"></i><i style="left:13%;top:16%;--d:0.9s;--s:2"></i><i style="left:68%;top:31%;--d:0.1s;--s:3"></i><i style="left:57%;top:12%;--d:0.6s;--s:4"></i><i style="left:58%;top:11%;--d:2.0s;--s:2"></i><i style="left:32%;top:11%;--d:1.4s;--s:3"></i><i style="left:10%;top:32%;--d:0.1s;--s:2"></i><i style="left:41%;top:57%;--d:0.3s;--s:2"></i><i style="left:77%;top:43%;--d:1.3s;--s:2"></i><i style="left:17%;top:28%;--d:0.9s;--s:4"></i><i style="left:95%;top:12%;--d:1.4s;--s:4"></i><i style="left:30%;top:67%;--d:1.6s;--s:3"></i><i style="left:44%;top:63%;--d:1.4s;--s:3"></i><i style="left:50%;top:42%;--d:0.6s;--s:2"></i><i style="left:93%;top:35%;--d:0.2s;--s:3"></i><i style="left:71%;top:67%;--d:2.1s;--s:3"></i><i style="left:40%;top:13%;--d:0.3s;--s:3"></i><i style="left:25%;top:47%;--d:0.4s;--s:3"></i><i style="left:57%;top:9%;--d:2.3s;--s:2"></i><i style="left:75%;top:44%;--d:0.8s;--s:3"></i><i style="left:80%;top:67%;--d:1.4s;--s:3"></i><i style="left:12%;top:15%;--d:2.3s;--s:3"></i><i style="left:93%;top:12%;--d:0.1s;--s:3"></i><i style="left:86%;top:61%;--d:0.7s;--s:3"></i><i style="left:89%;top:48%;--d:0.1s;--s:3"></i><i style="left:49%;top:25%;--d:1.5s;--s:3"></i></div><div class="spS"><div class="spM"><svg class="spT" viewBox="-6 -14 252 214" focusable="false"><path class="p1" pathLength="100" d="M-78 112C-10 112 20 44 104 30c60-10 84 46 124 46 38 0 52-36 100-40"/><path class="p2" pathLength="100" d="M-78 112C-10 112 20 44 104 30c60-10 84 46 124 46 38 0 52-36 100-40"/><path class="h1" pathLength="100" d="M-78 112C-10 112 20 44 104 30c60-10 84 46 124 46 38 0 52-36 100-40"/><path class="h2" pathLength="100" d="M-78 112C-10 112 20 44 104 30c60-10 84 46 124 46 38 0 52-36 100-40"/></svg><svg class="spC" viewBox="-6 -14 252 214" focusable="false"><rect fill="#120f3c" x="70" y="112" width="22" height="88"/><path fill="#120f3c" d="M66 112L96 112L81.0 76Z"/><rect fill="#120f3c" x="148" y="104" width="22" height="96"/><path fill="#120f3c" d="M144 104L174 104L159.0 64Z"/><rect fill="#06041c" x="98" y="74" width="44" height="126"/><path fill="#06041c" d="M92 74L148 74L120.0 8Z"/><path fill="#06041c" d="M119.2 8h1.6v-22h-1.6z"/><path fill="#06041c" d="M120.8 -14L136 -9L120.8 -4z"/><rect fill="#06041c" x="24" y="100" width="30" height="100"/><path fill="#06041c" d="M20 100L58 100L39.0 52Z"/><rect fill="#06041c" x="186" y="110" width="30" height="90"/><path fill="#06041c" d="M182 110L220 110L201.0 64Z"/><rect fill="#06041c" x="0" y="126" width="14" height="74"/><path fill="#06041c" d="M-3 126L17 126L7.0 100Z"/><rect fill="#06041c" x="226" y="134" width="14" height="66"/><path fill="#06041c" d="M223 134L243 134L233.0 110Z"/><rect fill="#06041c" x="10" y="150" width="220" height="50"/><rect fill="#06041c" x="10" y="144" width="8" height="8"/><rect fill="#06041c" x="24" y="144" width="8" height="8"/><rect fill="#06041c" x="38" y="144" width="8" height="8"/><rect fill="#06041c" x="52" y="144" width="8" height="8"/><rect fill="#06041c" x="66" y="144" width="8" height="8"/><rect fill="#06041c" x="80" y="144" width="8" height="8"/><rect fill="#06041c" x="94" y="144" width="8" height="8"/><rect fill="#06041c" x="108" y="144" width="8" height="8"/><rect fill="#06041c" x="122" y="144" width="8" height="8"/><rect fill="#06041c" x="136" y="144" width="8" height="8"/><rect fill="#06041c" x="150" y="144" width="8" height="8"/><rect fill="#06041c" x="164" y="144" width="8" height="8"/><rect fill="#06041c" x="178" y="144" width="8" height="8"/><rect fill="#06041c" x="192" y="144" width="8" height="8"/><rect fill="#06041c" x="206" y="144" width="8" height="8"/><rect fill="#06041c" x="220" y="144" width="8" height="8"/><rect class="w" style="--i:1" fill="#ffd98a" x="112" y="92" width="5" height="9" rx="2.5"/><rect class="w" style="--i:2" fill="#ffd98a" x="124" y="92" width="5" height="9" rx="2.5"/><rect class="w" style="--i:3" fill="#ffd98a" x="118" y="120" width="5" height="9" rx="2.5"/><rect class="w" style="--i:4" fill="#ffd98a" x="118" y="146" width="5" height="9" rx="2.5"/><rect class="w" style="--i:5" fill="#ffd98a" x="35" y="116" width="5" height="9" rx="2.5"/><rect class="w" style="--i:6" fill="#ffd98a" x="35" y="142" width="5" height="9" rx="2.5"/><rect class="w" style="--i:7" fill="#ffd98a" x="197" y="126" width="5" height="9" rx="2.5"/><rect class="w" style="--i:8" fill="#ffd98a" x="197" y="150" width="5" height="9" rx="2.5"/><rect class="w" style="--i:9" fill="#ffd98a" x="78" y="130" width="5" height="9" rx="2.5"/><rect class="w" style="--i:10" fill="#ffd98a" x="155" y="124" width="5" height="9" rx="2.5"/><rect class="w" style="--i:11" fill="#ffd98a" x="5" y="150" width="5" height="9" rx="2.5"/><rect class="w" style="--i:12" fill="#ffd98a" x="231" y="156" width="5" height="9" rx="2.5"/><rect class="w" style="--i:13" fill="#ffd98a" x="50" y="168" width="5" height="9" rx="2.5"/><rect class="w" style="--i:14" fill="#ffd98a" x="86" y="172" width="5" height="9" rx="2.5"/><rect class="w" style="--i:15" fill="#ffd98a" x="150" y="172" width="5" height="9" rx="2.5"/><rect class="w" style="--i:16" fill="#ffd98a" x="190" y="168" width="5" height="9" rx="2.5"/><rect class="w" style="--i:17" fill="#ffd98a" x="114" y="174" width="12" height="26" rx="2.5"/></svg></div><div class="spN">Park Log</div></div></div>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var show=/[?&]splash\b/.test(location.search);if(!show){try{show=!navigator.webdriver&&!sessionStorage.getItem("parklog.intro")&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)&&(JSON.parse(localStorage.getItem("parklog.ui")||"{}")||{}).intro!==false}catch(e){show=false}}if(!show){s.parentNode.removeChild(s);return}try{sessionStorage.setItem("parklog.intro","1")}catch(e){}s.className="on";var gone=false,t1,t2;function rm(){if(gone)return;gone=true;clearTimeout(t1);clearTimeout(t2);if(s.parentNode)s.parentNode.removeChild(s)}function out(ms,fast){if(gone||s.classList.contains("out"))return;s.classList.add("out");if(fast)s.classList.add("skip");clearTimeout(t1);t2=setTimeout(rm,ms||600)}function go(){s.classList.add("go");t1=setTimeout(function(){out(600)},2250)}["pointerdown","keydown"].forEach(function(e){window.addEventListener(e,function(){out(300,1)},{capture:true,once:true})});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(go)});else requestAnimationFrame(go);setTimeout(rm,6000)})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="wgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient>
 <linearGradient id="wgM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cb9ff"/><stop offset="1" stop-color="#3b6fe8"/></linearGradient>
@@ -1050,6 +1091,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(118px 
   <div class="seg4" id="thm" role="group" aria-label="Theme"></div>
   <div class="sw5" id="acs" role="group" aria-label="Accent colour"></div>
   <div class="acn" id="acn"></div>
+  <span class="hsec">Opening animation</span>
+  <div class="seg4 seg2" id="intro" role="group" aria-label="Opening animation"></div>
   <span class="hsec">Arrival mode</span>
   <div class="msg" id="arm"></div>
   <button class="btn" id="arOn">Turn on arrival mode</button>
@@ -1551,6 +1594,7 @@ document.addEventListener("click",function(e){
   if(D.nmore!==undefined){nexp=!nexp;nHome();return}
   if(D.ctog!==undefined){coToggle(D.ctog);return}
   if(D.th){UI.theme=D.th;uiSave();return}
+  if(D.intro!==undefined){UI.intro=D.intro==="1";uiSave();return}
   if(D.ac){UI.acc=D.ac;uiSave();return}
   if(D.tundo!==undefined){var uf=UNDO;UNDO=null;$("toast").classList.remove("show");if(uf)uf();return}
   if(D.log!==undefined){lgOpen();return}
@@ -1923,9 +1967,9 @@ function qHoursLine(id){
 }
 
 /* ===== Appearance (per device, not synced) ===== */
-var UK="parklog.ui",UI={theme:"dark",acc:"#7c5cf5",look:2,sort:"az"};
+var UK="parklog.ui",UI={theme:"dark",acc:"#7c5cf5",look:2,sort:"az",intro:true};
 var ACS=[["Twilight","#7c5cf5"],["Coaster","#ff5a36"],["Green","#30c458"],["Lime","#a3e635"],["Yellow","#ffd60a"],["Kinda yellow","#f2b01e"],["The Hub","#ff9000"],["Poop","#8a5a2b"],["Kinda red","#ff6b6b"],["Red","#e5252a"],["Pink","#ff4d8d"],["Unicorn","#c36bff"],["Purple","#7c4dff"],["Blue","#2f7bff"],["Sky","#29b6f6"]];
-try{var uo=JSON.parse(localStorage.getItem(UK)||"null");if(uo){if(["auto","light","dark","oled"].indexOf(uo.theme)>=0)UI.theme=uo.theme;if(/^#[0-9a-f]{6}$/i.test(uo.acc||""))UI.acc=uo.acc;if(["az","most","recent","first","new"].indexOf(uo.sort)>=0)UI.sort=uo.sort;if(uo.look!==2){if(UI.theme==="auto")UI.theme="dark";if(UI.acc.toLowerCase()==="#ff5a36")UI.acc="#7c5cf5";localStorage.setItem(UK,JSON.stringify(UI))}}}catch(e){}
+try{var uo=JSON.parse(localStorage.getItem(UK)||"null");if(uo){if(["auto","light","dark","oled"].indexOf(uo.theme)>=0)UI.theme=uo.theme;if(/^#[0-9a-f]{6}$/i.test(uo.acc||""))UI.acc=uo.acc;if(["az","most","recent","first","new"].indexOf(uo.sort)>=0)UI.sort=uo.sort;if(uo.intro===false)UI.intro=false;if(uo.look!==2){if(UI.theme==="auto")UI.theme="dark";if(UI.acc.toLowerCase()==="#ff5a36")UI.acc="#7c5cf5";localStorage.setItem(UK,JSON.stringify(UI))}}}catch(e){}
 function uiApply(){
   var r=document.documentElement;
   if(UI.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",UI.theme);
@@ -1942,6 +1986,7 @@ function uiApply(){
 function uiSave(){try{localStorage.setItem(UK,JSON.stringify(UI))}catch(e){}uiApply();uiR()}
 function uiR(){
   $("thm").innerHTML=[["auto","Auto"],["light","Light"],["dark","Dark"],["oled","OLED"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(UI.theme===x[0]?"on":"")+'" aria-pressed="'+(UI.theme===x[0])+'">'+x[1]+'</button>'}).join("");
+  $("intro").innerHTML=[["1","On"],["0","Off"]].map(function(x){var on=(UI.intro!==false)===(x[0]==="1");return '<button data-intro="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join("");
   var nm="";
   $("acs").innerHTML=ACS.map(function(x){var on=x[1].toLowerCase()===UI.acc.toLowerCase();if(on)nm=x[0];return '<button data-ac="'+x[1]+'" style="--sw:'+x[1]+'" class="'+(on?"on":"")+'" aria-label="'+x[0]+'" aria-pressed="'+on+'"></button>'}).join("");
   $("acn").textContent="Accent colour: "+(nm||"Custom");
@@ -2068,33 +2113,47 @@ function hPull(){
   }).catch(function(){});
 }
 /* ---- Quiet now / busier than usual ----
-   Every running attraction is compared with what is normal for it, using recorded readings only:
-   "hour" = its average for this hour on this kind of day (weekday or weekend) from the history your Worker records (3+ days, 5+ readings for that hour),
-   "day"  = its own average so far today (6+ readings over 30+ min, from this app and the Worker).
-   Quiet: at most 75% of a reference and 4+ min under it, or simply 10 min or less unless it is clearly busy.
-   Busier than usual: 15+ min, at least 135% of a reference and 6+ min over it. References that disagree give no label.
-   Nothing is guessed: without a reference and above 10 min there is no label. */
-var QLO=10,QI='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>',BI='<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>';
+   A short wait is not "quiet". Every running attraction is compared with what is normal for that attraction at this time, and only a clear difference gets a label:
+   the reference is its own average for this hour on this kind of day (weekday or weekend), from the history your Worker records (3+ days, 5+ readings for the hour),
+   blended with the neighbouring hour so the number follows the clock instead of jumping on the hour.
+   Quiet:  its usual wait is at least 12 min, and now it is at most 70% of that and at least 6 min under it.
+   Busier: 15+ min now, at least 140% of its usual and at least 8 min over it.
+   So a ride that is always 10 min never counts as quiet, and a ride that is usually 25 min is quiet at 15.
+   No label in the first hour after the park opens (queues are still building) or in the last 30 minutes before closing (queues are being cut off).
+   Without a usual wait for the ride there is no label at all: nothing is guessed. */
+var QI='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>',BI='<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>';
 function patAt(P,id,dt,h){var r=P.a[id],e=r&&r[dt+h];return Array.isArray(e)&&e[1]>=5?e[0]/e[1]:null}
+/* The hour's average describes the middle of that hour. Within the hour, lean toward the next or previous hour when it has data too. */
+function patNow(P,id,dt,ck){
+  var a=patAt(P,id,dt,ck.h);if(a===null)return null;
+  var up=ck.mi>=30,nb=patAt(P,id,dt,(ck.h+(up?1:23))%24);
+  if(nb===null)return a;
+  var w=Math.abs(ck.mi-30)/60;
+  return a*(1-w)+nb*w;
+}
+/* Minutes since the park opened and until it closes, from today's opening hours. null when they are not known. */
+function parkClock(pid){
+  var h=dHours(pid);if(!h||h.st!=="open")return null;
+  var a=dToMin(h.o),now=dClock(dTz(pid)).mins;if(a===null)return null;
+  var d=now-a;if(d<0)d+=1440;
+  return {since:d,left:h.left};
+}
 function hLevels(pid,items){
   var out={},now=Date.now(),tz=dTz(pid),ck=tz?dClock(tz):null,dt=ck&&(ck.wd===0||ck.wd===6)?"e":"w",
-    Pt=PT.pid===pid&&PT.d&&(+PT.d.n||0)>=PDAYS?PT.d:null,
-    P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
+    Pt=PT.pid===pid&&PT.d&&(+PT.d.n||0)>=PDAYS?PT.d:null,pc=parkClock(pid),
+    early=!!pc&&(pc.since<60||pc.left<30);
   items.forEach(function(i){
     if(i.status!=="OPERATING"||i.wait===null||(i.upd&&now-i.upd>60*6e4))return;
-    var w=i.wait,refs=[],u=Pt&&ck?patAt(Pt,i.id,dt,ck.h):null;
+    var w=i.wait,refs=[],u=Pt&&ck?patNow(Pt,i.id,dt,ck):null;
     if(u!==null)refs.push({v:u,b:"h",s:"usually "+Math.round(u)+" min",t:"Usually "+Math.round(u)+" min around "+p2(ck.h)+":00"});
-    var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
-    if(r&&r.c>=6&&r.l-r.f>=30*6e4){var av=r.s/r.c;refs.push({v:av,b:"d",s:"avg "+Math.round(av)+" min today",t:"Averaging "+Math.round(av)+" min today"})}
-    var qs=refs.filter(function(x){return w<=x.v*.75&&x.v-w>=4}).sort(function(a,b){return b.v-a.v}),
-        bs=refs.filter(function(x){return w>=15&&w>=x.v*1.35&&w-x.v>=6}).sort(function(a,b){return a.v-b.v}),lv;
-    if(qs.length&&!bs.length)lv={k:"q",c:w<=20?"Quiet now":"Quieter than usual",x:qs[0]};
-    else if(bs.length&&!qs.length)lv={k:"b",c:"Busier than usual",x:bs[0]};
-    else if(!bs.length&&w<=QLO)lv={k:"q",c:"Quiet now",x:null};
-    else lv={k:"n",x:null};
-    lv.w=w;lv.refs=refs;lv.g=lv.x?w/lv.x.v:lv.k==="q"?1+w/1000:0;
-    var trig=lv.k==="q"?qs:lv.k==="b"?bs:[];
-    lv.y=trig.filter(function(x){return x.b==="h"})[0]||(!lv.x&&refs[0]&&refs[0].b==="h"?refs[0]:null);
+    var lv={k:"n",x:null,w:w,refs:refs,g:0,y:null};
+    if(early)lv.early=pc.since<60?"open":"close";
+    else if(refs.length){
+      var x=refs[0];
+      if(x.v>=12&&w<=x.v*.7&&x.v-w>=6){lv.k="q";lv.c=w<=20?"Quiet now":"Quieter than usual";lv.x=x}
+      else if(w>=15&&w>=x.v*1.4&&w-x.v>=8){lv.k="b";lv.c="Busier than usual";lv.x=x}
+      if(lv.x){lv.g=w/x.v;lv.y=x}
+    }
     out[i.id]=lv;
   });
   return out;
@@ -2106,12 +2165,12 @@ function lvChip(v){
 function lvSheet(v){
   var t=v.refs.filter(function(r){return r.b==="h"}).map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
   if(v.k==="n"){
+    if(v.early)return h+'<span class="chip n">'+(v.early==="open"?"Just opened":"Closing soon")+'</span><p>'+(v.early==="open"?"Queues are still building in the first hour, so there is no comparison with the usual yet.":"Queues are being cut off before closing, so there is no comparison with the usual.")+'</p></div>';
     if(!v.refs.length)return "";
     return h+'<span class="chip n">Nothing unusual</span>'+(t?'<p>'+esc(t)+'.</p>':"")+'</div>';
   }
   h+='<span class="chip '+v.k+'">'+(v.k==="q"?QI:BI)+esc(v.c)+'</span>';
-  var pre=!v.x?"A short wait, "+QLO+" min or less."+(t?" ":""):"",tx=pre+(t?t+".":"");
-  return h+(tx?'<p>'+esc(tx)+'</p>':"")+'</div>';
+  return h+(t?'<p>'+esc(t)+'.</p>':"")+'</div>';
 }
 /* ---- live data: one request at a time, refreshed about every 60 s ---- */
 function qItems(raw){
