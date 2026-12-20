@@ -579,7 +579,7 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .dr.lo{--wc:var(--st-ok)}.dr.mid{--wc:var(--st-oth)}.dr.hi{--wc:var(--st-down)}
 .dco .pt-cap{padding:8px 16px 14px;margin:0}
 #pDay .top h1{overflow-wrap:anywhere}
-/* ===== Best time to visit ===== */
+/* ===== Usual wait by hour (attraction sheet) ===== */
 .qm{display:block;text-align:left;background:none;padding:0;color:inherit}
 .qm .qn{display:block}
 .pt .pills{margin-top:12px}
@@ -3517,7 +3517,7 @@ function dRender(){
     for(var cj=0;cj<B.children.length;cj++){B.children[cj].style.setProperty("--i",Math.min(cj,12));B.children[cj].style.setProperty("--e",el+"ms")}
   }
 }
-/* ---- Best time to visit: averages from the history your Cloudflare Worker records (every 5 min, park local time) ---- */
+/* ---- Usual wait by hour: averages from the history your Cloudflare Worker records (every 5 min, park local time) ---- */
 var PDAYS=3,PT={pid:"",t:0,st:"idle",d:null,dt:(function(){var w=new Date().getDay();return w===0||w===6?"e":"w"})()},RS={id:""};
 function qTab(){return tab==="queue"||tab==="day"}
 function patRedraw(){qRender();if($("shRide").classList.contains("open"))rideSheet()}
@@ -3566,16 +3566,6 @@ function patTip(a){
   if(hi.v-lo.v<5||hi.v<lo.v*1.3)return "Waits stay about the same through the day.";
   return "Usually quietest around "+p2(lo.h)+":00 (avg "+Math.round(lo.v)+" min) and busiest around "+p2(hi.h)+":00 (avg "+Math.round(hi.v)+" min).";
 }
-/* Quietest and busiest weekday, only from at least two weeks of data and from the busy part of the day (10:00-16:59). */
-function patDays(P){
-  if((+P.n||0)<14)return "";
-  var N=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],r=[];
-  for(var d=0;d<7;d++){var s=0,c=0;for(var h=10;h<17;h++){var e=P.k[d*24+h];if(Array.isArray(e)&&e[1]>0){s+=+e[0];c+=+e[1]}}if(c>=15)r.push({d:d,v:s/c})}
-  if(r.length<4)return "";
-  var lo=r[0],hi=r[0];r.forEach(function(x){if(x.v<lo.v)lo=x;if(x.v>hi.v)hi=x});
-  if(hi.v-lo.v<3||hi.v<lo.v*1.2)return "";
-  return "Quietest day so far: "+N[lo.d]+" (avg "+Math.round(lo.v)+" min). Busiest: "+N[hi.d]+" (avg "+Math.round(hi.v)+" min).";
-}
 function patGate(){
   var same=PT.pid===Q.pref.parkId,P=same&&PT.d?PT.d:null,st=same?PT.st:"idle";
   if(P){
@@ -3584,19 +3574,10 @@ function patGate(){
     return {P:P,n:n};
   }
   if(st==="err")return {m:'<p class="qnote">Couldn’t load the history from your Worker.</p><button class="lnk" data-ptretry>Try again</button>'};
-  if(st==="old")return {m:'<p class="qnote">Your Worker doesn’t record waiting times over time yet. Paste the newest worker.js into Cloudflare and this card fills up after a few days.</p>'};
+  if(st==="old")return {m:'<p class="qnote">Your Worker doesn’t record waiting times over time yet. Paste the newest worker.js into Cloudflare and this chart fills up after a few days.</p>'};
   return {m:'<p class="qnote">Loading history…</p>'};
 }
 function patPills(){return '<div class="pills">'+[["w","Weekdays"],["e","Weekends"]].map(function(x){return '<button data-ptd="'+x[0]+'" class="'+(PT.dt===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
-function patCard(){
-  if(!Q.pref.parkId)return "";
-  var g=patGate(),h='<div class="cc pt"><h3>Best time to visit</h3>';
-  if(!g.P)return h+g.m+'</div>';
-  var a=patPark(g.P,PT.dt),dy=patDays(g.P);
-  h+='<p class="pt-n">Based on '+g.n+' days of recorded waits</p>'+patPills();
-  if(!patOk(a))return h+'<p class="qnote">Not enough '+(PT.dt==="e"?"weekend":"weekday")+' data yet.</p>'+(dy?'<p class="pt-tip">'+dy+'</p>':"")+'</div>';
-  return h+patChart(a)+'<p class="pt-tip">'+patTip(a)+'</p>'+(dy?'<p class="pt-cap" style="font-size:13px">'+dy+'</p>':"")+'<p class="pt-cap">Average wait across all attractions that report one, park local time.</p></div>';
-}
 /* ---- one attraction ---- */
 function rideOpen(id){RS.id=id;rideSheet();open("shRide");patPull()}
 function rideSheet(){
@@ -3670,7 +3651,7 @@ function qLiveHTML(){
     return h+'<div class="cc"><h3>No attraction data</h3><p class="qnote">ThemeParks.wiki isn’t reporting any live attractions for this park right now'+(Q.live.other?" ("+Q.live.other+" other entries such as shows or restaurants were returned)":"")+'. This is different from the attractions being closed.</p></div>';
   }
   var ops=items.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
-  h+=qUpdates(items)+patCard();
+  h+=qUpdates(items);
   var showView=nsh&&Q.pref.view==="show";
   if(nsh)h+='<div class="pills" style="margin-top:14px">'+[["attr","Attractions "+items.length],["show","Shows "+nsh]].map(function(x){return '<button data-qv="'+x[0]+'" class="'+((showView?"show":"attr")===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(showView)return h+qShowsHTML();
