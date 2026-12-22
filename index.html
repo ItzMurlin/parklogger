@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park and the best time to visit. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, crowd level compared with usual, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park, which attractions are quiet or busy compared with their own average today, and it keeps working offline with the last waits of the day. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, which attractions are quiet or busy now, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1255,7 +1255,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
       <button class="btn" id="imb">Restore from backup</button>
     </div>
     <div class="srow col">
-      <div class="sx"><b>Sync between devices</b><div class="msg" id="sy"></div></div>
+      <div class="sx"><b>Sync and automatic backup</b><div class="msg" id="sy"></div></div>
       <button class="btn" id="syOn">Turn on sync</button>
       <div id="syBox" hidden>
         <div class="scode" id="syc"></div>
@@ -1915,8 +1915,6 @@ document.addEventListener("click",function(e){
   if(D.qexp){Q.exp[D.qexp]=!Q.exp[D.qexp];qRender();return}
   if(D.qb){closeAll();aOpen(D.qb);return}
   if(D.qride!==undefined){rideOpen(D.qride);return}
-  if(D.ptd!==undefined){PT.dt=D.ptd==="e"?"e":"w";qRender();if($("shRide").classList.contains("open"))rideSheet();return}
-  if(D.ptretry!==undefined){patPull(true);patRedraw();return}
   if(D.qv){Q.pref.view=D.qv;qSave();qRender();return}
   if(D.qam){aPick(+D.qam);return}
   if(D.qamdel!==undefined){var o=Q.sa&&aFind(Q.pref.parkId,Q.sa.id);if(o){Q.al.splice(Q.al.indexOf(o),1);aSave();qRender();pushSync()}closeAll();return}
@@ -2408,7 +2406,7 @@ uiApply();
 /* ===== Queue Times: ThemeParks.wiki (separate from Park Log data) ===== */
 var QK="parklog.queue.v1",QAPI="https://api.themeparks.wiki/v1";
 var QFILT=["all","OPERATING","DOWN","CLOSED","REFURBISHMENT","OTHER","NONE"];
-var Q={pref:{parkId:"",parkName:"",destName:"",sort:"desc",filter:"all",view:"attr"},parks:null,pstate:"idle",perr:"",q:"",live:null,lstate:"idle",lerr:"",lastOk:0,lastTry:0,busy:false,token:0,timer:null,ctrl:null,down:{},exp:{},al:[],atimer:null,abusy:{},swreg:null,sa:null,push:{url:"",err:""}};
+var Q={pref:{parkId:"",parkName:"",destName:"",sort:"desc",filter:"all",view:"attr"},parks:null,pstate:"idle",perr:"",q:"",live:null,lstate:"idle",lerr:"",lastOk:0,lastTry:0,off:false,cached:false,busy:false,token:0,timer:null,ctrl:null,down:{},exp:{},al:[],atimer:null,abusy:{},swreg:null,sa:null,push:{url:"",err:""}};
 (function(){try{var r=JSON.parse(localStorage.getItem(QK)||"null");if(r&&typeof r==="object"){
   if(typeof r.parkId==="string")Q.pref.parkId=r.parkId.slice(0,80);
   if(typeof r.parkName==="string")Q.pref.parkName=r.parkName.slice(0,80);
@@ -2506,7 +2504,7 @@ function qPick(id){
   var p=(Q.parks||[]).filter(function(x){return x.id===id})[0];if(!p)return;
   Q.pref.parkId=p.id;Q.pref.parkName=p.n;Q.pref.destName=p.d;qSave();
   if(Q.ctrl)Q.ctrl.abort();
-  Q.token++;Q.busy=false;Q.live=null;Q.lstate="idle";Q.lerr="";Q.lastOk=0;Q.down={};Q.exp={};Q.tr={};
+  Q.token++;Q.busy=false;Q.live=null;Q.lstate="idle";Q.lerr="";Q.off=false;Q.cached=false;Q.lastOk=0;Q.down={};Q.exp={};Q.tr={};
   closeAll();qRender();window.scrollTo(0,0);qLive(true);pushSync();
 }
 /* ---- what this app has seen today, used for "Now quiet" / "Now busy" ---- */
@@ -2538,27 +2536,16 @@ function hPull(){
     Q.wh={pid:pid,a:j.a,t:Date.now()};qRender();
   }).catch(function(){});
 }
-/* ---- Quiet now / busier than usual ----
-   A short wait is not "quiet". Every running attraction is compared with what is normal for that attraction at this time, and only a clear difference gets a label:
-   the reference is its own average for this hour on this kind of day (weekday or weekend), from the history your Worker records (3+ days, 5+ readings for the hour),
-   blended with the neighbouring hour so the number follows the clock instead of jumping on the hour.
-   Quiet:  its usual wait is at least 12 min, and now it is at most 70% of that and at least 6 min under it.
-   Busier: 15+ min now, at least 140% of its usual and at least 8 min over it.
-   So a ride that is always 10 min never counts as quiet, and a ride that is usually 25 min is quiet at 15.
-   Without a usual wait from the Worker (not enough days recorded yet, or no data for that hour), the ride's own readings today are the reference instead:
-   its average so far today (6+ readings over 30+ minutes, from this app and the Worker), judged by exactly the same rules. A ride at 70 min all day that drops to 20 is quiet.
-   The usual wait always wins when it exists. No label in the first hour after the park opens (queues are still building) or in the last 30 minutes before closing.
-   Without either reference there is no label at all: nothing is guessed. */
+/* ---- Quiet now / busier than today's average ----
+   A short wait is not "quiet". Every running attraction is compared with its own average so far today, and only a clear difference gets a label.
+   Only today's readings are used (from this app while it is open and from the Worker's record of the same day), so every park works the same way and nothing older is kept.
+   The reference needs 6+ readings spread over 30+ minutes.
+   Quiet:  its average today is at least 12 min, and now it is at most 70% of that and at least 6 min under it.
+   Busier: 15+ min now, at least 140% of its average and at least 8 min over it.
+   So a ride that is always 10 min never counts as quiet, and a ride that averages 25 min is quiet at 15. A ride at 70 min all day that drops to 20 is quiet.
+   No label in the first hour after the park opens (queues are still building) or in the last 30 minutes before closing.
+   Without a reference there is no label at all: nothing is guessed. */
 var QI='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></svg>',BI='<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>';
-function patAt(P,id,dt,h){var r=P.a[id],e=r&&r[dt+h];return Array.isArray(e)&&e[1]>=5?e[0]/e[1]:null}
-/* The hour's average describes the middle of that hour. Within the hour, lean toward the next or previous hour when it has data too. */
-function patNow(P,id,dt,ck){
-  var a=patAt(P,id,dt,ck.h);if(a===null)return null;
-  var up=ck.mi>=30,nb=patAt(P,id,dt,(ck.h+(up?1:23))%24);
-  if(nb===null)return a;
-  var w=Math.abs(ck.mi-30)/60;
-  return a*(1-w)+nb*w;
-}
 /* Minutes since the park opened and until it closes, from today's opening hours. null when they are not known. */
 function parkClock(pid){
   var h=dHours(pid);if(!h||h.st!=="open")return null;
@@ -2567,25 +2554,20 @@ function parkClock(pid){
   return {since:d,left:h.left};
 }
 function hLevels(pid,items){
-  var out={},now=Date.now(),tz=dTz(pid),ck=tz?dClock(tz):null,dt=ck&&(ck.wd===0||ck.wd===6)?"e":"w",
-    Pt=PT.pid===pid&&PT.d&&(+PT.d.n||0)>=PDAYS?PT.d:null,pc=parkClock(pid),
+  var out={},now=Date.now(),pc=parkClock(pid),
     early=!!pc&&(pc.since<60||pc.left<30),
     P=(H.d===dayKey()&&H.p[pid])||{a:{}},W=(Q.wh&&Q.wh.pid===pid)?Q.wh.a:{};
   items.forEach(function(i){
     if(i.status!=="OPERATING"||i.wait===null||(i.upd&&now-i.upd>60*6e4))return;
-    var w=i.wait,refs=[],u=Pt&&ck?patNow(Pt,i.id,dt,ck):null;
-    if(u!==null)refs.push({v:u,b:"h",s:"usually "+Math.round(u)+" min",t:"Usually "+Math.round(u)+" min around "+p2(ck.h)+":00"});
-    else{
-      var L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
-      if(r&&r.c>=6&&r.l-r.f>=30*6e4){var av=r.s/r.c;refs.push({v:av,b:"d",s:"avg "+Math.round(av)+" min today",t:"Averaging "+Math.round(av)+" min today"})}
-    }
+    var w=i.wait,refs=[],L=P.a[i.id],K=W[i.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
+    if(r&&r.c>=6&&r.l-r.f>=30*6e4){var av=r.s/r.c;refs.push({v:av,s:"avg "+Math.round(av)+" min today",t:"Averaging "+Math.round(av)+" min today"})}
     var lv={k:"n",x:null,w:w,refs:refs,g:0,y:null};
     if(early)lv.early=pc.since<60?"open":"close";
     else if(refs.length){
       var x=refs[0];
-      if(x.v>=12&&w<=x.v*.7&&x.v-w>=6){lv.k="q";lv.c=w<=20?"Quiet now":"Quieter than usual";lv.x=x}
-      else if(w>=15&&w>=x.v*1.4&&w-x.v>=8){lv.k="b";lv.c="Busier than usual";lv.x=x}
-      if(lv.x){lv.g=w/x.v;lv.y=x.b==="h"?x:null}
+      if(x.v>=12&&w<=x.v*.7&&x.v-w>=6){lv.k="q";lv.c=w<=20?"Quiet now":"Quieter than today’s average";lv.x=x}
+      else if(w>=15&&w>=x.v*1.4&&w-x.v>=8){lv.k="b";lv.c="Busier than today’s average";lv.x=x}
+      if(lv.x){lv.g=w/x.v;lv.y=x}
     }
     out[i.id]=lv;
   });
@@ -2598,7 +2580,7 @@ function lvChip(v){
 function lvSheet(v){
   var t=v.refs.map(function(r){return r.t}).join(". "),h='<div class="rs-lv">';
   if(v.k==="n"){
-    if(v.early)return h+'<span class="chip n">'+(v.early==="open"?"Just opened":"Closing soon")+'</span><p>'+(v.early==="open"?"Queues are still building in the first hour, so there is no comparison with the usual yet.":"Queues are being cut off before closing, so there is no comparison with the usual.")+'</p></div>';
+    if(v.early)return h+'<span class="chip n">'+(v.early==="open"?"Just opened":"Closing soon")+'</span><p>'+(v.early==="open"?"Queues are still building in the first hour, so there is no comparison yet.":"Queues are being cut off before closing, so there is no comparison.")+'</p></div>';
     if(!v.refs.length)return "";
     return h+'<span class="chip n">Nothing unusual</span>'+(t?'<p>'+esc(t)+'.</p>':"")+'</div>';
   }
@@ -2615,9 +2597,27 @@ function qItems(raw){
   });
 }
 function qFx(on){Q.fx=on;clearTimeout(Q.fxT);if(qTab())qRender();$("qfx").hidden=!(on&&qTab())}
+/* ---- Offline: the last waits of this park day stay on the phone (3 parks, today only), always shown with the time they are from ---- */
+var LVK="parklog.queue.v1.live";
+function lvSave(pid){if(!Q.live||!Q.lastOk)return;var o=lsj(LVK);o[pid]={t:Q.lastOk,k:dayKey(),l:Q.live};lsPrune(o,3);lss(LVK,o)}
+function lvLoad(pid){
+  var e=lsj(LVK)[pid];
+  if(!e||e.k!==dayKey()||!e.t||!e.l||!Array.isArray(e.l.items)||!e.l.items.length)return null;
+  if(!e.l.items.every(function(i){return i&&typeof i.id==="string"&&typeof i.name==="string"}))return null;
+  e.l.shows=Array.isArray(e.l.shows)?e.l.shows:[];
+  return e;
+}
+/* One notice for Queue Times and Park day: no connection, a failed refresh, or old waits that are still being replaced. */
+function qWarnHTML(st){
+  var at=Q.lastOk?hm(Q.lastOk):"",x=st?' style="'+st+'"':"";
+  if(Q.lstate==="stale")return '<div class="qwarn'+(Q.off?" off":"")+'"'+x+'>'+(Q.off?"No connection. ":"Couldn’t refresh: "+esc(Q.lerr)+" ")+(at?"Showing the waits from "+at+(Q.off?". They refresh by themselves when you are back online.":"."):"")+'</div>';
+  if(Q.cached&&Q.live&&Q.lastOk&&Date.now()-Q.lastOk>=12e4)return '<div class="qwarn"'+x+'>Showing the waits from '+at+' while the new ones load.</div>';
+  return "";
+}
 function qLive(force){
   if(force)Q.anim=true;
   if(!Q.pref.parkId||Q.busy)return;
+  if(!Q.live){var cv=lvLoad(Q.pref.parkId);if(cv){Q.live=cv.l;Q.lastOk=cv.t;Q.cached=true}}
   if(!force&&Date.now()-Q.lastTry<5000)return;
   Q.busy=true;Q.lastTry=Date.now();Q.fxS=Date.now();Q.fx=true;$("qfx").hidden=!qTab();
   var tok=Q.token;Q.lstate=Q.live?"refreshing":"loading";qRender();
@@ -2632,13 +2632,13 @@ function qLive(force){
       if(!ok){delete Q.tr[i.id];return}
       if(o&&o.status==="OPERATING"&&o.wait!==null&&o.wait!==i.wait)Q.tr[i.id]=i.wait<o.wait?"dn":"up";
     })}
-    hRec(Q.pref.parkId,items);hPull();patPull();
-    Q.live={items:items,shows:qShows(raw),other:raw.length-items.length};Q.lastOk=Date.now();Q.lstate="ok";Q.lerr="";
+    hRec(Q.pref.parkId,items);hPull();cfNow();
+    Q.live={items:items,shows:qShows(raw),other:raw.length-items.length};Q.lastOk=Date.now();Q.lstate="ok";Q.lerr="";Q.off=false;Q.cached=false;lvSave(Q.pref.parkId);
     var now=Date.now(),nx={};items.forEach(function(i){if(i.status==="DOWN")nx[i.id]=Q.down[i.id]||{since:now}});Q.down=nx;
     aCheck(Q.pref.parkId,items,Q.live.shows);
   }).catch(function(e){
     if(tok!==Q.token)return;
-    Q.lerr=qErr(e);Q.lstate=Q.live?"stale":"err";
+    Q.lerr=qErr(e);Q.lstate=Q.live?"stale":"err";Q.off=navigator.onLine===false||!(e&&/^The service/.test(e.message||""));
   }).then(function(){
     if(tok!==Q.token)return;
     Q.busy=false;qRender();qSchedule();
@@ -2649,11 +2649,11 @@ function qLive(force){
 function qWatch(){
   if(!qTab()||document.hidden||!Q.pref.parkId)return;
   var now=Date.now();
-  if(Q.busy&&now-Q.lastTry>25000){try{Q.ctrl&&Q.ctrl.abort()}catch(e){}Q.busy=false;Q.token++;Q.lstate=Q.live?"stale":"err";Q.lerr="The request took too long.";qFx(false)}
+  if(Q.busy&&now-Q.lastTry>25000){try{Q.ctrl&&Q.ctrl.abort()}catch(e){}Q.busy=false;Q.token++;Q.lstate=Q.live?"stale":"err";Q.lerr="The request took too long.";Q.off=true;qFx(false)}
   if(!Q.busy&&now-Q.lastTry>=60000)qLive(false);
 }
 setInterval(qWatch,5000);
-["pageshow","focus","online"].forEach(function(ev){window.addEventListener(ev,function(){if(qTab())qWatch()})});
+["pageshow","focus","online"].forEach(function(ev){window.addEventListener(ev,function(){if(ev==="online")Q.lastTry=0;if(qTab())qWatch()})});
 function qSchedule(){clearTimeout(Q.timer);Q.timer=setTimeout(qTick,60000)}
 function qTick(){if(qTab()&&!document.hidden&&Q.pref.parkId&&!Q.busy)qLive(false);else qSchedule()}
 function qEnter(){
@@ -2693,7 +2693,7 @@ function dOpen(spid){
   DY.want=sp?sp.id:"";DY.more=false;
   tab="day";render();window.scrollTo(0,0);
   if(DY.want&&!Q.parks&&Q.pstate!=="loading")qLoadParks(false);
-  dResolve();qEnter();patPull();
+  dResolve();qEnter();cfNow();
 }
 /* Opening Park day for a Park Log park switches Queue Times to the matching ThemeParks.wiki park. */
 function dResolve(){
@@ -2702,7 +2702,7 @@ function dResolve(){
   if(!sp)return;
   var m=qMatch(sp.n);
   if(!m){toast("No live data for "+sp.n+" on ThemeParks.wiki.");dClose();return}
-  if(m.id!==Q.pref.parkId){qPick(m.id);patPull()}else if(tab==="day")dRender();
+  if(m.id!==Q.pref.parkId){qPick(m.id);cfNow()}else if(tab==="day")dRender();
 }
 function dClose(){tab=dBack==="day"?"home":dBack;render();window.scrollTo(0,0);if(tab==="queue")qEnter()}
 function nk(s){return norm(s).replace(/[^a-z0-9]+/g,"")}
@@ -2775,20 +2775,19 @@ function dHours(id){
   if(nx)return {st:"soon",o:nx.o,c:nx.c,wait:nx.a-now};
   return {st:"done",c:iv[iv.length-1].c};
 }
-/* The crowd compared with the usual for this weekday type and hour, from the history your Worker records. */
+/* Which attractions are quiet or busy right now, each compared with its own average so far today. */
 function dUsual(){
-  var pid=Q.pref.parkId,L=Q.live&&Q.live.items,P=PT.pid===pid&&PT.d?PT.d:null;
+  var pid=Q.pref.parkId,L=Q.live&&Q.live.items;
   if(!L)return null;
-  var ck=dClock(dTz(pid)),dt=ck.wd===0||ck.wd===6?"e":"w",out={q:[],b:[],avg:null,usual:null,h:ck.h};
+  var out={q:[],b:[]};
   var ops=L.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
-  if(P&&(+P.n||0)>=PDAYS&&ops.length>=4){var t=0;ops.forEach(function(i){t+=i.wait});out.avg=t/ops.length;var pv=patPark(P,dt)[ck.h];out.usual=pv&&pv.v!==null?pv.v:null}
   var LV=hLevels(pid,L);
   ops.forEach(function(i){var v=LV[i.id];if(!v||!v.x)return;if(v.k==="q")out.q.push({i:i,v:v,u:v.x.v});else if(v.k==="b")out.b.push({i:i,v:v,u:v.x.v})});
   out.q.sort(function(a,b){return (a.v.g-b.v.g)||(a.i.wait-b.i.wait)});
   out.b.sort(function(a,b){return (b.v.g-a.v.g)||(b.i.wait-a.i.wait)});
   return out;
 }
-function dWarn(){return Q.lstate==="stale"?'<div class="qwarn" style="margin-top:12px">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>':""}
+function dWarn(){return qWarnHTML("margin-top:12px")}
 function dNow(U){
   var id=Q.pref.parkId,L=Q.live;if(!L)return "";
   var hz=dHours(id),it=L.items,h='<div class="cc dnow"><div class="dh"><h3>Right now</h3><span>'+(Q.lastOk?dLive()+"Updated "+hm(Q.lastOk):"")+'</span></div>';
@@ -2804,12 +2803,7 @@ function dNow(U){
     var ops=it.filter(function(i){return i.status==="OPERATING"&&i.wait!==null});
     if(ops.length>=4){
       var t=0,mx=ops[0];ops.forEach(function(i){t+=i.wait;if(i.wait>mx.wait)mx=i});
-      var avg=Math.round(t/ops.length),lab="Average wait",cls="",sub;
-      if(U&&U.usual!==null&&U.avg!==null){
-        var r=U.avg/U.usual;
-        if(r<=.8){lab="Quieter than usual";cls="q"}else if(r>=1.25){lab="Busier than usual";cls="b"}else lab="About as busy as usual";
-        sub="Usually "+Math.round(U.usual)+" min around "+p2(U.h)+":00";
-      }else sub="Across "+ops.length+" attractions with a wait";
+      var avg=Math.round(t/ops.length),lab="Average wait",cls="",sub="Across "+ops.length+" attractions with a wait";
       h+='<div class="dcr"><div class="dcr-n">'+avg+'<small>min</small></div><div class="dcr-t"><b class="'+cls+'">'+lab+'</b><small>'+sub+'</small><small>Longest: '+esc(mx.name)+' · '+mx.wait+'\u00a0min</small></div></div>';
     }
   }
@@ -3173,10 +3167,10 @@ function dCompare(U){
   if(!U||(!U.q.length&&!U.b.length))return "";
   function rows(l){return '<div class="list">'+l.slice(0,5).map(function(x){var i=x.i;
     return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span>'+(x.v.y?'<span class="qmeta">'+esc(x.v.y.s.charAt(0).toUpperCase()+x.v.y.s.slice(1))+'</span>':"")+'</button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>'}).join("")+'</div>'}
-  var h='<div class="cc dcmp"><div class="dh"><h3>Compared with usual</h3><span>around '+p2(U.h)+':00</span></div>';
-  if(U.q.length)h+='<div class="dgh q">Quieter than usual</div>'+rows(U.q)+(U.q.length>5?'<button class="lnk" data-qqgo>See all quiet attractions</button>':"");
-  if(U.b.length)h+='<div class="dgh b">Busier than usual</div>'+rows(U.b);
-  return h+'<p class="pt-cap">Each wait is compared with that attraction’s average for this hour (from the history your Worker records) and with its own average so far today. Only clear differences are listed.</p></div>';
+  var h='<div class="cc dcmp"><div class="dh"><h3>Quiet and busy now</h3><span>vs today so far</span></div>';
+  if(U.q.length)h+='<div class="dgh q">Quieter than today’s average</div>'+rows(U.q)+(U.q.length>5?'<button class="lnk" data-qqgo>See all quiet attractions</button>':"");
+  if(U.b.length)h+='<div class="dgh b">Busier than today’s average</div>'+rows(U.b);
+  return h+'<p class="pt-cap">Each wait is compared with that attraction’s own average so far today. Only clear differences are listed.</p></div>';
 }
 function dSkip(){
   var L=Q.live;if(!L)return "";
@@ -3517,69 +3511,12 @@ function dRender(){
     for(var cj=0;cj<B.children.length;cj++){B.children[cj].style.setProperty("--i",Math.min(cj,12));B.children[cj].style.setProperty("--e",el+"ms")}
   }
 }
-/* ---- Usual wait by hour: averages from the history your Cloudflare Worker records (every 5 min, park local time) ---- */
-var PDAYS=3,PT={pid:"",t:0,st:"idle",d:null,dt:(function(){var w=new Date().getDay();return w===0||w===6?"e":"w"})()},RS={id:""};
+var RS={id:""};
 function qTab(){return tab==="queue"||tab==="day"}
-function patRedraw(){qRender();if($("shRide").classList.contains("open"))rideSheet()}
-function patPull(force){
-  var pid=Q.pref.parkId;if(!pid)return;
-  cfPull(pid);
-  var same=PT.pid===pid;
-  if(same&&PT.st==="load")return;
-  if(same&&!force&&PT.st!=="idle"&&Date.now()-PT.t<(PT.st==="err"?12e4:18e5))return;
-  if(!same)PT.d=null;
-  PT.pid=pid;PT.st="load";PT.t=Date.now();
-  pJSON((Q.push.url||WORKER)+"/patterns?pid="+encodeURIComponent(pid),{}).then(function(j){
-    if(PT.pid!==pid)return;
-    PT.t=Date.now();
-    if(j&&j.v===1&&j.k&&typeof j.k==="object"&&j.a&&typeof j.a==="object"){PT.d=j;PT.st="ok"}else{PT.d=null;PT.st="old"}
-    patRedraw();
-  }).catch(function(){if(PT.pid!==pid)return;PT.t=Date.now();PT.st="err";patRedraw()});
-}
-/* One value per hour 0-23, null where there are too few readings to say anything. */
-function patPark(P,dt){
-  var days=dt==="e"?[0,6]:[1,2,3,4,5],out=[];
-  for(var h=0;h<24;h++){var s=0,c=0;days.forEach(function(d){var e=P.k[d*24+h];if(Array.isArray(e)&&e[1]>0){s+=+e[0];c+=+e[1]}});out.push({h:h,v:c>=40?s/c:null})}
-  return out;
-}
-function patRide(P,id,dt){
-  var r=P.a[id],out=[];
-  for(var h=0;h<24;h++){var e=r&&r[dt+h];out.push({h:h,v:Array.isArray(e)&&e[1]>=5?e[0]/e[1]:null})}
-  return out;
-}
-function patOk(a){return a.filter(function(x){return x.v!==null}).length>=4}
-function patChart(a){
-  var f=-1,l=-1,i,mn=-1,mx=-1;
-  for(i=0;i<24;i++)if(a[i].v!==null){if(f<0)f=i;l=i;if(mn<0||a[i].v<a[mn].v)mn=i;if(mx<0||a[i].v>a[mx].v)mx=i}
-  if(f<0)return "";
-  var top=a[mx].v,step=l-f>=11?3:l-f>=6?2:1,h='<div class="pc" role="img" aria-label="Average wait for each hour of the day">';
-  for(i=f;i<=l;i++){
-    var v=a[i].v,c=v===null?"":v<=20?"lo":v<=45?"mid":"hi";
-    h+='<div class="pc-c"><span class="pc-v">'+(v!==null&&(i===mn||i===mx)?Math.round(v):"")+'</span><div class="pc-t"><i class="pc-b '+c+'" style="height:'+(v===null||top<=0?0:Math.max(4,Math.round(v/top*100)))+'%"></i></div><span class="pc-x">'+((i-f)%step===0?p2(i):"")+'</span></div>';
-  }
-  return h+'</div>';
-}
-function patTip(a){
-  var v=a.filter(function(x){return x.v!==null});
-  if(v.length<5)return "";
-  var lo=v[0],hi=v[0];v.forEach(function(x){if(x.v<lo.v)lo=x;if(x.v>hi.v)hi=x});
-  if(hi.v-lo.v<5||hi.v<lo.v*1.3)return "Waits stay about the same through the day.";
-  return "Usually quietest around "+p2(lo.h)+":00 (avg "+Math.round(lo.v)+" min) and busiest around "+p2(hi.h)+":00 (avg "+Math.round(hi.v)+" min).";
-}
-function patGate(){
-  var same=PT.pid===Q.pref.parkId,P=same&&PT.d?PT.d:null,st=same?PT.st:"idle";
-  if(P){
-    var n=+P.n||0;
-    if(n<PDAYS)return {m:'<div class="bar pt-bar"><i style="width:'+Math.round(n/PDAYS*100)+'%"></i></div><p class="pt-n">'+(n?n+" of "+PDAYS+" days recorded":"Nothing recorded for this park yet")+'</p><p class="pt-cap">Your Worker records the waits every 5 minutes for the park you picked, parks with a trip coming up and your favourites, while background alerts are on. Advice appears after '+PDAYS+' days.</p>'};
-    return {P:P,n:n};
-  }
-  if(st==="err")return {m:'<p class="qnote">Couldn’t load the history from your Worker.</p><button class="lnk" data-ptretry>Try again</button>'};
-  if(st==="old")return {m:'<p class="qnote">Your Worker doesn’t record waiting times over time yet. Paste the newest worker.js into Cloudflare and this chart fills up after a few days.</p>'};
-  return {m:'<p class="qnote">Loading history…</p>'};
-}
-function patPills(){return '<div class="pills">'+[["w","Weekdays"],["e","Weekends"]].map(function(x){return '<button data-ptd="'+x[0]+'" class="'+(PT.dt===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
+/* The crowd forecast is loaded for the park in view (it has its own cache). */
+function cfNow(){var p=Q.pref.parkId;if(p)cfPull(p)}
 /* ---- one attraction ---- */
-function rideOpen(id){RS.id=id;rideSheet();open("shRide");patPull()}
+function rideOpen(id){RS.id=id;rideSheet();open("shRide")}
 function rideSheet(){
   var it=Q.live&&Q.live.items.filter(function(x){return x.id===RS.id})[0];
   if(!it){$("rsH").textContent="Attraction";$("rsB").innerHTML='<p class="qnote">This attraction isn’t in the latest live data.</p>';$("rsBell").hidden=true;$("rsPlan").hidden=true;return}
@@ -3598,14 +3535,6 @@ function rideSheet(){
   if(op){var LV=hLevels(Q.pref.parkId,[it])[it.id];if(LV)h+=lvSheet(LV)}
   var P1=(H.d===dayKey()&&H.p[Q.pref.parkId])||{a:{}},W=(Q.wh&&Q.wh.pid===Q.pref.parkId)?Q.wh.a:{},L=P1.a[it.id],K=W[it.id],r=!L?K:!K?L:(K.c>=L.c?K:L);
   if(r&&r.c>=3)h+='<div class="rs-st"><div><b>'+Math.round(r.s/r.c)+'</b><small>avg today</small></div><div><b>'+r.mn+'</b><small>lowest</small></div><div><b>'+r.mx+'</b><small>highest</small></div></div>';
-  h+='<div class="rs-h">Usual wait by hour</div>';
-  var g=patGate();
-  if(!g.P)h+=g.m;
-  else{
-    var a=patRide(g.P,it.id,PT.dt);
-    h+=patPills();
-    h+=patOk(a)?patChart(a)+'<p class="pt-tip">'+patTip(a)+'</p><p class="pt-cap">Average of '+g.n+' days of recorded waits for this attraction, park local time.</p>':'<p class="qnote">Not enough '+(PT.dt==="e"?"weekend":"weekday")+' history for this attraction yet.</p>';
-  }
   $("rsB").innerHTML=h;
 }
 function qUpdates(items){
@@ -3646,7 +3575,7 @@ function qRender(){
 }
 function qLiveHTML(){
   var items=Q.live.items,h="",tsh=qTodayShows(),nsh=tsh.length+qUntimed().length,TR=Q.tr||{},HF=hLevels(Q.pref.parkId,items);
-  if(Q.lstate==="stale")h+='<div class="qwarn">Couldn’t refresh: '+esc(Q.lerr)+' Showing the last data received, which may be outdated.</div>';
+  h+=qWarnHTML();
   if(!items.length&&!nsh){
     return h+'<div class="cc"><h3>No attraction data</h3><p class="qnote">ThemeParks.wiki isn’t reporting any live attractions for this park right now'+(Q.live.other?" ("+Q.live.other+" other entries such as shows or restaurants were returned)":"")+'. This is different from the attractions being closed.</p></div>';
   }
@@ -4121,8 +4050,8 @@ function yUI(){
   if(!$("sy"))return;
   var on=!!SY.code;
   $("syBox").hidden=!on;$("syOn").hidden=on;$("syJoin").hidden=on;$("syc").textContent=on?yShow(SY.code):"";
-  var keep=" Keep this code private. Anyone who has it can see your visits.";
-  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, coasters, favourites and trips stay on this device only.");
+  var keep=" Your data is backed up on your Worker. On a new phone, enter this code to get it all back. Keep it private: anyone who has it can see your visits.";
+  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, coasters, favourites and trips stay on this device only. Turn on sync to also keep an automatic backup on your Worker.");
 }
 function ySoon(){clearTimeout(SY.timer);SY.timer=setTimeout(ySync,4000)}
 function ySync(){
