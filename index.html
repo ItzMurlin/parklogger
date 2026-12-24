@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park, which attractions are quiet or busy compared with their own average today, and it keeps working offline with the last waits of the day. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, which attractions are quiet or busy now, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park, which attractions are quiet or busy compared with their own average today, and it keeps working offline with the last waits of the day. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, which attractions are quiet or busy now, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, a simple ride counter (log every ride on an attraction, also repeat rides, with a Log ride button when you stand next to one), the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -915,6 +915,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 .ath{margin:0 4px 10px;align-items:center}
 .ath h2{margin:0;display:flex;align-items:center}
 /* toast with Undo */
+.toast{width:max-content;max-width:calc(100% - 32px)}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px}
 .toast .tu{flex:none;color:var(--acx);font-weight:800;font-size:15px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 22%,transparent)}
 /* tab bar */
@@ -1011,6 +1012,47 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 @keyframes spRun{0%{stroke-dashoffset:5;opacity:1}99%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 @keyframes spWord{from{opacity:0;letter-spacing:.34em;transform:translateY(10px)}to{opacity:1;letter-spacing:.1em;transform:none}}
 .seg2{grid-template-columns:repeat(2,1fr)}
+
+/* rides */
+.chip.rd{--sc:var(--acx)}
+.drd{padding:16px 0 0;overflow:hidden}
+.drd .dh{padding:0 16px 8px}
+.drd .qnote{padding:0 16px}
+.rdr{display:flex;align-items:center;border-top:1px solid var(--line);min-height:60px}
+.rdn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:10px 8px 10px 16px;text-align:left}
+.rdn b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.rdn small{font-size:12px;color:var(--mute)}
+.rdc{flex:none;display:flex;align-items:center;gap:2px;padding-right:12px}
+.rdc>b{min-width:30px;text-align:center;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.rdb{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--seg);color:var(--ink)}
+.rdb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.rdb.p{background:var(--acc);color:var(--on)}
+.drd>.btn{width:calc(100% - 32px);margin:12px 16px 4px}
+.rdx{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;padding:6px 16px 14px}
+.rdx .lnk{padding:8px 0;font-size:14px}
+.rdp{padding-right:0}
+.rdk{flex:none;font-size:13px;font-weight:700;color:var(--acx);padding:3px 9px;border-radius:10px;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.rdplus{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--acc);color:var(--on)}
+.rdplus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.rs-rdi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px;font-size:13px;color:var(--mute)}
+.rs-rdi b{color:var(--ink);font-size:15px}
+.rs-rdi .lnk{margin-left:auto;font-size:13px}
+.rnear .btn{margin-top:14px}
+.rnmore{margin-top:12px;border-top:1px solid var(--line)}
+.rnr{display:flex;align-items:center;gap:12px;padding-top:10px}
+.rnt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rnt b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.rnt small{font-size:12px;color:var(--mute)}
+.rnr .btn{width:auto;flex:none;margin:0;padding:10px 16px;font-size:14px}
+.yrt{margin:14px 2px 4px;font-size:14px;color:var(--mute)}
+.yrt b{color:var(--ink);font-size:17px}
+.yrr{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 2px;min-height:54px}
+.yrr:first-of-type{border-top:0}
+.yrn{flex:1;min-width:0;display:flex;flex-direction:column}
+.yrn b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.yrn small{font-size:12px;color:var(--mute)}
+.yrc{flex:none;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#yrSeg{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1042,6 +1084,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
   <div class="top htop"><button class="gear hbell" id="bellb" data-al aria-label="Queue alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.5 1.5H4.7z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i class="nbg" id="nbg" hidden></i></button><button class="gear" data-g aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.49 4.55 L10.81 2.17 L13.19 2.17 L13.51 4.55 L16.20 5.67 L18.11 4.21 L19.79 5.89 L18.33 7.80 L19.45 10.49 L21.83 10.81 L21.83 13.19 L19.45 13.51 L18.33 16.20 L19.79 18.11 L18.11 19.79 L16.20 18.33 L13.51 19.45 L13.19 21.83 L10.81 21.83 L10.49 19.45 L7.80 18.33 L5.89 19.79 L4.21 18.11 L5.67 16.20 L4.55 13.51 L2.17 13.19 L2.17 10.81 L4.55 10.49 L5.67 7.80 L4.21 5.89 L5.89 4.21 L7.80 5.67Z"/><circle cx="12" cy="12" r="3.1"/></svg></button></div>
   <h1 class="hgr"><span id="greet">Hello</span>, <br><button id="uname" aria-label="Change your name"></button>!</h1>
   <div class="harr" id="harr" role="region" aria-label="You are at one of your parks" hidden></div>
+  <div id="rnHome" hidden></div>
   <div class="streak" id="streak"></div>
   <button class="hco hday" id="hday" data-pday="" hidden></button>
   <div class="th tth"><h3><button class="tcol" id="tcol" data-tcol aria-expanded="true" aria-controls="tl"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>Planned trips<span class="cnt" id="tcn" hidden></span></button></h3><span id="tact"></span></div>
@@ -1106,7 +1149,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 <div class="shade" id="shRide"><div class="sheet">
   <h2 id="rsH">Attraction</h2>
   <div id="rsB"></div>
-  <button class="btn g" id="rsBell" style="margin-top:16px">Set a queue alert</button>
+  <button class="btn" id="rsRide" data-rdp="" style="margin-top:16px">Log a ride</button>
+  <button class="btn g" id="rsBell">Set a queue alert</button>
   <button class="btn g" id="rsPlan" data-dplan>Add to today’s list</button>
   <button class="btn g" data-close>Close</button>
 </div></div>
@@ -1206,6 +1250,18 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
   <button class="btn" data-spsave>Save</button>
   <button class="btn g" data-spx>Cancel</button>
 </div></div>
+<div class="shade" id="shRd"><div class="sheet">
+  <h2>Log a ride</h2>
+  <div class="srch lgsr" style="margin-top:12px"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="rdQ" type="search" placeholder="Search attractions" autocomplete="off" autocorrect="off"></div>
+  <div class="lgl" id="rdL"></div>
+  <button class="btn" data-close>Done</button>
+</div></div>
+<div class="shade" id="shYr"><div class="sheet">
+  <h2>Your rides</h2>
+  <div class="seg4 seg2" id="yrSeg" role="group" aria-label="Period"><button data-yrp="y" class="on" aria-pressed="true">This year</button><button data-yrp="a" aria-pressed="false">All time</button></div>
+  <div id="yrL"></div>
+  <button class="btn" data-close>Done</button>
+</div></div>
 <div class="shade" id="shLog"><div class="sheet">
   <h2>Log a visit</h2>
   <div class="lgrow"><div><label for="lgDate">Date</label><input id="lgDate" type="date"></div><div><label for="lgSp">Spent (optional)</label><input id="lgSp" type="text" inputmode="decimal" placeholder="€ 0" autocomplete="off"></div></div>
@@ -1243,6 +1299,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
   <span class="hsec">In the park</span>
   <div class="scard">
     <div class="srow"><div class="sx"><b>Arrival mode</b><div class="msg" id="arm"></div></div><button class="btn" id="arOn">Turn on</button><button class="btn g" id="arOff" hidden>Turn off</button></div>
+    <div class="srow"><div class="sx"><b>Ride suggestions</b><div class="msg" id="rnm"></div></div><button class="btn" id="rnOn">Turn on</button><button class="btn g" id="rnOff" hidden>Turn off</button></div>
     <div class="srow"><div class="sx"><b>Background alerts</b><div class="msg" id="pm"></div></div><button class="btn" id="pOn">Turn on</button><button class="btn g" id="pOff" hidden>Turn off</button></div>
     <div class="srow"><div class="sx"><b>Crowd forecast</b><div class="msg" id="cfm"></div></div><button class="btn g" id="cfChk">Check</button></div>
   </div>
@@ -1397,7 +1454,7 @@ function merge(s){
   for(var c in DEF)DEF[c].forEach(function(n){var id=pidOf(c,n);if(!have[id]&&!mine[c+"|"+norm(n)]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
   return s;
 }
-function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[]})}
+function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[],rd:{},dr:[]})}
 function clean(o){
   if(!o||!Array.isArray(o.parks)||typeof o.visits!=="object"||!o.visits)return null;
   var parks=[],seen={},v={};
@@ -1439,7 +1496,20 @@ function clean(o){
     if(!seen[pid]||!isFinite(t)||!isFinite(c)||c<0||c>9999999||v[pid].indexOf(t)<0||(!c&&e[0]<lim))return;
     sp[k]=[e[0],c];
   });
-  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300)});
+  /* rd: rides. attraction id -> {n name, p Park Log park id or "", q ThemeParks.wiki park id, k park name, r [time of every ride, in whole seconds]}. dr: deleted rides ("id|seconds"). */
+  var dr=sa(o.dr,1000),drm={},rd={};
+  dr.forEach(function(k){drm[k]=1});
+  if(o.rd&&typeof o.rd==="object")Object.keys(o.rd).slice(0,1500).forEach(function(a){
+    var e=o.rd[a];if(!e||typeof e!=="object"||a.length>70||!Array.isArray(e.r))return;
+    var sn={},r=[];
+    e.r.forEach(function(t){if(typeof t==="number"&&isFinite(t)&&t>1e9&&t<4e9){t=Math.floor(t);if(!sn[t]&&!drm[a+"|"+t]){sn[t]=1;r.push(t)}}});
+    if(!r.length)return;
+    r.sort(function(x,y){return x-y});
+    rd[a]={n:typeof e.n==="string"?e.n.slice(0,60):"",p:typeof e.p==="string"&&seen[e.p]?e.p:"",q:typeof e.q==="string"?e.q.slice(0,60):"",k:typeof e.k==="string"?e.k.slice(0,40):"",r:r.slice(-600)};
+  });
+  var allr=[];Object.keys(rd).forEach(function(a){rd[a].r.forEach(function(t){allr.push(t)})});
+  if(allr.length>8000){allr.sort(function(x,y){return x-y});var cutr=allr[allr.length-8000];Object.keys(rd).forEach(function(a){rd[a].r=rd[a].r.filter(function(t){return t>=cutr});if(!rd[a].r.length)delete rd[a]})}
+  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),rd:rd,dr:dr});
 }
 function load(){try{var r=localStorage.getItem(KEY);if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
@@ -1682,6 +1752,7 @@ function render(){
   if(chg&&tab==="queue")Q.anim=true;
   if(chg&&tab==="day")DY.anim=true;
   if(tab==="home")home();else if(tab==="log")log();else if(tab==="queue")qRender();else if(tab==="day")dRender();
+  rnPaint();rnGo();
   if(chg){
     var pg=$({home:"pHome",log:"pLog",queue:"pQt",day:"pDay"}[tab]);
     if(!RM()){pg.classList.remove("enter");void pg.offsetWidth;pg.classList.add("enter");pg.addEventListener("animationend",function f(){pg.classList.remove("enter");pg.removeEventListener("animationend",f)});
@@ -1844,7 +1915,7 @@ function closeAll(){document.querySelectorAll(".shade").forEach(function(s){s.cl
   document.addEventListener("touchcancel",end);
 })();
 function settings(){
-  pushStatus();yUI();arUI();cfUI();
+  pushStatus();yUI();arUI();rnUI();cfUI();
   $("rbox").hidden=true;uiR();$("snv").textContent=S.user||"Not set";$("im").value="";$("sm").textContent="";$("imb").textContent="Restore from backup";$("imb").dataset.ok="";
   var cu=S.parks.filter(function(p){return p.x});
   $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
@@ -1886,6 +1957,13 @@ document.addEventListener("click",function(e){
   if(D.carsave!==undefined){carSave();return}
   if(D.carclr!==undefined){carClear();return}
   if(D.plopen!==undefined){plOpen();return}
+  if(D.rdp!==undefined){rdLog(D.rdp);return}
+  if(D.rdm!==undefined){rdMinus(D.rdm);return}
+  if(D.rdopen!==undefined){rdOpen();return}
+  if(D.rnx!==undefined){RN.dis[D.rnx]=Date.now()+15*6e4;rnPaint();return}
+  if(D.rnon!==undefined){rnEnable();return}
+  if(D.yropen!==undefined){yrOpen();return}
+  if(D.yrp!==undefined){YR.y=D.yrp;yrList();return}
   if(D.dmode!==undefined){if(D.dmode==="r"){dpRoute()}else{var pe=dpGet(Q.pref.parkId);pe.o="";DY.rt=null;dpSave();dRender()}return}
   if(D.plrm!==undefined){dpRemove(D.plrm);return}
   if(D.plt!==undefined){dpToggle(D.plt,true);plList();return}
@@ -1955,6 +2033,8 @@ document.addEventListener("click",function(e){
     case"cfChk":cfCheck();break;
     case"arOn":arEnable();break;
     case"arOff":arDisable();break;
+    case"rnOn":rnEnable();break;
+    case"rnOff":rnDisable();break;
     case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
     case"syOn":SY.err="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
     case"syCon":
@@ -2007,7 +2087,7 @@ document.addEventListener("click",function(e){
 });
 $("q").addEventListener("input",function(){q=this.value;log()});
 $("lgQ").addEventListener("input",lgList);
-$("plQ").addEventListener("input",plList);
+$("plQ").addEventListener("input",plList);$("rdQ").addEventListener("input",rdList);
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="acc2"&&/^#[0-9a-f]{6}$/i.test(t.value)){UI.acc=t.value.toLowerCase();uiSave()}});
 $("lgSp").addEventListener("input",lgCats);
 $("plL").addEventListener("click",function(e){var b=e.target.closest("[data-pls]");if(!b)return;e.stopPropagation();dpShow(b.dataset.pls,+b.dataset.pst);plList()});
@@ -2864,29 +2944,32 @@ var RCK="parklog.rides.v1",RC=(function(){
     if(r&&typeof r==="object")Object.keys(r).slice(0,8).forEach(function(k){
       var e=r[k];if(!e||typeof e.t!=="number"||!e.r||typeof e.r!=="object")return;
       function pts(q){var m={};if(q&&typeof q==="object")Object.keys(q).slice(0,800).forEach(function(i){var c=q[i];if(Array.isArray(c)&&typeof c[0]==="number"&&typeof c[1]==="number"&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180)m[i]=[c[0],c[1]]});return m}
-      o[k]={t:e.t,r:pts(e.r),s:e.s&&typeof e.s==="object"?pts(e.s):undefined};
+      function nms(q){var m={};if(q&&typeof q==="object")Object.keys(q).slice(0,800).forEach(function(i){if(typeof q[i]==="string"&&q[i])m[i]=q[i].slice(0,60)});return m}
+      o[k]={t:e.t,r:pts(e.r),s:e.s&&typeof e.s==="object"?pts(e.s):undefined,nm:e.nm&&typeof e.nm==="object"?nms(e.nm):undefined};
     });
   }catch(x){}
   return o;
 })(),RCL={},RCE={};
 function rcLoad(pid){
-  var e=RC[pid];if(e&&e.s!==undefined&&Date.now()-e.t<30*864e5)return;
+  var e=RC[pid];if(e&&e.s!==undefined&&e.nm!==undefined&&Date.now()-e.t<30*864e5)return;
   if(RCL[pid])return;
   RCL[pid]=1;delete RCE[pid];
   qGet("/entity/"+encodeURIComponent(pid)+"/children").p.then(function(j){
-    var m={},sm={},n=0;
+    var m={},sm={},nmap={},n=0;
     (Array.isArray(j&&j.children)?j.children:[]).forEach(function(c){
       var l=c&&c.location;
       if(c&&typeof c.id==="string"&&l&&typeof l.latitude==="number"&&typeof l.longitude==="number"&&Math.abs(l.latitude)<=90&&Math.abs(l.longitude)<=180){
         var pt=[Math.round(l.latitude*1e6)/1e6,Math.round(l.longitude*1e6)/1e6];
         if(c.entityType==="ATTRACTION"){m[c.id]=pt;n++}else if(c.entityType==="SHOW")sm[c.id]=pt;
       }
+      if(c&&typeof c.id==="string"&&c.entityType==="ATTRACTION"&&typeof c.name==="string"&&c.name.trim())nmap[c.id]=c.name.trim().slice(0,60);
     });
     /* nothing found: look again in a week */
-    RC[pid]={t:n?Date.now():Date.now()-23*864e5,r:m,s:sm};
+    RC[pid]={t:n?Date.now():Date.now()-23*864e5,r:m,s:sm,nm:nmap};
     Object.keys(RC).sort(function(a,b){return RC[b].t-RC[a].t}).slice(6).forEach(function(k){delete RC[k]});
     try{localStorage.setItem(RCK,JSON.stringify(RC))}catch(x){}
     delete RCL[pid];if(tab==="day")dRender();if($("shRide").classList.contains("open"))rideSheet();
+    rnPaint();rnGo();
   }).catch(function(){delete RCL[pid];RCE[pid]=1;if(tab==="day")dRender()});
 }
 function nearRefresh(force){
@@ -2921,6 +3004,234 @@ function dNear(){
     return '<div class="qrow dsr"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="dsub">'+dLabel(x.d)+' · '+walkMin(x.d)+' min walk</span></button><div class="qr">'+dBell(i)+'<div class="qw '+dTone(i.wait)+'"><b>'+i.wait+'</b><small>min</small></div></div></div>';
   }).join("")+'</div></div>';
 }
+
+/* ===== Rides: one entry for every ride you take, so the same attraction can be logged again and again ===== */
+function rdDay(t){var d=new Date(t*1000-4*36e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function rdOf(a){var e=(S.rd||{})[a];return e?e.r:[]}
+function rdTodayOf(a){var k=dayKey();return rdOf(a).filter(function(t){return rdDay(t)===k})}
+function rdTomb(a,t){return (S.dr||[]).indexOf(a+"|"+t)>=0}
+function rdInfo(name){var sp=dayPark(),pk=Q.pref;return {n:name,p:sp?sp.id:"",q:pk.parkId||"",k:pk.parkName||(sp?sp.n:"")}}
+/* Adds a ride (callers save). A time that was deleted before is never reused, so a deletion cannot come back through sync. */
+function rdPut(a,info,t0){
+  S.rd=S.rd||{};var e=S.rd[a];
+  if(!e)e=S.rd[a]={n:"",p:"",q:"",k:"",r:[]};
+  e.n=String(info.n).slice(0,60);if(info.p)e.p=info.p;if(info.q)e.q=info.q;if(info.k)e.k=String(info.k).slice(0,40);
+  var t=t0||Math.floor(Date.now()/1000);
+  while(e.r.indexOf(t)>=0||rdTomb(a,t))t++;
+  e.r.push(t);e.r.sort(function(x,y){return x-y});if(e.r.length>600)e.r=e.r.slice(-600);
+  return t;
+}
+function rdDel(a,t){
+  var e=(S.rd||{})[a];if(!e)return false;var j=e.r.indexOf(t);if(j<0)return false;
+  e.r.splice(j,1);S.dr=(S.dr||[]).concat(a+"|"+t).slice(-1000);if(!e.r.length)delete S.rd[a];return true;
+}
+/* The rides taken today in the park chosen in Queue Times, newest first. */
+function rdToday(){
+  var k=dayKey(),pid=Q.pref.parkId,out=[];
+  Object.keys(S.rd||{}).forEach(function(a){
+    var e=S.rd[a];if(e.q!==pid)return;
+    var t=e.r.filter(function(x){return rdDay(x)===k});
+    if(t.length)out.push({a:a,e:e,n:t.length,last:t[t.length-1]});
+  });
+  out.sort(function(x,y){return (y.last-x.last)||x.e.n.localeCompare(y.e.n)});
+  return out;
+}
+function rdLive(a){return Q.live?Q.live.items.filter(function(x){return x.id===a})[0]||null:null}
+function rdName(a){
+  var it=rdLive(a);if(it)return it.name;
+  var e=(S.rd||{})[a];if(e&&e.n)return e.n;
+  var rc=RC[Q.pref.parkId];return rc&&rc.nm&&rc.nm[a]||"";
+}
+/* Logging a coaster that is in your coaster list also ticks it as ridden, the same as tapping it there. */
+function rdCredit(it){
+  var sp=dayPark();if(!sp||!Q.live||!it)return {id:"",won:false};
+  var M=coAll()[sp.id]||[];if(!M.length)return {id:"",won:false};
+  var mt=dMatch(M),c=M.filter(function(x){return mt[x.id]===it&&!coOn(x.id)})[0];
+  if(!c)return {id:"",won:false};
+  var full=coStat(M).full;coSet(c.id,true);
+  return {id:c.id,won:!full&&coStat(M).full,park:sp.n};
+}
+/* And it ticks the attraction off Today's list when it is on there. */
+function rdTick(pid,a){var e=dpHas(pid,a)&&dpGet(pid);if(e&&!e.m[a]){e.m[a]=Date.now();dpSave();return true}return false}
+function rdRefresh(){
+  if(tab==="day")dRender();else if(tab==="queue")qRender();
+  if($("shRide").classList.contains("open"))rideSheet();
+  if($("shRd").classList.contains("open"))rdList();
+  if($("shYr").classList.contains("open"))yrList();
+  rnPaint();
+}
+function rdLog(a){
+  var pid=Q.pref.parkId,nm=rdName(a);if(!pid||!nm)return;
+  var prev=rdOf(a),now=Math.floor(Date.now()/1000);
+  if(prev.length&&now-prev[prev.length-1]<2)return;
+  var it=rdLive(a),t=rdPut(a,rdInfo(nm)),n=rdTodayOf(a).length,cr=rdCredit(it),dn=rdTick(pid,a);
+  save();rdRefresh();
+  try{if(navigator.vibrate)navigator.vibrate(10)}catch(x){}
+  toast("Logged "+nm+(n>1?" · "+n+"× today":"")+(cr.id?" · new coaster credit":"")+(cr.won?"  🎉 "+cr.park+" complete":""),5400,{fn:function(){
+    rdDel(a,t);if(cr.id)coSet(cr.id,false);
+    if(dn){var y=DPL[pid];if(y&&y.m)delete y.m[a];dpSave()}
+    save();rdRefresh();
+  }});
+}
+/* The minus button takes the latest ride of today off; the toast puts it back. */
+function rdMinus(a){
+  var l=rdTodayOf(a);if(!l.length)return;
+  var t=l[l.length-1],e=S.rd[a],info={n:e.n,p:e.p,q:e.q,k:e.k};
+  rdDel(a,t);save();rdRefresh();
+  toast("Removed a ride · "+info.n+(l.length>1?" ("+(l.length-1)+"× today)":""),5400,{fn:function(){rdPut(a,info,t);save();rdRefresh()}});
+}
+function rdChip(a){
+  var n=rdTodayOf(a).length;
+  return n?'<span class="chip rd" role="img" aria-label="Ridden '+n+(n===1?" time":" times")+' today"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 6.5 2.5 2.5 4.5-5.5"/></svg>'+n+'×</span>':"";
+}
+var RDI={plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',minus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>'};
+/* ---- Park day card ---- */
+function dRides(){
+  var L=Q.live,l=rdToday(),n=0;
+  if(!L&&!l.length)return "";
+  l.forEach(function(x){n+=x.n});
+  var h='<div class="cc drd"><div class="dh"><h3>Rides today</h3><span>'+(n?n+(n===1?" ride":" rides")+" · "+l.length+(l.length===1?" attraction":" attractions"):"")+'</span></div>';
+  if(!l.length)h+='<p class="qnote">No rides logged yet today.</p>';
+  h+=l.map(function(x){
+    var nm=rdName(x.a)||x.e.n;
+    return '<div class="rdr"><button class="rdn" data-qride="'+esc(x.a)+'" aria-label="Details for '+esc(nm)+'"><b>'+esc(nm)+'</b><small>Last ride '+hm(x.last*1000)+'</small></button><div class="rdc"><button class="rdb" data-rdm="'+esc(x.a)+'" aria-label="Remove one ride of '+esc(nm)+'">'+RDI.minus+'</button><b aria-label="'+x.n+(x.n===1?" ride":" rides")+' today">'+x.n+'</b><button class="rdb p" data-rdp="'+esc(x.a)+'" aria-label="Log another ride on '+esc(nm)+'">'+RDI.plus+'</button></div></div>';
+  }).join("");
+  if(L)h+='<button class="btn'+(l.length?" g":"")+'" data-rdopen>Log a ride</button>';
+  var ex=[];
+  if(!RN.on&&navigator.geolocation)ex.push('<button class="lnk" data-rnon>Suggest rides when I’m near one</button>');
+  if(Object.keys(S.rd||{}).length)ex.push('<button class="lnk" data-yropen>Your ride totals</button>');
+  if(ex.length)h+='<div class="rdx">'+ex.join("")+'</div>';
+  return h+'</div>';
+}
+/* ---- the "Log a ride" list ---- */
+function rdOpen(){$("rdQ").value="";rdList();open("shRd")}
+function rdList(){
+  var L=Q.live,pid=Q.pref.parkId,nq=norm($("rdQ").value.trim()),box=$("rdL");
+  if(!pid||!L||!L.items.length){box.innerHTML='<div class="co-empty">No attractions are loaded yet.</div>';return}
+  var P=RN.on?rnPos():null,rc=RC[pid],dm={};
+  if(P&&rc)Object.keys(rc.r).forEach(function(a){dm[a]=dist(P.la,P.lo,rc.r[a][0],rc.r[a][1])});
+  var l=L.items.filter(function(i){return !nq||norm(i.name).indexOf(nq)>=0});
+  var byD=!nq&&P&&l.some(function(i){return dm[i.id]!==undefined});
+  l.sort(function(a,b){
+    if(byD){var x=dm[a.id]===undefined?1e9:dm[a.id],y=dm[b.id]===undefined?1e9:dm[b.id];if(x!==y)return x-y}
+    return byName(a,b);
+  });
+  box.innerHTML=l.length?l.map(function(i){
+    var n=rdTodayOf(i.id).length,sub=[];
+    if(byD&&dm[i.id]!==undefined&&dm[i.id]<=3000)sub.push(dLabel(dm[i.id])+" away");
+    if(i.status!=="OPERATING")sub.push(i.status==="REFURBISHMENT"?"Closed":slabel(i));
+    else if(i.wait!==null)sub.push(i.wait+" min");
+    return '<button class="lgp rdp" data-rdp="'+esc(i.id)+'" aria-label="Log a ride on '+esc(i.name)+(n?", "+n+" today":"")+'"><span class="lgn"><b>'+esc(i.name)+'</b>'+(sub.length?'<small>'+esc(sub.join(" · "))+'</small>':"")+'</span>'+(n?'<span class="rdk">'+n+'×</span>':"")+'<span class="rdplus">'+RDI.plus+'</span></button>';
+  }).join(""):'<div class="co-empty">No attractions match.</div>';
+}
+/* ---- totals ---- */
+var YR={y:"y"};
+function yrOpen(){YR.y="y";yrList();open("shYr")}
+function yrList(){
+  var yr0=new Date().getFullYear(),l=[],tot=0;
+  Object.keys(S.rd||{}).forEach(function(a){
+    var e=S.rd[a],r=YR.y==="y"?e.r.filter(function(t){return new Date(t*1000).getFullYear()===yr0}):e.r;
+    if(r.length){l.push({e:e,n:r.length});tot+=r.length}
+  });
+  l.sort(function(a,b){return (b.n-a.n)||a.e.n.localeCompare(b.e.n)});
+  document.querySelectorAll("#yrSeg button").forEach(function(b){var on=b.dataset.yrp===YR.y;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  $("yrL").innerHTML=l.length?'<div class="yrt"><b>'+tot+'</b> '+(tot===1?"ride":"rides")+' · <b>'+l.length+'</b> '+(l.length===1?"attraction":"attractions")+'</div>'+l.slice(0,200).map(function(x){return '<div class="yrr"><span class="yrn"><b>'+esc(x.e.n)+'</b>'+(x.e.k?'<small>'+esc(x.e.k)+'</small>':"")+'</span><span class="yrc">'+x.n+'</span></div>'}).join(""):'<div class="co-empty">No rides logged '+(YR.y==="y"?"this year":"yet")+'.</div>';
+}
+/* ---- close to an attraction: a card with a Log ride button ----
+   Only when you turn it on. The position stays in memory and is never sent anywhere. A precise fix is only asked for once you are close to the park. */
+var RNK="parklog.rn.v1",RN={on:false,denied:false,pos:null,dm:null,w:0,tm:0,busy:false,t:0,dis:{}};
+try{var rnj=JSON.parse(localStorage.getItem(RNK)||"null");if(rnj&&rnj.on===1)RN.on=true}catch(e){}
+function rnSave(){try{localStorage.setItem(RNK,JSON.stringify({on:RN.on?1:0}))}catch(e){}}
+function rnPos(){var P=RN.pos;return P&&Date.now()-P.t<3*6e4?P:null}
+function rnOk(){return RN.on&&!RN.denied&&!document.hidden&&!!Q.pref.parkId&&(tab==="home"||tab==="queue"||tab==="day")}
+function rnStop(){
+  if(RN.w){try{navigator.geolocation.clearWatch(RN.w)}catch(e){}RN.w=0}
+  clearTimeout(RN.tm);RN.tm=0;
+}
+function rnDm(){
+  var P=RN.pos,rc=RC[Q.pref.parkId];RN.dm=null;
+  if(!P||!rc)return;
+  Object.keys(rc.r).forEach(function(a){var d=dist(P.la,P.lo,rc.r[a][0],rc.r[a][1]);if(RN.dm===null||d<RN.dm)RN.dm=d});
+}
+function rnGot(p){
+  var c=p&&p.coords;if(!c||!isFinite(c.latitude)||!isFinite(c.longitude))return;
+  RN.pos={la:c.latitude,lo:c.longitude,acc:c.accuracy||0,t:Math.min(Date.now(),+p.timestamp||Date.now())};
+  rnDm();rnPaint();rnGo();
+}
+function rnErr(e){
+  if(e&&e.code===1){RN.denied=true;rnStop();rnUI()}
+}
+/* Listens closely (GPS) only while you are within 3 km of an attraction of the park, and otherwise looks once a minute at low accuracy. */
+function rnGo(){
+  if(!RN.on||RN.denied||!navigator.geolocation||!rnOk()){rnStop();return}
+  var pid=Q.pref.parkId;
+  if(!RC[pid]&&!RCE[pid])rcLoad(pid);
+  rnDm();
+  var near=RN.dm!==null&&rnPos()&&RN.dm<=3000;
+  if(near){
+    clearTimeout(RN.tm);RN.tm=0;
+    if(!RN.w)RN.w=navigator.geolocation.watchPosition(rnGot,rnErr,{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+    return;
+  }
+  if(RN.w){try{navigator.geolocation.clearWatch(RN.w)}catch(e){}RN.w=0}
+  if(RN.busy||RN.tm)return;
+  if(Date.now()-RN.t<55000){RN.tm=setTimeout(function(){RN.tm=0;rnGo()},60000-(Date.now()-RN.t));return}
+  RN.busy=true;RN.t=Date.now();
+  navigator.geolocation.getCurrentPosition(function(p){RN.busy=false;rnGot(p);if(!RN.w&&!RN.tm)RN.tm=setTimeout(function(){RN.tm=0;rnGo()},60000)},function(e){RN.busy=false;rnErr(e);if(!RN.w&&!RN.tm&&!RN.denied)RN.tm=setTimeout(function(){RN.tm=0;rnGo()},60000)},{enableHighAccuracy:false,timeout:12000,maximumAge:30000});
+}
+function rnEnable(){
+  if(!navigator.geolocation){rnUI();return}
+  var m=$("rnm");if(m)m.textContent="Checking your location…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    RN.on=true;RN.denied=false;rnSave();rnUI();rnGot(p);rnGo();if(tab==="day")dRender();
+  },function(e){
+    RN.on=false;RN.denied=!!(e&&e.code===1);rnSave();rnUI();
+    var m2=$("rnm");if(m2)m2.textContent=e&&e.code===1?"Location is blocked. Allow location for this app in your phone’s settings, then try again.":"Couldn’t find your location. Try again outdoors.";
+    toast(e&&e.code===1?"Location is blocked for Park Log.":"Couldn’t find your location.",3600);
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
+}
+function rnDisable(){RN.on=false;RN.pos=null;RN.dm=null;RN.denied=false;rnStop();rnSave();rnUI();rnPaint();if(tab==="day")dRender()}
+function rnUI(){
+  if(!$("rnOn"))return;
+  var on=RN.on;$("rnOn").hidden=on;$("rnOff").hidden=!on;
+  $("rnm").textContent=!navigator.geolocation?"This browser can’t share your location, so ride suggestions aren’t available here.":on?(RN.denied?"Ride suggestions are on, but location is blocked right now. Allow location for this app in your phone’s settings.":"On. Standing next to an attraction of your Queue Times park shows a Log ride button. Your location stays on this phone."):"Shows a Log ride button when you stand next to an attraction. Uses your location while the app is open and never sends it anywhere.";
+}
+/* The attractions you are standing next to: within about 35 to 70 m depending on how precise the position is. */
+function rnNear(){
+  var pid=Q.pref.parkId,P=rnPos(),rc=pid&&RC[pid];
+  if(!RN.on||RN.denied||!P||!rc||P.acc>80)return [];
+  var T=Math.max(35,Math.min(70,P.acc+20)),out=[],now=Date.now();
+  Object.keys(rc.r).forEach(function(a){
+    var d=dist(P.la,P.lo,rc.r[a][0],rc.r[a][1]);if(d>T)return;
+    if(RN.dis[a]&&RN.dis[a]>now)return;
+    var it=rdLive(a);
+    if(it&&(it.status==="CLOSED"||it.status==="REFURBISHMENT"))return;
+    var nm=it?it.name:(rc.nm&&rc.nm[a]);if(!nm)return;
+    out.push({a:a,n:nm,d:d});
+  });
+  out.sort(function(x,y){return x.d-y.d});
+  return out.slice(0,3);
+}
+function rnHTML(){
+  var l=rnNear();if(!l.length)return "";
+  var f=l[0],n0=rdTodayOf(f.a).length;
+  var h='<div class="harr rnear" role="region" aria-label="Attractions close to you"><div class="harr-h"><span class="harr-pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="harr-t"><b>You’re near '+esc(f.n)+'</b><small>'+dLabel(f.d)+' away'+(n0?" · ridden "+n0+"× today":"")+'</small></span></div>'
+   +'<button class="harr-x" data-rnx="'+esc(f.a)+'" aria-label="Hide '+esc(f.n)+' for a while"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg></button>'
+   +'<button class="btn" data-rdp="'+esc(f.a)+'">'+(n0?"Log another ride":"Log ride")+'</button>';
+  if(l.length>1)h+='<div class="rnmore">'+l.slice(1).map(function(x){var n=rdTodayOf(x.a).length;return '<div class="rnr"><span class="rnt"><b>'+esc(x.n)+'</b><small>'+dLabel(x.d)+(n?" · ridden "+n+"× today":"")+'</small></span><button class="btn g" data-rdp="'+esc(x.a)+'" aria-label="Log a ride on '+esc(x.n)+'">Log ride</button></div>'}).join("")+'</div>';
+  return h+'</div>';
+}
+function rnSlot(id){var h=rnHTML();return '<div id="'+id+'"'+(h?'':' hidden')+'>'+h+'</div>'}
+function rnPaint(){
+  var h=rnHTML(),ids={home:"rnHome",queue:"rnQ",day:"rnDay"};
+  Object.keys(ids).forEach(function(t){
+    var el=$(ids[t]);if(!el)return;
+    var on=tab===t&&h;
+    if(!on){if(!el.hidden||el.innerHTML){el.hidden=true;el.innerHTML="";el._h=""}return}
+    if(el._h!==h||el.hidden){el.innerHTML=h;el.hidden=false;el._h=h}
+  });
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden)rnStop();else rnGo()});
 /* ---- Parking spot and notes for today, per park, kept on this device for 36 hours ---- */
 var TDK="parklog.today.v1",TD=(function(){
   var o={};try{var r=JSON.parse(localStorage.getItem(TDK)||"null");
@@ -3498,7 +3809,7 @@ function dRender(){
   dpRouteTry();
   var sp=dayPark(),U=dUsual();
   var h='<button class="qpark'+(Q.fx?" ld":"")+'" data-qopen>'+qParkInner(p,Q.fx)+'</button>';
-  h+=dWarn()+dNow(U)+dToday(sp)+dTools()+dWeather()+dPlan()+dNear()+dShort()+dCompare(U)+dSkip()+dShows()+dCoasters(sp)+(Q.live?qUpdates(Q.live.items):"")+dCrowd(p.parkId)+dBest(p.parkId)+dWeek(p.parkId)+dMine(sp)+'<button class="btn g" data-dattr style="margin-top:12px">All attractions</button>'+dSrc();
+  h+=dWarn()+rnSlot("rnDay")+dNow(U)+dToday(sp)+dRides()+dTools()+dWeather()+dPlan()+dNear()+dShort()+dCompare(U)+dSkip()+dShows()+dCoasters(sp)+(Q.live?qUpdates(Q.live.items):"")+dCrowd(p.parkId)+dBest(p.parkId)+dWeek(p.parkId)+dMine(sp)+'<button class="btn g" data-dattr style="margin-top:12px">All attractions</button>'+dSrc();
   var hw=B.querySelector(".hw"),sl=hw?hw.scrollLeft:0;
   B.innerHTML=h;coPop="";
   if(sl){var hw2=B.querySelector(".hw");if(hw2)hw2.scrollLeft=sl}
@@ -3519,11 +3830,13 @@ function cfNow(){var p=Q.pref.parkId;if(p)cfPull(p)}
 function rideOpen(id){RS.id=id;rideSheet();open("shRide")}
 function rideSheet(){
   var it=Q.live&&Q.live.items.filter(function(x){return x.id===RS.id})[0];
-  if(!it){$("rsH").textContent="Attraction";$("rsB").innerHTML='<p class="qnote">This attraction isn’t in the latest live data.</p>';$("rsBell").hidden=true;$("rsPlan").hidden=true;return}
+  if(!it){$("rsH").textContent="Attraction";$("rsB").innerHTML='<p class="qnote">This attraction isn’t in the latest live data.</p>';$("rsBell").hidden=true;$("rsPlan").hidden=true;$("rsRide").hidden=true;return}
   var rf=it.status==="REFURBISHMENT",op=it.status==="OPERATING"&&it.wait!==null,on=aFind(Q.pref.parkId,it.id);on=on&&on.armed;
-  $("rsH").textContent=it.name;$("rsBell").hidden=false;$("rsBell").dataset.qb=it.id;$("rsBell").textContent=on?"Edit queue alert":"Set a queue alert";
+  $("rsH").textContent=it.name;$("rsRide").hidden=false;$("rsRide").dataset.rdp=it.id;$("rsBell").hidden=false;$("rsBell").dataset.qb=it.id;$("rsBell").textContent=on?"Edit queue alert":"Set a queue alert";
   $("rsPlan").hidden=false;$("rsPlan").textContent=dpHas(Q.pref.parkId,it.id)?"Remove from today’s list":"Add to today’s list";
   var h='<div class="rs-top"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(it))+'">'+esc(rf?"Closed":slabel(it))+'</span>'+(op?'<span class="rs-w"><b>'+it.wait+'</b>min</span>':"")+'</div>';
+  var rn1=rdTodayOf(it.id).length,rn2=rdOf(it.id).length;
+  if(rn2)h+='<div class="rs-rdi"><span><b>'+rn1+'</b> today</span><span><b>'+rn2+'</b> in total</span>'+(rn1?'<button class="lnk" data-rdm="'+esc(it.id)+'">Remove last ride</button>':"")+'</div>';
   var pidm=Q.pref.parkId,cc=pidm&&RC[pidm]&&RC[pidm].r[it.id];
   if(!cc&&pidm&&!RCE[pidm])rcLoad(pidm);
   if(LOC.on)nearRefresh(false);
@@ -3565,7 +3878,7 @@ function qRender(){
   }else if(!Q.live){
     h=Q.lstate==="err"?'<div class="qerrc"><b>Couldn’t load live data</b><p>'+esc(Q.lerr)+' Check your connection and try again. If you opened this page inside claude.ai, the viewer blocks requests to outside sites, so use your hosted copy instead.</p><button class="btn" data-qrf>Try again</button></div>':'<div class="qload">Loading live queue times…<i></i><i></i><i></i><i></i></div>';
   }else h=qLiveHTML();
-  $("qbody").innerHTML=(p.parkId?'<button class="pdl" data-pday="">Open Park day<svg viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg></button>':"")+h;
+  $("qbody").innerHTML=(p.parkId?rnSlot("rnQ")+'<button class="pdl" data-pday="">Open Park day<svg viewBox="0 0 10 10"><path d="M3 1.5 6.5 5 3 8.5"/></svg></button>':"")+h;
   var qp=$("qpark");qp.classList.toggle("ld",!!(p.parkId&&Q.fx));
   $("qbody").classList.toggle("fx",!!(p.parkId&&Q.fx));
   $("qbody").querySelectorAll(".qrow,.cc").forEach(function(e,i){e.style.setProperty("--d",Math.min(i,14))});
@@ -3606,7 +3919,7 @@ function qLiveHTML(){
     else if(i.status==="REFURBISHMENT")right='<span class="sw" style="--sc:var(--st-closed)">Closed</span><span class="qref">(In refurbishment)</span>';
     else right='<span class="sw" style="--sc:'+scol(i)+'">'+esc(slabel(i))+'</span>';
     var rf=i.status==="REFURBISHMENT",on=aFind(Q.pref.parkId,i.id);on=on&&on.armed;
-    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id])+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
+    return '<div class="qrow"><button class="qm" data-qride="'+esc(i.id)+'" aria-label="Details for '+esc(i.name)+'"><span class="qn">'+esc(i.name)+'</span><span class="qmeta"><span class="pill" style="--sc:'+(rf?"var(--st-closed)":scol(i))+'">'+esc(rf?"Closed":slabel(i))+'</span>'+lvChip(HF[i.id])+rdChip(i.id)+'</span></button><div class="qr"><button class="bell'+(on?" on":"")+'" data-qb="'+esc(i.id)+'" aria-label="'+(on?"Edit":"Set")+' a queue alert for '+esc(i.name)+'"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button><div class="qw'+(i.status==="OPERATING"&&i.wait!==null?(i.wait<=20?" lo":i.wait<=45?" mid":" hi"):"")+'">'+right+'</div></div></div>';
   }).join(""):'<div class="qempty">No attractions listed.</div>';
   return h+'</div>';
 }
@@ -4014,10 +4327,11 @@ function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
 function ySnap(o){
   var vs={};Object.keys(o.visits).sort().forEach(function(k){vs[k]=o.visits[k].slice().sort(function(a,b){return a-b})});
   var byId=function(a,b){return a.id<b.id?-1:1};
-  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp)};
+  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),dr:(o.dr||[]).slice().sort()};
 }
 function ySnapC(r){var x={};Object.keys(r||{}).sort().forEach(function(k){x[k]=[r[k][0],r[k][1]]});return x}
 function ySnapP(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,c:e.c,k:e.k,s:e.s,e:e.e,p:e.p.slice().sort(),t:e.t,d:e.d?1:0}});return x}
+function ySnapR(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,p:e.p,q:e.q,k:e.k,r:e.r.slice().sort(function(a,b){return a-b})}});return x}
 function ySnapX(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});return x}
 /* Visits, custom parks and trips are combined from both sides; anything deleted on either side stays deleted (the dv/dp/dt lists). Name, favourites and each coaster: the most recent change wins. */
 function yMerge(a,b){
@@ -4026,6 +4340,16 @@ function yMerge(a,b){
     (x.dv||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t<lim))dv[k]=1});
     (x.dp||[]).forEach(function(k){dp[k]=1});(x.dt||[]).forEach(function(k){dt[k]=1});
   });
+  var dr={};
+  [a,b].forEach(function(x){(x.dr||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t*1000<lim))dr[k]=1})});
+  var rd={};
+  /* Rides from both sides are combined; a ride deleted on either side stays deleted. The name comes from the side with the latest ride. */
+  [a,b].forEach(function(x){Object.keys(x.rd||{}).forEach(function(k){
+    var e=x.rd[k],m=rd[k]||(rd[k]={n:e.n,p:e.p,q:e.q,k:e.k,m:-1,s:{}}),mx=e.r.length?e.r[e.r.length-1]:0;
+    e.r.forEach(function(t){if(!dr[k+"|"+t])m.s[t]=1});
+    if(mx>m.m){m.m=mx;m.n=e.n;m.p=e.p||m.p;m.q=e.q||m.q;m.k=e.k||m.k}
+  })});
+  Object.keys(rd).forEach(function(k){var m=rd[k],r=Object.keys(m.s).map(Number).sort(function(x,y){return x-y});if(r.length)rd[k]={n:m.n,p:m.p,q:m.q,k:m.k,r:r};else delete rd[k]});
   var parks=[],seen={};
   [a,b].forEach(function(x){x.parks.forEach(function(p){if(seen[p.id]||(p.x&&dp[p.id]))return;seen[p.id]=1;parks.push(p)})});
   var visits={};
@@ -4044,7 +4368,7 @@ function yMerge(a,b){
   Object.keys(cx).forEach(function(k){if(!seen[cx[k].p]||(cx[k].d&&cx[k].t<lim))delete cx[k]});
   Object.keys(pa).forEach(function(k){var e=pa[k];e.p=e.p.filter(function(id){return seen[id]});if(e.d?e.t<lim:!e.p.length)delete pa[k]});
   var ub=(b.ut||0)>(a.ut||0),fb=(b.ft||0)>(a.ft||0);
-  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp};
+  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp,rd:rd,dr:Object.keys(dr).slice(-1000)};
 }
 function yUI(){
   if(!$("sy"))return;
