@@ -65,12 +65,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .c1{background:var(--acc)}.c2{background:var(--teal)}
 .cc{margin-top:12px;background:var(--card);border-radius:20px;padding:16px}
 .cc h3,.th h3{margin:0;font-size:17px}
-.cr{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:10px;margin-top:12px}
-.cr span.f{font-size:22px}
-.cr .nm2{font-size:14px;font-weight:600;margin-bottom:5px}
 .bar{height:10px;border-radius:5px;background:var(--seg);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:5px;transition:width .25s}
-.cr b{font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);font-size:14px;margin-top:10px}
 .th{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
 .lnk{color:var(--acx);font-size:14px;font-weight:600}
@@ -899,6 +895,38 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 .hv .sp,.hv .sv{color:var(--acx)}
 .hv .cn{color:var(--mute)}
 .hv.hve input{width:96px;padding:8px 10px;border-radius:12px}
+/* want to visit and yearly goals */
+.pbt{display:flex;gap:8px;flex:none}
+.pwl[hidden]{display:none}
+.wlb{flex:none;width:40px;height:44px;display:grid;place-items:center;color:var(--mute);opacity:.7}
+.wlb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.wlb.on{color:var(--acx);opacity:1}.wlb.on svg{fill:currentColor}
+.glc{display:grid;gap:10px;margin-top:12px}
+.glc:empty{display:none}
+.glcard,.glp{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 34%,transparent)}
+.glh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.glt{display:flex;align-items:center;gap:8px;font-size:17px}
+.glt svg,.gli svg{width:22px;height:22px;fill:none;stroke:var(--acx);stroke-width:1.7}
+.glrow+.glrow{margin-top:12px}
+.gll{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;margin-bottom:6px}
+.gll b{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px}
+.gll b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.glrow.ok .gll b{color:var(--g)}
+.glb{height:8px;border-radius:4px;background:var(--seg);overflow:hidden}
+.glb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acx))}
+.glrow.ok .glb i{background:var(--g)}
+.gln{margin:12px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
+.gln b{color:var(--ink);font-weight:600}
+.glp{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.gli{flex:none;width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--acc) 22%,transparent);display:grid;place-items:center}
+.glx{flex:1;min-width:0;display:grid;gap:2px}
+.glx b{font-size:16px}
+.glx small{font-size:13px;color:var(--mute);line-height:1.3}
+.glz{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:22px;line-height:1}
+.glr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.glr .glx b{font-size:17px}
+.glst{flex:none;display:flex;align-items:center;gap:6px}
+.glin{width:60px;text-align:center;font-size:26px;font-weight:700;padding:6px 0;border-radius:12px;font-variant-numeric:tabular-nums}
 /* Home spending card */
 .spc{position:relative;overflow:hidden;display:block;margin-top:12px;padding:16px 16px 14px;min-height:0}
 .spc::before{content:"";position:absolute;right:-24%;top:-46%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 38%,transparent),transparent);pointer-events:none}
@@ -1198,6 +1226,11 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 .wr-sl span:nth-child(2){flex:1}
 .wr-sl b{font-variant-numeric:tabular-nums}
 .wr-priv{margin:0;font-size:13px;opacity:.6;font-weight:600}
+.wr-tk{margin:12px 0 0;font-size:15px;font-weight:600;opacity:.92;display:flex;align-items:center;gap:7px;line-height:1.3}
+.wr-tk svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wr-gap{margin-top:6px}
+.wr-nx{display:grid;gap:6px;margin-top:6px}
+.wr-nx .wr-btn,.wr-nx .wr-lnk{width:100%}
 .k-card{justify-content:flex-start;gap:12px;padding-top:calc(70px + env(safe-area-inset-top,0px))}
 .wr-pw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .wr-poster{height:100%;width:auto;max-width:100%;object-fit:contain;aspect-ratio:9/16;border-radius:20px;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14);animation:wrTilt 1s cubic-bezier(.2,.8,.2,1) both;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
@@ -1286,12 +1319,12 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
     <div class="cd c2 spc" id="spc" hidden><div class="sph"><div class="spl"><div class="ct"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8l11-3v3M16.5 14h.01"/></svg><span class="l">Spent</span></div><div class="spv" id="spv"></div><small id="spn"></small></div><div class="spm" id="spm" role="img" hidden></div></div><div class="seg4 seg2 spsw" id="spsw" role="group" aria-label="Show spending by" hidden><button data-spt="c" class="on" aria-pressed="true">Category</button><button data-spt="p" aria-pressed="false">Park</button></div><div class="spb" id="spb" hidden></div><div class="spp" id="spp" hidden></div><button class="lnk spmore" id="spmore" data-spall hidden></button><div class="spf" id="spf" hidden></div></div>
   </div>
   <div id="hpa"></div>
-  <div class="cc" id="byc" hidden><div class="chd"><h3>Visits by country</h3><span id="byn"></span></div><div id="by"></div></div>
 </section>
 
 <section class="page wrap" id="pLog" hidden>
   <div class="top"><h1>Park Log</h1><button class="gear" data-g aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.49 4.55 L10.81 2.17 L13.19 2.17 L13.51 4.55 L16.20 5.67 L18.11 4.21 L19.79 5.89 L18.33 7.80 L19.45 10.49 L21.83 10.81 L21.83 13.19 L19.45 13.51 L18.33 16.20 L19.79 18.11 L18.11 19.79 L16.20 18.33 L13.51 19.45 L13.19 21.83 L10.81 21.83 L10.49 19.45 L7.80 18.33 L5.89 19.79 L4.21 18.11 L5.67 16.20 L4.55 13.51 L2.17 13.19 L2.17 10.81 L4.55 10.49 L5.67 7.80 L4.21 5.89 L5.89 4.21 L7.80 5.67Z"/><circle cx="12" cy="12" r="3.1"/></svg></button></div>
   <div class="hero hx cp" id="lsum"></div>
+  <div class="glc" id="glc"></div>
   <div class="srch"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" type="search" placeholder="Search parks" autocomplete="off" autocorrect="off"></div>
   <div class="pills" id="cf"></div>
   <div class="lrow"><span class="lcn" id="lc"></span><label class="sortl"><span>Sorted by</span><span class="sws"><span id="lsl" aria-hidden="true">A–Z</span><svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg><select id="lsort" aria-label="Sort parks"><option value="az">A–Z</option><option value="most">Most visited</option><option value="recent">Recently visited</option><option value="first">Visited first</option><option value="new">Not yet visited</option></select></span></label></div>
@@ -1403,7 +1436,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 </div></div>
 
 <div class="shade" id="shHist"><div class="sheet">
-  <div class="phd"><div class="pht"><h2 id="hT">Park</h2><span class="pcn" id="hC"></span></div><button class="pfav" id="hFav" data-f="" aria-pressed="false" aria-label="Add to favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button></div>
+  <div class="phd"><div class="pht"><h2 id="hT">Park</h2><span class="pcn" id="hC"></span></div><div class="pbt"><button class="pfav pwl" id="hWl" data-wl="" aria-pressed="false" aria-label="Add to Want to visit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V4.8a1 1 0 0 1 1-1z"/></svg></button><button class="pfav" id="hFav" data-f="" aria-pressed="false" aria-label="Add to favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button></div></div>
   <div class="pst" id="hSt"></div>
   <button class="btn" data-hp>Log a visit today</button>
   <label for="hDate">Add a visit on another date</label>
@@ -1425,6 +1458,16 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
   <div class="wr-msg" id="wrMsg" role="status"></div>
   <div class="wr-live" id="wrLive" aria-live="polite"></div>
 </div>
+<div class="shade" id="shGoal"><div class="sheet">
+  <h2 id="glT">Goal</h2>
+  <p class="spsub" id="glSub"></p>
+  <div class="glr"><div class="glx"><b>Visits</b><small>Park days you log</small></div><div class="glst"><button class="pm m" data-gls="v-" aria-label="Fewer visits">−</button><input class="glin" id="glV" type="text" inputmode="numeric" maxlength="2" aria-label="Visits goal" autocomplete="off"><button class="pm p" data-gls="v+" aria-label="More visits">+</button></div></div>
+  <div class="glr"><div class="glx"><b>New parks</b><small>Parks you visit for the first time that year. 0 skips it.</small></div><div class="glst"><button class="pm m" data-gls="p-" aria-label="Fewer new parks">−</button><input class="glin" id="glP" type="text" inputmode="numeric" maxlength="2" aria-label="New parks goal" autocomplete="off"><button class="pm p" data-gls="p+" aria-label="More new parks">+</button></div></div>
+  <div class="msg" id="glMsg"></div>
+  <button class="btn" data-glsave>Save goal</button>
+  <button class="btn g" id="glrm" data-glrm hidden>Remove goal</button>
+  <button class="btn g" data-close>Cancel</button>
+</div></div>
 <div class="shade" id="shSp"><div class="sheet">
   <h2>Spent</h2>
   <p class="spsub" id="spSub"></p>
@@ -1638,7 +1681,7 @@ function merge(s){
   for(var c in DEF)DEF[c].forEach(function(n){var id=pidOf(c,n);if(!have[id]&&!mine[c+"|"+norm(n)]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
   return s;
 }
-function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[],rd:{},dr:[]})}
+function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[],rd:{},dr:[],wl:{},gl:{}})}
 function clean(o){
   if(!o||!Array.isArray(o.parks)||typeof o.visits!=="object"||!o.visits)return null;
   var parks=[],seen={},v={};
@@ -1693,9 +1736,19 @@ function clean(o){
     r.sort(function(x,y){return x-y});
     rd[a]={n:typeof e.n==="string"?e.n.slice(0,60):"",p:typeof e.p==="string"&&seen[e.p]?e.p:"",q:typeof e.q==="string"?e.q.slice(0,60):"",k:typeof e.k==="string"?e.k.slice(0,40):"",r:r.slice(-600)};
   });
+  /* wl: parks you want to visit. park id -> [time of last change, 1 = on the list / 0 = taken off]. gl: yearly goals. "2027" -> [time of last change, visits, new parks]; 0 and 0 = no goal. */
+  var wl={},gl={};
+  if(o.wl&&typeof o.wl==="object")Object.keys(o.wl).slice(0,2000).forEach(function(k){var e=o.wl[k];if(seen[k]&&Array.isArray(e)&&typeof e[0]==="number"&&isFinite(e[0])&&(e[1]===0||e[1]===1)&&!(e[1]===0&&e[0]<lim))wl[k]=[e[0],e[1]]});
+  if(o.gl&&typeof o.gl==="object")Object.keys(o.gl).slice(0,12).forEach(function(k){
+    var e=o.gl[k],y=+k;
+    if(!/^\d{4}$/.test(k)||y<2000||y>2100||!Array.isArray(e)||typeof e[0]!=="number"||!isFinite(e[0]))return;
+    var v=Math.round(+e[1]),n=Math.round(+e[2]);
+    if(!isFinite(v)||!isFinite(n)||v<0||v>99||n<0||n>99||(!v&&!n&&e[0]<lim))return;
+    gl[k]=[e[0],v,n];
+  });
   var allr=[];Object.keys(rd).forEach(function(a){rd[a].r.forEach(function(t){allr.push(t)})});
   if(allr.length>8000){allr.sort(function(x,y){return x-y});var cutr=allr[allr.length-8000];Object.keys(rd).forEach(function(a){rd[a].r=rd[a].r.filter(function(t){return t>=cutr});if(!rd[a].r.length)delete rd[a]})}
-  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),rd:rd,dr:dr});
+  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),rd:rd,dr:dr,wl:wl,gl:gl});
 }
 function load(){try{var r=localStorage.getItem(KEY);if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
@@ -1913,27 +1966,95 @@ function home(){
   spn=Object.keys(spv).length;
   $("spc").hidden=!spn;
   if(spn)spendCard(sps,spn,spv,spcat,spk,spm);
-  $("tiles").hidden=tot<=3;$("byc").hidden=!(tot>3&&cs.length>=2);
+  $("tiles").hidden=tot<=3;
   $("up").textContent=up;$("up").setAttribute("data-cnt",up);
   var cx={year:" this year",prev:" in "+(yr-1),month:" this month",last:" last month"}[range]||"";
   $("upn").innerHTML=newK?'<span class="ach">'+newK+' new'+cx+'</span>':'No new parks';
   $("tp").textContent=top?top.n:"No visits yet";
   $("tpn").innerHTML=top?FL[top.c]+' <span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
-  $("byn").textContent=cs.length+(cs.length===1?" country":" countries");
-  $("by").innerHTML=cs.map(function(c){
-    return '<div class="cr"><span class="f">'+FL[c]+'</span><div><div class="nm2">'+CN[c]+'</div><div class="bar"><i style="width:'+(by[c]/mx*100)+'%;background:var(--acc)"></i></div></div><b data-cnt="'+by[c]+'">'+by[c]+'</b></div>';
-  }).join("");
   nHome();tHome();paHome();dHome();arRender();
 }
+/* ---- Want to visit: parks you have not been to yet and would like to. It lives on its own list, so it never changes your visits. A park drops off the list by itself once you have visited it. ---- */
+var wish=false;
+function wlOn(id){var e=(S.wl||{})[id];return !!(e&&e[1]===1&&!(S.visits[id]||[]).length)}
+function wlList(){return S.parks.filter(function(p){return wlOn(p.id)})}
+function wlToggle(id){
+  if(!S.parks.some(function(p){return p.id===id})||(S.visits[id]||[]).length)return;
+  var on=wlOn(id),e=(S.wl=S.wl||{})[id];
+  S.wl[id]=[Math.max(Date.now(),e?e[0]+1:0),on?0:1];save();render();
+  if($("shHist").classList.contains("open"))hist();
+  toast((on?"Removed from Want to visit":"On your Want to visit list")+" · "+parkName(id),undefined,{fn:function(){wlToggle(id)}});
+}
+/* ---- Yearly goal: visits and parks you visit for the first time that year ---- */
+function glGet(y){var e=(S.gl||{})[y];return e&&(e[1]>0||e[2]>0)?{v:e[1],p:e[2]}:null}
+function glSetY(y,v,n){S.gl=S.gl||{};var e=S.gl[y];S.gl[y]=[Math.max(Date.now(),e?e[0]+1:0),v,n];save()}
+function glProg(y){
+  var a=new Date(y,0,1).getTime(),b=new Date(y+1,0,1).getTime()-1,v=0,n=0;
+  S.parks.forEach(function(p){
+    var l=S.visits[p.id]||[];if(!l.length)return;
+    var first=Math.min.apply(null,l);
+    l.forEach(function(t){if(t>=a&&t<=b)v++});
+    if(first>=a&&first<=b)n++;
+  });
+  return {v:v,p:n};
+}
+function glSug(y){var r=glProg(y-1);return r.v?{v:Math.min(99,Math.max(r.v+1,Math.round(r.v*1.25))),p:Math.max(1,Math.min(5,r.p))}:{v:10,p:1}}
+function glYears(){var n=new Date(),y=n.getFullYear();return n.getMonth()===11?[y,y+1]:[y]}
+var GL={y:0};
+var ICT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',ICK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+function glHtml(){
+  var ys=glYears(),cy=new Date().getFullYear(),h="";
+  ys.forEach(function(y,i){
+    var g=glGet(y);
+    if(!g){
+      if(i===ys.length-1)h+='<button class="glp" data-gl="'+y+'"><span class="gli">'+ICT+'</span><span class="glx"><b>Set your '+y+' goal</b><small>Choose how many visits and new parks</small></span><span class="glz" aria-hidden="true">+</span></button>';
+      return;
+    }
+    var pr=glProg(y),rows="",notes=[];
+    function row(l,have,want){var ok=have>=want;return '<div class="glrow'+(ok?" ok":"")+'"><div class="gll"><span>'+l+'</span><b>'+(ok?ICK:"")+have+' of '+want+'</b></div><div class="glb"><i style="width:'+Math.min(100,have/want*100).toFixed(1)+'%"></i></div></div>'}
+    if(g.v)rows+=row("Visits",pr.v,g.v);
+    if(g.p)rows+=row("New parks",pr.p,g.p);
+    if(y>cy)notes.push("Starts on 1 January.");
+    var wl=wlList();
+    if(g.p&&pr.p<g.p&&wl.length)notes.push("Want to visit: "+wl.slice(0,3).map(function(p){return "<b>"+esc(p.n)+"</b>"}).join(", ")+(wl.length>3?" +"+(wl.length-3):"")+".");
+    h+='<div class="glcard"><div class="glh"><span class="glt">'+ICT+'<b>'+y+' goal</b></span><button class="lnk" data-gl="'+y+'" aria-label="Edit the '+y+' goal">Edit</button></div>'+rows+(notes.length?'<p class="gln">'+notes.join(" ")+'</p>':"")+'</div>';
+  });
+  return h;
+}
+function glPaint(){$("glV").value=GL.v;$("glP").value=GL.p}
+function glRead(){
+  var v=parseInt($("glV").value,10),n=parseInt($("glP").value,10);
+  GL.v=isFinite(v)?Math.max(0,Math.min(99,v)):0;GL.p=isFinite(n)?Math.max(0,Math.min(99,n)):0;
+}
+function glOpen(y){
+  var g=glGet(y),s=glSug(y),pr=glProg(y-1);
+  GL={y:y,v:g?g.v:s.v,p:g?g.p:s.p};glPaint();
+  $("glT").textContent=y+" goal";
+  $("glSub").textContent=pr.v?"In "+(y-1)+" you made "+wrPl(pr.v,"visit")+" and visited "+wrPl(pr.p,"new park")+".":"Choose what you would like to reach in "+y+".";
+  $("glMsg").textContent="";$("glrm").hidden=!g;
+  open("shGoal");
+}
+function glSave(){
+  glRead();
+  if(!GL.v&&!GL.p){$("glMsg").textContent="Choose a number above 0, or remove the goal.";return}
+  glSetY(GL.y,GL.v,GL.p);closeAll();render();toast("Goal saved · "+GL.y);
+}
+function glRemove(){
+  var y=GL.y,old=glGet(y);if(!old)return;
+  glSetY(y,0,0);closeAll();render();
+  toast("Goal removed · "+y,undefined,{fn:function(){glSetY(y,old.v,old.p);render()}});
+}
 function log(){
-  $("cf").innerHTML=[["all","All"],["fav","Favorites"],["eu","Europe"],["na","North America"]].map(function(x){
-    var k=x[0],isR=k==="eu"||k==="na",on=k==="all"?(!fav&&!reg&&!cty):k==="fav"?fav:reg===k,lab=x[1];
+  var wn=wlList().length;
+  $("cf").innerHTML=[["all","All"],["fav","Favorites"]].concat(wn||wish?[["wl","Want to visit"]]:[]).concat([["eu","Europe"],["na","North America"]]).map(function(x){
+    var k=x[0],isR=k==="eu"||k==="na",on=k==="all"?(!fav&&!reg&&!cty&&!wish):k==="fav"?fav:k==="wl"?wish:reg===k,lab=x[1];
     if(isR&&on&&cty)lab=FL[cty]+" "+CN[cty];
-    return '<button data-cf="'+k+'" class="'+(on?"on":"")+'"'+(isR?' aria-haspopup="dialog"':'')+(k==="fav"?' aria-pressed="'+fav+'"':'')+'>'+(k==="fav"?'<svg class="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg>':"")+lab+(isR?'<svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg>':"")+'</button>'}).join("");
+    return '<button data-cf="'+k+'" class="'+(on?"on":"")+'"'+(isR?' aria-haspopup="dialog"':'')+(k==="fav"?' aria-pressed="'+fav+'"':k==="wl"?' aria-pressed="'+wish+'"':'')+'>'+(k==="fav"?'<svg class="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg>':k==="wl"?'<svg class="pstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V4.8a1 1 0 0 1 1-1z"/></svg>':"")+lab+(isR?'<svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg>':"")+'</button>'}).join("");
   $("lsort").value=UI.sort||"az";$("lsl").textContent=$("lsort").selectedOptions[0].textContent;
   var nq=norm(q.trim());
   var ps=S.parks.filter(function(p){
     if(fav&&S.favs.indexOf(p.id)<0)return false;
+    if(wish&&!wlOn(p.id))return false;
     if(reg&&REG[p.c]!==reg)return false;
     if(cty&&p.c!==cty)return false;
     return !nq||norm(p.n).indexOf(nq)>=0||(SALT[p.id]&&norm(SALT[p.id]).indexOf(nq)>=0);
@@ -1952,33 +2073,47 @@ function log(){
   $("lc").textContent=ps.length+(ps.length===1?" park":" parks");
   /* The progress card follows the filter. With no filter it follows your home region, so a long list of far-away parks does not make it look empty. */
   var rv={};S.parks.forEach(function(p){if(nOf(p))rv[REG[p.c]]=(rv[REG[p.c]]||0)+1});
-  var hr=(rv.na||0)>(rv.eu||0)?"na":"eu",filt=fav||reg||cty||nq;
+  var hr=(rv.na||0)>(rv.eu||0)?"na":"eu",filt=fav||wish||reg||cty||nq;
   var sl=filt?ps:S.parks.filter(function(p){return REG[p.c]===hr});
   var nv=sl.filter(function(p){return nOf(p)>0}).length,pct=sl.length?Math.round(nv/sl.length*100):0;
   var sc=cty?theC(cty):reg?REGN[reg]:filt?"":REGN[hr];
   var lab=(sc?" in "+sc:"")+(fav?" · favorites":"")+(nq?" · matching search":"");
+  $("glc").innerHTML=filt?"":glHtml();
   var rc="";
   if(!filt)rc='<div class="hx-st">'+Object.keys(REGN).map(function(r){var l=S.parks.filter(function(p){return REG[p.c]===r});return l.length?'<span class="'+(r===hr?"on":"")+'"><b>'+l.filter(function(p){return nOf(p)>0}).length+'</b>/'+l.length+' '+REGN[r]+'</span>':""}).join("")+'</div>';
-  $("lsum").innerHTML='<div class="n" data-cnt="'+nv+'">'+nv+'</div><div class="l">'+(nv===1?"Park":"Parks")+' visited</div><div class="l2">of '+sl.length+' '+(sl.length===1?"park":"parks")+lab+' · '+pct+'%</div>'+
+  $("lsum").innerHTML=wish?'<div class="n" data-cnt="'+ps.length+'">'+ps.length+'</div><div class="l">Want to visit</div><div class="l2">'+(ps.length===1?"park":"parks")+' on your list'+(fav?" · favorites":"")+(nq?" · matching search":"")+'</div>':
+    '<div class="n" data-cnt="'+nv+'">'+nv+'</div><div class="l">'+(nv===1?"Park":"Parks")+' visited</div><div class="l2">of '+sl.length+' '+(sl.length===1?"park":"parks")+lab+' · '+pct+'%</div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div>'+rc;
   var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
-  function row(p){
+  var BMK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V4.8a1 1 0 0 1 1-1z"/></svg>';
+  function row(p,flag){
     var a=S.visits[p.id]||[],n=a.length,sub="";
     if(n===1)sub='<span class="ach">First visit · '+fmtD(a[0])+'</span>';
     else if(n)sub='Last visit · '+fmtD(Math.max.apply(null,a));
     if(p.x)sub+=(sub?" · ":"")+"Custom";
-    var f=S.favs.indexOf(p.id)>=0,i=esc(p.id);
+    if(flag)sub=(FL[p.c]||"")+" "+(CN[p.c]||"")+(sub?" · "+sub:"");
+    var f=S.favs.indexOf(p.id)>=0,i=esc(p.id),w=wlOn(p.id);
     return '<div class="row'+(n?" v":"")+'"><span class="mk" aria-hidden="true">'+CHECK+'</span>'+
     '<button class="nm" data-d="'+i+'" aria-label="'+esc(p.n)+(n?", "+n+(n===1?" visit":" visits"):", not visited yet")+'"><span class="nmt"><b>'+esc(p.n)+(f?'<svg class="fvm" viewBox="0 0 24 24" aria-label="Favorite"><path d="m12 3.2 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg>':'')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(n?'<span class="bdgc">'+n+'</span>':'')+'</button>'+
+    (n?'':'<button class="wlb'+(w?" on":"")+'" data-wl="'+i+'" aria-pressed="'+w+'" aria-label="'+(w?"Remove "+esc(p.n)+" from":"Add "+esc(p.n)+" to")+' Want to visit">'+BMK+'</button>')+
     '<button class="pm p" data-p="'+i+'" aria-label="Log a visit to '+esc(p.n)+' today">+</button></div>';
   }
   var gk=Object.keys(CN).filter(function(c){return ps.some(function(p){return p.c===c})});
   ps.forEach(function(p){if(gk.indexOf(p.c)<0)gk.push(p.c)});
+  /* In "Not yet visited" the parks you want to visit come first, in their own block. */
+  var pin=SM==="new"&&!wish?ps.filter(function(p){return wlOn(p.id)}):[],pinned={};
+  pin.forEach(function(p){pinned[p.id]=1});
   function sect(fl,title,l){
-    var v=l.filter(function(p){return nOf(p)>0}).length;
-    return '<div class="lgw"><div class="lgh"><span class="fl">'+fl+'</span><b>'+esc(title)+'</b><span class="c'+(v===l.length?" d":"")+'">'+(v===l.length&&l.length>1?"✓ ":"")+v+' of '+l.length+' visited</span></div><div class="list">'+l.map(row).join("")+'</div></div>';
+    var v=l.filter(function(p){return nOf(p)>0}).length,rows=l.filter(function(p){return !pinned[p.id]});
+    if(!rows.length)return "";
+    return '<div class="lgw"><div class="lgh"><span class="fl">'+fl+'</span><b>'+esc(title)+'</b><span class="c'+(v===l.length?" d":"")+'">'+(v===l.length&&l.length>1?"✓ ":"")+v+' of '+l.length+' visited</span></div><div class="list">'+rows.map(function(p){return row(p)}).join("")+'</div></div>';
   }
-  $("list").innerHTML=gk.map(function(c){
+  var pinH=pin.length?'<div class="lgw"><div class="lgh"><span class="fl">'+BMK+'</span><b>Want to visit</b><span class="c">'+pin.length+(pin.length===1?" park":" parks")+'</span></div><div class="list">'+pin.map(function(p){return row(p,1)}).join("")+'</div></div>':"";
+  if(wish){
+    $("list").innerHTML=gk.map(function(c){var l=ps.filter(function(p){return p.c===c});return l.length?'<div class="lgw"><div class="lgh"><span class="fl">'+(FL[c]||"🏳️")+'</span><b>'+esc(CN[c]||c)+'</b><span class="c">'+l.length+(l.length===1?" park":" parks")+'</span></div><div class="list">'+l.map(function(p){return row(p)}).join("")+'</div></div>':""}).join("")||'<div class="co-empty">Nothing on your list yet. Tap the bookmark next to a park you want to visit.</div>';
+    return;
+  }
+  $("list").innerHTML=pinH+gk.map(function(c){
     var l=ps.filter(function(p){return p.c===c});
     if(c!=="US")return sect(FL[c]||"🏳️",CN[c]||c,l);
     var out=USST.map(function(g){var m=l.filter(function(p){return !p.x&&STOF[p.n]===g[0]});return m.length?sect(FL.US,g[0],m):""}).join(""),rest=l.filter(function(p){return p.x||!STOF[p.n]});
@@ -2008,7 +2143,7 @@ function runAnim(root){
   var it=[];
   root.querySelectorAll("[data-cnt]").forEach(function(el){var to=+el.getAttribute("data-cnt");if(isFinite(to)&&to>0){it.push({el:el,to:to,n:1});el.textContent="0"}});
   root.querySelectorAll("[data-eur]").forEach(function(el){var to=+el.getAttribute("data-eur");if(isFinite(to)&&to>0){it.push({el:el,to:to,e:1});el.textContent=eur(0)}});
-  root.querySelectorAll(".pb i,.bar i,.qmb i,.co-bar i,.spkb i").forEach(function(el){var w=el.style.width,to=parseFloat(w);if(isFinite(to)&&to>0){it.push({el:el,to:to,w:w});el.style.transition="none";el.style.width="0%"}});
+  root.querySelectorAll(".pb i,.bar i,.qmb i,.co-bar i,.spkb i,.glb i").forEach(function(el){var w=el.style.width,to=parseFloat(w);if(isFinite(to)&&to>0){it.push({el:el,to:to,w:w});el.style.transition="none";el.style.width="0%"}});
   if(!it.length)return;
   var t0=null,dur=1300;
   function f(ts){
@@ -2029,13 +2164,13 @@ function toast(m,ms,act){var t=$("toast");t.textContent=m;t.classList.toggle("ac
 function removeVisit(id,t){var l=S.visits[id]||[],j=l.indexOf(t);if(j>=0){dvAdd(id,t);spDrop(id,t);l.splice(j,1);save();render();if($("shHist").classList.contains("open"))hist()}}
 function restoreVisit(id,t,sp){while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;(S.visits[id]=S.visits[id]||[]).push(t);save();spPut(id,t,sp);render();if($("shHist").classList.contains("open"))hist()}
 function addVisit(id,t,today,sp,cat){
-  var pb=paPaidMap();
+  var pb=paPaidMap(),wasWl=wlOn(id);
   while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;
   (S.visits[id]=S.visits[id]||[]).push(t);save();
   if(sp)spSet(id,t,sp,cat||"");
   var pn=paNewlyPaid(pb);
   var t2=t;
-  toast((today?"Visit logged · "+parkName(id):"Visit logged for "+fmtD(t,1))+(sp?" · "+eur(sp):"")+(pn.length?"  🎟️ "+pn.join(", ")+" paid off":""),pn.length?5400:undefined,{fn:function(){removeVisit(id,t2)}});
+  toast((today?"Visit logged · "+parkName(id):"Visit logged for "+fmtD(t,1))+(sp?" · "+eur(sp):"")+(wasWl?" · off your Want to visit list":"")+(pn.length?"  🎟️ "+pn.join(", ")+" paid off":""),pn.length?5400:undefined,{fn:function(){removeVisit(id,t2)}});
   render();
 }
 /* The Spent sheet: one or more amounts per category for one visit. The + beside a category adds another amount line; the lines add up. */
@@ -2113,6 +2248,7 @@ function hist(){
   $("hT").textContent=p.n;$("hC").textContent=(FL[p.c]||"")+" "+(CN[p.c]||"");
   var a=(S.visits[cur]||[]).slice().sort(function(x,y){return y-x}),n=a.length,f=S.favs.indexOf(cur)>=0;
   var fb=$("hFav");fb.classList.toggle("on",f);fb.setAttribute("aria-pressed",f?"true":"false");fb.setAttribute("aria-label",f?"Remove from favorites":"Add to favorites");fb.dataset.f=cur;
+  var wb=$("hWl"),wo=wlOn(cur);wb.hidden=n>0;wb.classList.toggle("on",wo);wb.setAttribute("aria-pressed",String(wo));wb.setAttribute("aria-label",wo?"Remove from Want to visit":"Add to Want to visit");wb.dataset.wl=cur;
   var spT=a.reduce(function(m,t){return m+spGet(cur,t)},0);
   $("hSt").innerHTML=n?'<span><b>'+n+'</b> '+(n===1?"visit":"visits")+'</span><span>Last visit · '+fmtD(a[0])+'</span>'+(n>1?'<span>First visit · '+fmtD(a[n-1])+'</span>':"")+(spT?'<span>Spent · '+eur(spT)+'</span>':""):'<span>No visits yet</span>';
   $("hList").innerHTML=n?a.map(function(t){
@@ -2275,6 +2411,7 @@ function wrData(Y,lite){
   var D={Y:Y,n:vs.length,vs:vs,dd:dd,days:Object.keys(dd).length,mo:mo,wd:wd,ps:ps,cs:cs,cc:cc,prev:prev};
   if(lite)return D;
   D.nw=ps.filter(function(e){var f=Math.min.apply(null,S.visits[e.p.id]);return f>=a&&f<=b}).sort(function(x,y){return Math.min.apply(null,S.visits[x.p.id])-Math.min.apply(null,S.visits[y.p.id])}).map(function(e){return e.p});
+  D.wk=D.nw.filter(function(p){var e=(S.wl||{})[p.id];return e&&e[1]===1&&e[0]<=Math.min.apply(null,S.visits[p.id])});
   /* weeks (Monday to Sunday) with a visit: the busiest one and the longest run in a row */
   var wk={},y0=new Date(Y,0,1).getTime();
   Object.keys(dd).forEach(function(k){
@@ -2438,6 +2575,7 @@ function wrSlides(D){
   /* parks and countries */
   var nwh="";
   if(D.nw.length){nwh=wrA(4,'<div class="wr-sub">First time in '+Y+'</div><div class="wr-chips">'+D.nw.slice(0,6).map(function(p){return '<span class="wr-ch">'+esc(p.n)+'</span>'}).join("")+(D.nw.length>6?'<span class="wr-ch">+'+(D.nw.length-6)+' more</span>':"")+'</div>')}
+  if(D.wk.length)nwh+=wrA(5,'<p class="wr-tk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span>Ticked off your Want to visit list: '+D.wk.slice(0,3).map(function(p){return '<b>'+esc(p.n)+'</b>'}).join(", ")+(D.wk.length>3?" +"+(D.wk.length-3):"")+'</span></p>');
   add("parks",72,wrA(0,'<span class="wr-eb">You explored</span>')+wrA(1,wrN(D.ps.length))+wrA(2,'<h2 class="wr-h">different '+(D.ps.length===1?"park":"parks")+'</h2>')+wrA(3,'<div class="wr-fls">'+wrFlags(D,6)+'</div>')+nwh,{hd:wrPl(D.ps.length,"park")});
   /* favourite */
   var tie=D.ps.length>1&&D.ps[1].n===top.n?D.ps[1].p.n:"";
@@ -2500,6 +2638,26 @@ function wrSlides(D){
     var pc2=['<span class="wr-ch"><b>'+D.n+'</b> '+(D.n===1?"visit":"visits")+'</span>','<span class="wr-ch"><b>'+D.ps.length+'</b> '+(D.ps.length===1?"park":"parks")+'</span>'];
     if(D.cs.length>1)pc2.push('<span class="wr-ch"><b>'+D.cs.length+'</b> countries</span>');
     add("who",300,wrA(0,'<span class="wr-eb">So that makes you</span>')+wrA(1,'<div class="wr-big wr-per">'+esc(D.pe.t)+'</div>')+wrA(2,'<p class="wr-p">'+esc(D.pe.w)+'</p>')+wrA(3,'<div class="wr-chips">'+pc2.join("")+'</div>'),{hd:D.pe.t});
+  }
+  /* your goal for this year, and the one for next year */
+  var g0=glGet(Y);
+  if(g0){
+    var pr0=glProg(Y),r0=[],ok0=true;
+    function gr(l,have,want,i){if(have<want)ok0=false;return '<div class="wr-hr"><span>'+l+'</span><b>'+(have>=want?"✓ ":"")+have+' of '+want+'</b><div class="wr-tr"><i style="--p:'+Math.min(100,Math.round(have/want*100))+';--i:'+i+'"></i></div></div>'}
+    if(g0.v)r0.push(gr("Visits",pr0.v,g0.v,r0.length));
+    if(g0.p)r0.push(gr("New parks",pr0.p,g0.p,r0.length));
+    add("goalres",330,wrA(0,'<span class="wr-eb">Your goal for '+Y+'</span>')+wrA(1,'<h2 class="wr-h">'+(ok0?"You reached it.":"Here’s how it went.")+'</h2>')+wrA(2,'<div class="wr-hb">'+r0.join("")+'</div>'),{hd:ok0?"You reached your goal":"Your goal for "+Y});
+  }
+  if(Y===wrSeason()){
+    var N=Y+1,gn=glGet(N),sg=glSug(N),wl0=wlList(),wch=wl0.length?wrA(5,'<div class="wr-sub wr-gap">On your Want to visit list</div><div class="wr-chips">'+wl0.slice(0,4).map(function(p){return '<span class="wr-ch">'+esc(p.n)+'</span>'}).join("")+(wl0.length>4?'<span class="wr-ch">+'+(wl0.length-4)+' more</span>':"")+'</div>'):"";
+    var nb;
+    if(gn){
+      var gp=[];if(gn.v)gp.push(wrPl(gn.v,"visit"));if(gn.p)gp.push(wrPl(gn.p,"new park"));
+      nb=wrA(2,'<div class="wr-big">'+gp.join("<br>")+'</div>')+wrA(3,'<p class="wr-p">Your '+N+' goal is set. Park Log keeps count.</p>')+wrA(4,'<div class="wr-nx"><button class="wr-lnk" data-glw>Change goal</button></div>');
+    }else{
+      nb=wrA(2,'<p class="wr-p">You made '+wrPl(D.n,"visit")+' in '+Y+'. Set a goal for '+N+' and Park Log keeps count.</p>')+wrA(3,'<div class="wr-nx"><button class="wr-btn" data-glq="'+sg.v+','+sg.p+'">Set goal: '+wrPl(sg.v,"visit")+' · '+wrPl(sg.p,"new park")+'</button><button class="wr-lnk" data-glw>Choose my own</button></div>');
+    }
+    add("goalnext",260,wrA(0,'<span class="wr-eb">What’s next</span>')+wrA(1,'<h2 class="wr-h">'+(gn?"Your "+N+" goal":"Your "+N)+'</h2>')+nb+wch,{hd:"Your "+N});
   }
   /* the card to share */
   add("card",0,'<div class="wr-pw"><img class="wr-poster" id="wrImg" alt="Your '+Y+' Wrapped card" hidden><div class="wr-ph" id="wrPh"></div></div>'+
@@ -2679,6 +2837,15 @@ function wrOpen(Y){
   setTimeout(function(){if(WR&&WR.D===D)wrBlob().catch(function(){})},700);
   try{$("wrX").focus({preventScroll:true})}catch(e){}
 }
+/* Rebuild the pages after something changed inside the story (a goal was set) and stay on the same kind of page. */
+function wrRefresh(){
+  if(!WR)return;
+  var k=WR.sl[WR.i].k,D=wrData(WR.Y);
+  WR.D=D;WR.sl=wrSlides(D);
+  $("wrBars").innerHTML=WR.sl.map(function(){return '<i><b></b></i>'}).join("");
+  var i=0;WR.sl.forEach(function(x,j){if(x.k===k)i=j});
+  wrGo(i);
+}
 function wrClose(){
   if(!WR)return;
   cancelAnimationFrame(WR.raf);clearTimeout(WR.mt);
@@ -2713,6 +2880,8 @@ function wrClose(){
     else if(e.key==="ArrowLeft"){wrPrev();e.preventDefault()}
   });
 })();
+$("shGoal").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();glSave()}});
+$("shGoal").addEventListener("input",function(e){if(e.target.tagName==="INPUT")e.target.value=e.target.value.replace(/\D/g,"").slice(0,2)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("shSp").classList.contains("open"))closeSp();else closeAll()}});
 document.addEventListener("click",function(e){
   if(e.target.closest("a.calx")){setTimeout(closeAll,250);return}
@@ -2720,6 +2889,13 @@ document.addEventListener("click",function(e){
   var D=t.dataset;
   if(D.g!==undefined){settings();return}
   if(D.wr!==undefined){wrOpen(+D.wr||wrPick());return}
+  if(D.wl!==undefined){wlToggle(D.wl);return}
+  if(D.gl!==undefined){glOpen(+D.gl);return}
+  if(D.gls!==undefined){glRead();var gk=D.gls.charAt(0),gd=D.gls.charAt(1)==="+"?1:-1;GL[gk]=Math.max(0,Math.min(99,GL[gk]+gd));glPaint();$("glMsg").textContent="";return}
+  if(D.glsave!==undefined){glSave();return}
+  if(D.glrm!==undefined){glRemove();return}
+  if(D.glw!==undefined){var gy=(WR?WR.Y:new Date().getFullYear()-1)+1;wrClose();glOpen(gy);return}
+  if(D.glq!==undefined){if(!WR)return;var gq=D.glq.split(",");glSetY(WR.Y+1,+gq[0]||0,+gq[1]||0);wrRefresh();return}
   if(D.spt!==undefined){SPT=D.spt==="p"?"p":"c";home();return}
   if(D.spall!==undefined){SPALL=!SPALL;home();return}
   if(D.wrx!==undefined){wrClose();return}
@@ -2798,7 +2974,7 @@ document.addEventListener("click",function(e){
   if(D.cm){C.mode=D.cm;syncC();$("cMsg").textContent="";home();return}
   if(D.cf){
     var k=D.cf;
-    if(k==="all"){fav=false;reg="";cty=""}else if(k==="fav")fav=!fav;else if(k==="eu"||k==="na"){rgOpen(k);return}
+    if(k==="all"){fav=false;wish=false;reg="";cty=""}else if(k==="fav")fav=!fav;else if(k==="wl")wish=!wish;else if(k==="eu"||k==="na"){rgOpen(k);return}
     log();return}
   if(D.t){tab=D.t;render();window.scrollTo(0,0);if(tab==="queue")qEnter();return}
   if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);S.ft=Date.now();save();render();pushSync();if($("shHist").classList.contains("open"))hist();return}
@@ -5152,9 +5328,10 @@ function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
 function ySnap(o){
   var vs={};Object.keys(o.visits).sort().forEach(function(k){vs[k]=o.visits[k].slice().sort(function(a,b){return a-b})});
   var byId=function(a,b){return a.id<b.id?-1:1};
-  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),dr:(o.dr||[]).slice().sort()};
+  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),wl:ySnapC(o.wl),gl:ySnapG(o.gl),dr:(o.dr||[]).slice().sort()};
 }
 function ySnapC(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]=Array.isArray(e[2])?[e[0],e[1],e[2].slice()]:[e[0],e[1]]});return x}
+function ySnapG(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]=[e[0],e[1],e[2]]});return x}
 function ySnapP(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,c:e.c,k:e.k,s:e.s,e:e.e,p:e.p.slice().sort(),t:e.t,d:e.d?1:0}});return x}
 function ySnapR(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,p:e.p,q:e.q,k:e.k,r:e.r.slice().sort(function(a,b){return a-b})}});return x}
 function ySnapX(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});return x}
@@ -5188,12 +5365,19 @@ function yMerge(a,b){
     Object.keys(x.co||{}).forEach(function(k){var e=x.co[k],m=co[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]>m[1]))co[k]=[e[0],e[1]]});
     Object.keys(x.cx||{}).forEach(function(k){var e=x.cx[k],m=cx[k];if(!m||e.t>m.t||(e.t===m.t&&e.d>m.d))cx[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});
   });
+  var wl={},gl={};
+  [a,b].forEach(function(x){
+    Object.keys(x.wl||{}).forEach(function(k){var e=x.wl[k],m=wl[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]>m[1]))wl[k]=[e[0],e[1]]});
+    Object.keys(x.gl||{}).forEach(function(k){var e=x.gl[k],m=gl[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]+e[2]>m[1]+m[2]))gl[k]=[e[0],e[1],e[2]]});
+  });
+  Object.keys(wl).forEach(function(k){if(!seen[k]||(!wl[k][1]&&wl[k][0]<lim))delete wl[k]});
+  Object.keys(gl).forEach(function(k){if(!gl[k][1]&&!gl[k][2]&&gl[k][0]<lim)delete gl[k]});
   Object.keys(sp).forEach(function(k){var kk=spKey(k),l=kk&&visits[kk.id];if(!l||l.indexOf(kk.t)<0)delete sp[k]});
   Object.keys(co).forEach(function(k){if(!seen[k.slice(0,k.indexOf("|"))]||(!co[k][1]&&co[k][0]<lim))delete co[k]});
   Object.keys(cx).forEach(function(k){if(!seen[cx[k].p]||(cx[k].d&&cx[k].t<lim))delete cx[k]});
   Object.keys(pa).forEach(function(k){var e=pa[k];e.p=e.p.filter(function(id){return seen[id]});if(e.d?e.t<lim:!e.p.length)delete pa[k]});
   var ub=(b.ut||0)>(a.ut||0),fb=(b.ft||0)>(a.ft||0);
-  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp,rd:rd,dr:Object.keys(dr).slice(-1000)};
+  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp,rd:rd,wl:wl,gl:gl,dr:Object.keys(dr).slice(-1000)};
 }
 function yUI(){
   if(!$("sy"))return;
