@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Park Log</title>
-<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park, which attractions are quiet or busy compared with their own average today, and it keeps working offline with the last waits of the day. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, which attractions are quiet or busy now, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, a simple ride counter (log every ride on an attraction, also repeat rides, with a Log ride button when you stand next to one), the week ahead and your past visits. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
+<meta name="claude:search" content="A mobile-first European theme park visit tracker with Home, Park Log and Queue Times pages. Home shows visit stats for a month, year or custom range, a days-since-last-visit card, planned trips and season passes (jaarkaart) with break-even. Park Log has search, favorites and Europe and North America filters with a country filter inside each (the United States is grouped by state). Queue Times shows live attraction waits from ThemeParks.wiki, the weather at the park, which attractions are quiet or busy compared with their own average today, and it keeps working offline with the last waits of the day. Arrival mode offers to log a visit when you open the app at one of your parks. Park day is a one-page dashboard for the park you are in: opening hours and time left, which attractions are quiet or busy now, hourly weather, your own plan list, shows, single-rider waits, coasters you have ridden, a simple ride counter (log every ride on an attraction, also repeat rides, with a Log ride button when you stand next to one), the week ahead and your past visits. Ticking a ride on Today's list logs it, and each spending category can hold several amounts. Styled like a native iOS app. It also shows a daily crowd forecast for the next two weeks at a park.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -520,10 +520,16 @@ textarea{height:130px;font:12px/1.4 ui-monospace,Menlo,monospace}
 .lgch{display:flex;flex-wrap:wrap;gap:8px}
 .lgch button{min-width:0;padding:8px 13px;font-size:15px}
 .spsub{margin:-6px 0 8px;font-size:14px;color:var(--mute)}
-.spr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
-.spr:first-child{border-top:0}
-.spr label{margin:0;font-size:16px;color:var(--ink);font-weight:600}
-.spr input{width:130px;text-align:right}
+.spg{border-top:1px solid var(--line);padding:3px 0}
+.spg:first-child{border-top:0}
+.spr{display:flex;align-items:center;gap:10px;padding:4px 0}
+.spr label,.spr>span:first-child{flex:1;min-width:0;margin:0;font-size:16px;color:var(--ink);font-weight:600}
+.spr input{width:auto;flex:0 1 130px;min-width:92px;text-align:right}
+.spa{flex:none;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--seg);color:var(--ink)}
+.spa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.spa.m{color:var(--mute)}
+.spsum{display:flex;justify-content:flex-end;padding:0 0 6px}
+.spsum b{box-sizing:border-box;flex:0 1 130px;min-width:92px;text-align:right;padding:4px 13px 0 0;border-top:1.5px solid var(--mute);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .sptot{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0 4px;border-top:1px solid var(--line);font-size:16px;font-weight:600}
 .sptot b{font-size:22px;font-variant-numeric:tabular-nums}
 :root{--sc1:#8b7cff;--sc2:#26b99d;--sc3:#f2a21d;--sc4:#ee5f86;--sc5:#8c93ad}
@@ -1494,7 +1500,9 @@ function clean(o){
     if(k.length>170||!kk||!Array.isArray(e)||typeof e[0]!=="number"||!isFinite(e[0]))return;
     var pid=kk.id,t=kk.t,c=Math.round(+e[1]);
     if(!seen[pid]||!isFinite(t)||!isFinite(c)||c<0||c>9999999||v[pid].indexOf(t)<0||(!c&&e[0]<lim))return;
-    sp[k]=[e[0],c];
+    var it=Array.isArray(e[2])?e[2].slice(0,30).map(function(z){return Math.round(+z)}):null;
+    if(it&&(it.length<2||it.some(function(z){return !isFinite(z)||z<1||z>9999999})||it.reduce(function(m,z){return m+z},0)!==c))it=null;
+    sp[k]=it?[e[0],c,it]:[e[0],c];
   });
   /* rd: rides. attraction id -> {n name, p Park Log park id or "", q ThemeParks.wiki park id, k park name, r [time of every ride, in whole seconds]}. dr: deleted rides ("id|seconds"). */
   var dr=sa(o.dr,1000),drm={},rd={};
@@ -1530,15 +1538,24 @@ var SPC=[["tk","Tickets"],["fd","Food & drinks"],["sv","Souvenirs"],["pk","Parki
 function spKey(k){var m=/^(.+)\|(\d+)(?:\|(tk|fd|sv|pk))?$/.exec(k);return m?{id:m[1],t:+m[2],c:m[3]||""}:null}
 function spDrop(id,t){if(!S.sp)return;Object.keys(S.sp).forEach(function(k){var p=spKey(k);if(p&&p.id===id&&p.t===t)delete S.sp[k]})}
 function spGetC(id,t,c){var e=(S.sp||{})[id+"|"+t+(c?"|"+c:"")];return e?e[1]:0}
+/* A category can hold several expenses: the record is [time, total] and, from two expenses on, [time, total, [each amount]]. */
+function spItems(id,t,c){var e=(S.sp||{})[id+"|"+t+(c?"|"+c:"")];if(!e||!(e[1]>0))return [];return Array.isArray(e[2])?e[2].slice():[e[1]]}
+function spSetI(id,t,cat,items){
+  if((S.visits[id]||[]).indexOf(t)<0)return;
+  var k=id+"|"+t+(cat?"|"+cat:""),p=(S.sp||{})[k],c=items.reduce(function(m,z){return m+z},0);
+  if(!c&&!(p&&p[1]))return;
+  if(p&&p[1]===c&&spItems(id,t,cat).join()===items.join())return;
+  S.sp=S.sp||{};S.sp[k]=[Math.max(Date.now(),p?p[0]+1:0),c].concat(items.length>1?[items.slice()]:[]);save();
+}
 function spGet(id,t){return SPC.reduce(function(m,x){return m+spGetC(id,t,x[0])},0)}
-function spSnap(id,t){var o={},n=0;SPC.forEach(function(x){var v=spGetC(id,t,x[0]);if(v){o[x[0]]=v;n++}});return n?o:null}
+function spSnap(id,t){var o={},n=0;SPC.forEach(function(x){var v=spGetC(id,t,x[0]);if(v){var l=spItems(id,t,x[0]);o[x[0]]=l.length>1?l:v;n++}});return n?o:null}
 function spSet(id,t,c,cat){
   if((S.visits[id]||[]).indexOf(t)<0)return;
   S.sp=S.sp||{};var k=id+"|"+t+(cat?"|"+cat:""),p=S.sp[k];
   if(!c&&!p)return;
   S.sp[k]=[Math.max(Date.now(),p?p[0]+1:0),c];save();
 }
-function spPut(id,t,snap){if(snap)Object.keys(snap).forEach(function(c){spSet(id,t,snap[c],c)})}
+function spPut(id,t,snap){if(snap)Object.keys(snap).forEach(function(c){var v=snap[c];if(Array.isArray(v))spSetI(id,t,c,v);else spSet(id,t,v,c)})}
 function dvAdd(id,t){S.dv=(S.dv||[]).concat(id+"|"+t).slice(-1000)}
 S=load();
 function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -1794,22 +1811,73 @@ function addVisit(id,t,today,sp,cat){
   toast((today?"Visit logged · "+parkName(id):"Visit logged for "+fmtD(t,1))+(sp?" · "+eur(sp):"")+(pn.length?"  🎟️ "+pn.join(", ")+" paid off":""),pn.length?5400:undefined,{fn:function(){removeVisit(id,t2)}});
   render();
 }
-/* The Spent sheet: one amount per category for one visit. */
-var SE=null;
+/* The Spent sheet: one or more amounts per category for one visit. The + beside a category adds another amount line; the lines add up. */
+var SE=null,SPMAX=12;
+function spRow(c,n,val){
+  var id="spi"+c+(n>1?"-"+n:""),lb=SPC.filter(function(x){return x[0]===c})[0][1];
+  return '<div class="spr'+(n>1?" spe":"")+'" data-n="'+n+'">'+(n>1?'<span></span>':'<label for="'+id+'">'+lb+'</label>')+
+    (n>1?'<button class="spa m" data-sprm="'+id+'" aria-label="Remove expense '+n+' of '+lb+'">'+RDI.minus+'</button>':'<button class="spa" data-spadd="'+c+'" aria-label="Add another '+lb+' expense">'+RDI.plus+'</button>')+
+    '<input id="'+id+'" data-c="'+c+'" type="text" inputmode="decimal" autocomplete="off" placeholder="€ 0"'+(n>1?' aria-label="'+lb+', expense '+n+'"':'')+' value="'+(val?(val/100).toFixed(2).replace(/\.00$/,""):"")+'"></div>';
+}
 function spOpen(id,t){
   SE={id:id,t:t};
   $("spSub").textContent=parkName(id)+" · "+fmt(t);
-  $("spRows").innerHTML=SPC.map(function(x){var c=spGetC(id,t,x[0]);return '<div class="spr"><label for="spi'+x[0]+'">'+x[1]+'</label><input id="spi'+x[0]+'" data-c="'+x[0]+'" type="text" inputmode="decimal" autocomplete="off" placeholder="€ 0" value="'+(c?(c/100).toFixed(2).replace(/\.00$/,""):"")+'"></div>'}).join("");
+  $("spRows").innerHTML=SPC.map(function(x){
+    var it=spItems(id,t,x[0]),h='<div class="spg" data-g="'+x[0]+'">'+spRow(x[0],1,it[0]||0);
+    for(var n=1;n<it.length;n++)h+=spRow(x[0],n+1,it[n]);
+    return h+'<div class="spsum" hidden><b></b></div></div>';
+  }).join("");
   $("spMsg").textContent="";spTot();open("shSp");
 }
+function spGrp(c){return document.querySelector('#spRows .spg[data-g="'+c+'"]')}
+/* Adds an empty amount line under the category (or a line holding val), after the line at position at. */
+function spAddRow(c,val,at){
+  var g=spGrp(c);if(!g)return null;
+  var rows=g.querySelectorAll(".spr");if(rows.length>=SPMAX){$("spMsg").textContent="Up to "+SPMAX+" expenses in one category.";return null}
+  var mx=0;rows.forEach(function(r){mx=Math.max(mx,+r.dataset.n)});
+  var tmp=document.createElement("div");tmp.innerHTML=spRow(c,mx+1,val||0);var row=tmp.firstChild;
+  var after=at!==undefined&&at>0&&rows[at-1]?rows[at-1].nextSibling:g.querySelector(".spsum");
+  g.insertBefore(row,after||g.querySelector(".spsum"));
+  return row;
+}
+function spAdd(c){
+  var g=spGrp(c);if(!g)return;
+  var ins=g.querySelectorAll("input"),last=ins[ins.length-1];
+  if(!last.value.trim()){last.focus();return}
+  $("spMsg").textContent="";
+  var row=spAddRow(c);if(!row)return;
+  row.querySelector("input").focus();spTot();
+}
+function spRm(id){
+  var inp=$(id);if(!inp)return;
+  var row=inp.closest(".spr"),g=row.parentNode,c=inp.dataset.c,v=inp.value.trim(),at=Array.prototype.indexOf.call(g.querySelectorAll(".spr"),row);
+  row.remove();spTot();$("spMsg").textContent="";
+  if(v){
+    $("shSp").dataset.dirty="1";
+    toast("Removed "+v+" · "+SPC.filter(function(x){return x[0]===c})[0][1],5400,{fn:function(){
+      if(!$("shSp").classList.contains("open"))return;
+      var r=spAddRow(c,0,at);if(r){r.querySelector("input").value=v;$("shSp").dataset.dirty="1";spTot()}
+    }});
+  }
+}
 function spVals(){var o=[],bad=false;document.querySelectorAll("#spRows input").forEach(function(i){var c=spParse(i.value);if(c===null)bad=true;o.push([i.dataset.c,c||0])});return bad?null:o}
-function spTot(){var v=spVals(),sum=0;if(v)v.forEach(function(x){sum+=x[1]});$("spTot").textContent=v?eur(sum):"—"}
+function spTot(){
+  var v=spVals(),sum=0;if(v)v.forEach(function(x){sum+=x[1]});$("spTot").textContent=v?eur(sum):"—";
+  document.querySelectorAll("#spRows .spg").forEach(function(g){
+    var n=0,s=0,bad=false;
+    g.querySelectorAll("input").forEach(function(i){var c=spParse(i.value);if(c===null)bad=true;else if(c>0){n++;s+=c}});
+    var sm=g.querySelector(".spsum");sm.hidden=!(n>=2&&!bad);if(!sm.hidden)sm.firstChild.textContent=eur(s);
+  });
+}
 function closeSp(){var sd=$("shSp");sd.classList.remove("open");delete sd.dataset.dirty;sd.firstElementChild.style.transform="";sd.firstElementChild.classList.remove("drag","back")}
 function spSaveSheet(){
   var v=spVals();if(!v){$("spMsg").textContent="Enter amounts like 12.50, or leave them empty.";return}
   if(!SE)return;
-  var had=spGet(SE.id,SE.t),sum=0;
-  v.forEach(function(x){spSet(SE.id,SE.t,x[1],x[0]);sum+=x[1]});
+  var had=spGet(SE.id,SE.t),sum=0,by={},big=false;
+  v.forEach(function(x){if(x[1]>0)(by[x[0]]=by[x[0]]||[]).push(x[1])});
+  SPC.forEach(function(x){if((by[x[0]]||[]).reduce(function(m,z){return m+z},0)>9999999)big=true});
+  if(big){$("spMsg").textContent="That is too much for one category.";return}
+  SPC.forEach(function(x){var l=by[x[0]]||[];spSetI(SE.id,SE.t,x[0],l);sum+=l.reduce(function(m,z){return m+z},0)});
   closeSp();render();if($("shHist").classList.contains("open"))hist();if(tab==="day")dRender();
   toast(sum?"Spent · "+eur(sum):(had?"Spending cleared":"Nothing spent saved"));
 }
@@ -2019,6 +2087,8 @@ document.addEventListener("click",function(e){
   if(D.vsp){spOpen(cur,+D.vsp);return}
   if(D.dsp){var dsp0=dayPark();if(dsp0)spOpen(dsp0.id,+D.dsp);return}
   if(D.lgc!==undefined){LGC=D.lgc;lgCats();return}
+  if(D.spadd!==undefined){spAdd(D.spadd);return}
+  if(D.sprm){spRm(D.sprm);return}
   if(D.spsave!==undefined){spSaveSheet();return}
   if(D.spx!==undefined||t.id==="shSp"&&e.target===t){closeSp();return}
   if(D.del){
@@ -3052,7 +3122,7 @@ function rdCredit(it){
   return {id:c.id,won:!full&&coStat(M).full,park:sp.n};
 }
 /* And it ticks the attraction off Today's list when it is on there. */
-function rdTick(pid,a){var e=dpHas(pid,a)&&dpGet(pid);if(e&&!e.m[a]){e.m[a]=Date.now();dpSave();return true}return false}
+function rdTick(pid,a,t){var e=dpHas(pid,a)&&dpGet(pid);if(e&&!e.m[a]){e.m[a]=Date.now();if(t){e.r=e.r||{};e.r[a]=t}dpSave();return true}return false}
 function rdRefresh(){
   if(tab==="day")dRender();else if(tab==="queue")qRender();
   if($("shRide").classList.contains("open"))rideSheet();
@@ -3060,25 +3130,31 @@ function rdRefresh(){
   if($("shYr").classList.contains("open"))yrList();
   rnPaint();
 }
-function rdLog(a){
-  var pid=Q.pref.parkId,nm=rdName(a);if(!pid||!nm)return;
+function rdLog(a,nm0){
+  var pid=Q.pref.parkId,nm=rdName(a)||nm0||"";if(!pid||!nm)return;
   var prev=rdOf(a),now=Math.floor(Date.now()/1000);
   if(prev.length&&now-prev[prev.length-1]<2)return;
-  var it=rdLive(a),t=rdPut(a,rdInfo(nm)),n=rdTodayOf(a).length,cr=rdCredit(it),dn=rdTick(pid,a);
+  var it=rdLive(a),t=rdPut(a,rdInfo(nm)),n=rdTodayOf(a).length,cr=rdCredit(it),dn=rdTick(pid,a,t);
   save();rdRefresh();
   try{if(navigator.vibrate)navigator.vibrate(10)}catch(x){}
   toast("Logged "+nm+(n>1?" · "+n+"× today":"")+(cr.id?" · new coaster credit":"")+(cr.won?"  🎉 "+cr.park+" complete":""),5400,{fn:function(){
     rdDel(a,t);if(cr.id)coSet(cr.id,false);
-    if(dn){var y=DPL[pid];if(y&&y.m)delete y.m[a];dpSave()}
+    if(dn){var y=DPL[pid];if(y&&y.m){delete y.m[a];if(y.r)delete y.r[a]}dpSave()}
     save();rdRefresh();
   }});
 }
 /* The minus button takes the latest ride of today off; the toast puts it back. */
 function rdMinus(a){
   var l=rdTodayOf(a);if(!l.length)return;
-  var t=l[l.length-1],e=S.rd[a],info={n:e.n,p:e.p,q:e.q,k:e.k};
-  rdDel(a,t);save();rdRefresh();
-  toast("Removed a ride · "+info.n+(l.length>1?" ("+(l.length-1)+"× today)":""),5400,{fn:function(){rdPut(a,info,t);save();rdRefresh()}});
+  var t=l[l.length-1],e=S.rd[a],info={n:e.n,p:e.p,q:e.q,k:e.k},pid=Q.pref.parkId,y=pid&&DPL[pid],un=y&&y.d===dayKey()&&y.r&&y.r[a]===t&&y.m[a]?y.m[a]:0;
+  rdDel(a,t);
+  if(un){delete y.m[a];delete y.r[a];dpSave()}
+  save();rdRefresh();
+  toast("Removed a ride · "+info.n+(l.length>1?" ("+(l.length-1)+"× today)":""),5400,{fn:function(){
+    var t2=rdPut(a,info,t);
+    if(un){var z=dpGet(pid);if(dpHas(pid,a)&&!z.m[a]){z.m[a]=un;z.r=z.r||{};z.r[a]=t2;dpSave()}}
+    save();rdRefresh();
+  }});
 }
 function rdChip(a){
   var n=rdTodayOf(a).length;
@@ -3293,7 +3369,8 @@ var DPK="parklog.plan.v1",DPL=(function(){
   if(r&&typeof r==="object"&&r.p&&typeof r.p==="object")Object.keys(r.p).slice(0,12).forEach(function(k){
     var e=r.p[k];if(!e||!Array.isArray(e.i))return;
     var eta={};if(e.eta&&typeof e.eta==="object")Object.keys(e.eta).slice(0,60).forEach(function(i){if(typeof e.eta[i]==="number")eta[i]=e.eta[i]});
-    o[k]={i:e.i.filter(function(x){return x&&typeof x.id==="string"&&typeof x.n==="string"}).slice(0,40).map(function(x){var r={id:x.id.slice(0,80),n:x.n.slice(0,80)};if(x.k==="s"&&typeof x.s==="number"&&typeof x.sl==="string"){r.k="s";r.s=x.s;r.sl=x.sl.slice(0,5)}return r}),d:typeof e.d==="string"?e.d:"",m:e.m&&typeof e.m==="object"&&!Array.isArray(e.m)?e.m:{},o:e.o==="r"?"r":"",ot:+e.ot||0,ee:+e.ee||0,eta:eta};
+    var rr={};if(e.r&&typeof e.r==="object"&&!Array.isArray(e.r))Object.keys(e.r).slice(0,60).forEach(function(i){var z=e.r[i];if(typeof z==="number"&&isFinite(z)&&z>0)rr[i]=Math.floor(z)});
+    o[k]={i:e.i.filter(function(x){return x&&typeof x.id==="string"&&typeof x.n==="string"}).slice(0,40).map(function(x){var r={id:x.id.slice(0,80),n:x.n.slice(0,80)};if(x.k==="s"&&typeof x.s==="number"&&typeof x.sl==="string"){r.k="s";r.s=x.s;r.sl=x.sl.slice(0,5)}return r}),d:typeof e.d==="string"?e.d:"",m:e.m&&typeof e.m==="object"&&!Array.isArray(e.m)?e.m:{},o:e.o==="r"?"r":"",ot:+e.ot||0,ee:+e.ee||0,eta:eta,r:rr};
   });
   return o;
 })();
@@ -3302,8 +3379,8 @@ function dpSave(){
   try{localStorage.setItem(DPK,JSON.stringify({p:DPL}))}catch(e){}
 }
 function dpGet(pid){
-  var e=DPL[pid];if(!e)e=DPL[pid]={i:[],d:"",m:{},o:"",ot:0,ee:0,eta:{}};
-  if(e.d!==dayKey()){var had=e.i.length;e.d=dayKey();e.m={};e.o="";e.ot=0;e.ee=0;e.eta={};e.i=[];if(had)try{localStorage.setItem(DPK,JSON.stringify({p:DPL}))}catch(x){}}
+  var e=DPL[pid];if(!e)e=DPL[pid]={i:[],d:"",m:{},o:"",ot:0,ee:0,eta:{},r:{}};
+  if(e.d!==dayKey()){var had=e.i.length;e.d=dayKey();e.m={};e.o="";e.ot=0;e.ee=0;e.eta={};e.r={};e.i=[];if(had)try{localStorage.setItem(DPK,JSON.stringify({p:DPL}))}catch(x){}}
   return e;
 }
 /* A new day starts at 04:00. Whatever was on the list from earlier days (rides, shows, done marks, route) is cleared, also while the app stays open. */
@@ -3318,7 +3395,7 @@ function dpHas(pid,id){return !!(DPL[pid]&&DPL[pid].i.some(function(x){return x.
 function dpToggle(id,quiet){
   var pid=Q.pref.parkId;if(!pid)return;
   var e=dpGet(pid),k=-1;e.i.forEach(function(x,n){if(x.id===id)k=n});
-  if(k>=0){e.i.splice(k,1);delete e.m[id];if(!quiet)toast("Removed from today’s list")}
+  if(k>=0){e.i.splice(k,1);delete e.m[id];if(e.r)delete e.r[id];if(!quiet)toast("Removed from today’s list")}
   else{
     var it=Q.live&&Q.live.items.filter(function(x){return x.id===id})[0];if(!it)return;
     if(e.i.length>=40){toast("Today’s list is full (40 attractions).");return}
@@ -3344,8 +3421,8 @@ function dpShow(id,ms){
 function dpRemove(id){
   var pid=Q.pref.parkId,e=pid&&DPL[pid];if(!e)return;
   var k=-1;e.i.forEach(function(x,n){if(x.id===id)k=n});if(k<0)return;
-  var it=e.i[k],dn=e.m[id];e.i.splice(k,1);delete e.m[id];dpSave();dRender();
-  toast("Removed "+it.n+(it.sl?" "+it.sl:"")+" from today’s list",5400,{fn:function(){var y=dpGet(pid);if(y.i.some(function(x){return x.id===id}))return;y.i.splice(Math.min(k,y.i.length),0,it);if(dn)y.m[id]=dn;dpSave();dRender()}});
+  var it=e.i[k],dn=e.m[id],rl=e.r&&e.r[id];e.i.splice(k,1);delete e.m[id];if(e.r)delete e.r[id];dpSave();dRender();
+  toast("Removed "+it.n+(it.sl?" "+it.sl:"")+" from today’s list",5400,{fn:function(){var y=dpGet(pid);if(y.i.some(function(x){return x.id===id}))return;y.i.splice(Math.min(k,y.i.length),0,it);if(dn){y.m[id]=dn;if(rl){y.r=y.r||{};y.r[id]=rl}}dpSave();dRender()}});
 }
 /* Best order: starting from where you stand, the next ride is the one with the lowest walking time plus wait, as long as you can still reach the next show before it starts. */
 function dpRoute(){
@@ -3417,7 +3494,27 @@ function plList(){
   }
   $("plL").innerHTML=h||'<div class="co-empty">No attractions match.</div>';
 }
-function dpDone(id){var e=dpGet(Q.pref.parkId);if(e.m[id])delete e.m[id];else e.m[id]=Date.now();dpSave();dRender()}
+/* A tick on Today's list is a ride: ticking logs one, unticking takes that same ride off again (Undo puts both back). Shows are only ticked. */
+function dpDone(id){
+  var pid=Q.pref.parkId;if(!pid)return;
+  var e=dpGet(pid),x=e.i.filter(function(z){return z.id===id})[0];e.r=e.r||{};
+  if(e.m[id]){
+    var was=e.m[id],t=e.r[id],er=t&&(S.rd||{})[id],info=er&&er.r.indexOf(t)>=0?{n:er.n,p:er.p,q:er.q,k:er.k}:null;
+    delete e.m[id];delete e.r[id];
+    if(info){rdDel(id,t);save()}
+    dpSave();rdRefresh();
+    if(info)toast("Ride removed · "+info.n,5400,{fn:function(){
+      var t2=rdPut(id,info,t),y=dpGet(pid);
+      if(dpHas(pid,id)&&!y.m[id]){y.m[id]=was;y.r=y.r||{};y.r[id]=t2;dpSave()}
+      save();rdRefresh();
+    }});
+    return;
+  }
+  if(!x)return;
+  if(x.k==="s"){e.m[id]=Date.now();dpSave();dRender();return}
+  rdLog(id,x.n);
+  if(!e.m[id]){e.m[id]=Date.now();dpSave();rdRefresh()}
+}
 function dPlan(){
   var pid=Q.pref.parkId,L=Q.live;if(!L)return "";
   var e=DPL[pid];
@@ -4329,7 +4426,7 @@ function ySnap(o){
   var byId=function(a,b){return a.id<b.id?-1:1};
   return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),dr:(o.dr||[]).slice().sort()};
 }
-function ySnapC(r){var x={};Object.keys(r||{}).sort().forEach(function(k){x[k]=[r[k][0],r[k][1]]});return x}
+function ySnapC(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]=Array.isArray(e[2])?[e[0],e[1],e[2].slice()]:[e[0],e[1]]});return x}
 function ySnapP(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,c:e.c,k:e.k,s:e.s,e:e.e,p:e.p.slice().sort(),t:e.t,d:e.d?1:0}});return x}
 function ySnapR(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,p:e.p,q:e.q,k:e.k,r:e.r.slice().sort(function(a,b){return a-b})}});return x}
 function ySnapX(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});return x}
@@ -4358,7 +4455,7 @@ function yMerge(a,b){
   [a,b].forEach(function(x){(x.trips||[]).forEach(function(t){if(!tm[t.id]&&!dt[t.id]&&seen[t.p]&&tripDays(t.d)>=-7)tm[t.id]=t})});
   var co={},cx={},pa={},sp={};
   [a,b].forEach(function(x){
-    Object.keys(x.sp||{}).forEach(function(k){var e=x.sp[k],m=sp[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]>m[1]))sp[k]=[e[0],e[1]]});
+    Object.keys(x.sp||{}).forEach(function(k){var e=x.sp[k],m=sp[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]>m[1]))sp[k]=Array.isArray(e[2])?[e[0],e[1],e[2].slice()]:[e[0],e[1]]});
     Object.keys(x.pa||{}).forEach(function(k){var e=x.pa[k],m=pa[k];if(!m||e.t>m.t||(e.t===m.t&&e.d>m.d))pa[k]={n:e.n,c:e.c,k:e.k,s:e.s,e:e.e,p:e.p.slice(),t:e.t,d:e.d?1:0}});
     Object.keys(x.co||{}).forEach(function(k){var e=x.co[k],m=co[k];if(!m||e[0]>m[0]||(e[0]===m[0]&&e[1]>m[1]))co[k]=[e[0],e[1]]});
     Object.keys(x.cx||{}).forEach(function(k){var e=x.cx[k],m=cx[k];if(!m||e.t>m.t||(e.t===m.t&&e.d>m.d))cx[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});
