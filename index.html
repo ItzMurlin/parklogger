@@ -1522,6 +1522,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
     <div class="srow col"><div class="sh"><span class="sl">Background</span><span class="acn" id="paln"></span></div><div class="pal" id="pal" role="group" aria-label="Background colour"></div></div>
     <div class="srow col"><div class="sh"><span class="sl">Accent colour</span><span class="acn" id="acn"></span></div><div class="sw5" id="acs" role="group" aria-label="Accent colour"></div></div>
     <div class="srow"><span class="sx"><b>Opening animation</b></span><div class="seg4 seg2 sm" id="intro" role="group" aria-label="Opening animation"></div></div>
+    <div class="srow col"><div class="sh"><span class="sl">Sounds</span><span class="acn" id="sndn"></span></div><div class="seg4" id="snd" role="group" aria-label="Sounds"></div></div>
   </div>
   <span class="hsec">In the park</span>
   <div class="scard">
@@ -1559,6 +1560,112 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 <script>
 (function(){
 var KEY="parklog.v1";
+/* ===== Sounds: tiny interface sounds made in the browser with Web Audio (no audio files, works offline).
+   Device-only setting in UI.snd: 0 off, 1 low, 2 medium, 3 high. The phone's silent switch mutes them.
+   A tap gives a quiet tick; a more meaningful sound in the same tap (sheet, visit, goal) replaces it. ===== */
+var SND=(function(){
+  var ctx=null,out=null,nz=null,bad=false,pend=null,inK=false,lastAt=0,gestAt=0,vox=[];
+  var PR={tap:1,tab:2,open:3,close:3,page:3,ok:4,del:4,err:4,on:5,off:5,visit:5,chime:5,undo:5,wr:5,card:5};
+  var LV=[0,.35,.6,1];
+  function lvl(){var v=typeof UI==="object"&&UI?UI.snd:2;return v===0||v===1||v===2||v===3?v:2}
+  function make(){
+    if(bad)return null;
+    try{
+      var C=window.AudioContext||window.webkitAudioContext;if(!C){bad=true;return null}
+      ctx=new C();
+      var cm=ctx.createDynamicsCompressor();cm.threshold.value=-18;cm.knee.value=12;cm.ratio.value=6;cm.attack.value=.002;cm.release.value=.12;
+      out=ctx.createGain();out.connect(cm);cm.connect(ctx.destination);
+      nz=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.3),ctx.sampleRate);
+      var d=nz.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      return ctx;
+    }catch(e){bad=true;ctx=null;return null}
+  }
+  function unlock(){
+    gestAt=performance.now();
+    if(!lvl())return;
+    var c=ctx||make();if(!c)return;
+    try{if(c.state!=="running")c.resume().catch(function(){})}catch(e){}
+  }
+  /* one soft tone: pitch glides f0 to f1, quick fade in, smooth fade out */
+  function tone(t,f0,f1,dur,type,vol){
+    var o=ctx.createOscillator(),g=ctx.createGain(),at=Math.min(.006,dur/4);
+    o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t);
+    if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+at);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(out);
+    vox.push(performance.now()+Math.round((t-ctx.currentTime+dur+.05)*1000));
+    o.start(t);o.stop(t+dur+.03);o.onended=function(){try{g.disconnect()}catch(e){}};
+  }
+  /* a short airy swish: filtered noise sliding between two pitches */
+  function swish(t,dur,f0,f1,vol){
+    var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=nz;f.type="bandpass";f.Q.value=1.1;
+    f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+dur*.35);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(f);f.connect(g);g.connect(out);
+    vox.push(performance.now()+Math.round((t-ctx.currentTime+dur+.05)*1000));
+    s.start(t);s.stop(t+dur+.03);s.onended=function(){try{g.disconnect()}catch(e){}};
+  }
+  function seq(t,notes,gap,dur,vol,ty){notes.forEach(function(f,i){tone(t+i*gap,f,0,dur,ty||"sine",vol)})}
+  var R={
+    tap:function(t){tone(t,820,600,.05,"sine",.22);tone(t,1640,1200,.03,"sine",.04)},
+    tab:function(t){tone(t,990,900,.08,"triangle",.2);tone(t+.04,1320,1200,.07,"sine",.06)},
+    open:function(t){swish(t,.13,500,1800,.5);tone(t,420,640,.12,"sine",.12)},
+    close:function(t){swish(t,.11,1800,500,.4);tone(t,600,380,.1,"sine",.1)},
+    page:function(t){swish(t,.08,1400,2600,.3);tone(t,720,800,.05,"sine",.1)},
+    on:function(t){tone(t,660,0,.1,"sine",.2);tone(t+.06,990,0,.14,"sine",.2)},
+    off:function(t){tone(t,880,0,.09,"sine",.18);tone(t+.06,587,0,.14,"sine",.18)},
+    ok:function(t){tone(t,587,0,.09,"sine",.18);tone(t+.06,784,0,.14,"sine",.2)},
+    visit:function(t){seq(t,[523.25,659.25,783.99],.07,.2,.2);tone(t+.14,1567.98,0,.3,"triangle",.05)},
+    undo:function(t){tone(t,660,440,.1,"triangle",.2);tone(t+.07,440,330,.14,"triangle",.18)},
+    del:function(t){tone(t,300,150,.13,"sine",.24);swish(t,.09,900,300,.2)},
+    err:function(t){tone(t,330,0,.09,"triangle",.2);tone(t+.1,262,0,.13,"triangle",.2)},
+    chime:function(t){[784,987.77,1174.66,1567.98].forEach(function(f,i){tone(t+i*.075,f,0,.42,"sine",.17);tone(t+i*.075,f*2,0,.2,"sine",.035)})},
+    wr:function(t){[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(t+i*.065,f,0,.4,"sine",.15);tone(t+i*.065,f*2,0,.18,"sine",.03)});swish(t,.3,500,2400,.22)},
+    card:function(t){[783.99,1046.5,1318.5].forEach(function(f,i){tone(t+i*.08,f,0,.35,"sine",.16)});tone(t+.24,1567.98,0,.6,"sine",.16);tone(t+.24,3135.96,0,.3,"sine",.03)}
+  };
+  function go(n){
+    var t=ctx.currentTime+.004;
+    out.gain.value=LV[lvl()];
+    try{R[n](t)}catch(e){}
+  }
+  function run(n){
+    var c=ctx;if(!c||!R[n])return;
+    var now=performance.now();
+    if(PR[n]<5&&now-lastAt<30)return;
+    vox=vox.filter(function(e){return e>now});
+    if(vox.length>24&&PR[n]<5)return;
+    lastAt=now;
+    if(c.state!=="running"){
+      /* a sound waiting for a tap that never came would play late: only wake up right after a touch */
+      if(performance.now()-gestAt<1200){try{c.resume().then(function(){go(n)},function(){})}catch(e){}}
+      return;
+    }
+    go(n);
+  }
+  function flush(){inK=false;var n=pend;pend=null;if(n&&lvl())run(n)}
+  function play(n){
+    if(!lvl()||bad||!PR[n])return;
+    if(inK){if(!pend||PR[n]>=PR[pend])pend=n;return}
+    run(n);
+  }
+  /* every button tap gets a tick, tab buttons their own; sounds asked for in the same tap win over it */
+  document.addEventListener("click",function(e){
+    unlock();
+    var t=e.target.closest&&e.target.closest("button,.shade");
+    if(!t||t.classList.contains("shade")||!lvl())return;
+    inK=true;pend=t.closest("#tabs")?"tab":"tap";
+    setTimeout(flush,0);
+  },true);
+  ["touchend","keydown"].forEach(function(k){document.addEventListener(k,unlock,{capture:true,passive:true})});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&ctx){try{ctx.suspend()}catch(e){}}});
+  return {play:play,level:lvl,unlock:unlock};
+})();
 var CN={NL:"Netherlands",BE:"Belgium",DE:"Germany",FR:"France",GB:"UK",ES:"Spain",IT:"Italy",DK:"Denmark",SE:"Sweden",PL:"Poland",AT:"Austria",US:"United States",CA:"Canada",MX:"Mexico"};
 var FL={NL:"🇳🇱",BE:"🇧🇪",DE:"🇩🇪",FR:"🇫🇷",GB:"🇬🇧",ES:"🇪🇸",IT:"🇮🇹",DK:"🇩🇰",SE:"🇸🇪",PL:"🇵🇱",AT:"🇦🇹",US:"🇺🇸",CA:"🇨🇦",MX:"🇲🇽"};
 var CC={NL:"#ff7a1a",BE:"#d4a017",DE:"#e5352b",FR:"#3b6fd8",GB:"#7a4bd8",ES:"#e8445a",IT:"#2fa35a",DK:"#c8315a",SE:"#1b8fc4",PL:"#8a8f98",AT:"#c2548a",US:"#1aa3a3",CA:"#c4622d",MX:"#7cb518"};
@@ -1981,13 +2088,14 @@ function wlList(){return S.parks.filter(function(p){return wlOn(p.id)})}
 function wlToggle(id){
   if(!S.parks.some(function(p){return p.id===id})||(S.visits[id]||[]).length)return;
   var on=wlOn(id),e=(S.wl=S.wl||{})[id];
-  S.wl[id]=[Math.max(Date.now(),e?e[0]+1:0),on?0:1];save();render();
+  S.wl[id]=[Math.max(Date.now(),e?e[0]+1:0),on?0:1];save();render();SND.play(on?"off":"on");
   if($("shHist").classList.contains("open"))hist();
   toast((on?"Removed from Want to visit":"On your Want to visit list")+" · "+parkName(id),undefined,{fn:function(){wlToggle(id)}});
 }
 /* ---- Yearly goal: visits and parks you visit for the first time that year ---- */
 function glGet(y){var e=(S.gl||{})[y];return e&&(e[1]>0||e[2]>0)?{v:e[1],p:e[2]}:null}
 function glSetY(y,v,n){S.gl=S.gl||{};var e=S.gl[y];S.gl[y]=[Math.max(Date.now(),e?e[0]+1:0),v,n];save()}
+function glDone(y){var g=glGet(y);if(!g)return false;var p=glProg(y);return (!g.v||p.v>=g.v)&&(!g.p||p.p>=g.p)}
 function glProg(y){
   var a=new Date(y,0,1).getTime(),b=new Date(y+1,0,1).getTime()-1,v=0,n=0;
   S.parks.forEach(function(p){
@@ -2036,8 +2144,8 @@ function glOpen(y){
 }
 function glSave(){
   glRead();
-  if(!GL.v&&!GL.p){$("glMsg").textContent="Choose a number above 0, or remove the goal.";return}
-  glSetY(GL.y,GL.v,GL.p);closeAll();render();toast("Goal saved · "+GL.y);
+  if(!GL.v&&!GL.p){$("glMsg").textContent="Choose a number above 0, or remove the goal.";SND.play("err");return}
+  glSetY(GL.y,GL.v,GL.p);closeAll();render();toast("Goal saved · "+GL.y);SND.play("chime");
 }
 function glRemove(){
   var y=GL.y,old=glGet(y);if(!old)return;
@@ -2160,17 +2268,19 @@ function runAnim(root){
   requestAnimationFrame(f);
 }
 var UNDO=null;
-function toast(m,ms,act){var t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);UNDO=act?act.fn:null;if(act){var b=document.createElement("button");b.className="tu";b.dataset.tundo="1";b.textContent=act.label||"Undo";t.appendChild(b)}t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");t.classList.remove("act");UNDO=null},act?(ms||5400):(ms||2600))}
-function removeVisit(id,t){var l=S.visits[id]||[],j=l.indexOf(t);if(j>=0){dvAdd(id,t);spDrop(id,t);l.splice(j,1);save();render();if($("shHist").classList.contains("open"))hist()}}
+function toast(m,ms,act){SND.play(/couldn’t|^enter |is full|no live data|already/i.test(m)?"err":/removed|deleted|cleared/i.test(m)?"del":"ok");var t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);UNDO=act?act.fn:null;if(act){var b=document.createElement("button");b.className="tu";b.dataset.tundo="1";b.textContent=act.label||"Undo";t.appendChild(b)}t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");t.classList.remove("act");UNDO=null},act?(ms||5400):(ms||2600))}
+function removeVisit(id,t){var l=S.visits[id]||[],j=l.indexOf(t);if(j>=0){SND.play("del");dvAdd(id,t);spDrop(id,t);l.splice(j,1);save();render();if($("shHist").classList.contains("open"))hist()}}
 function restoreVisit(id,t,sp){while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;(S.visits[id]=S.visits[id]||[]).push(t);save();spPut(id,t,sp);render();if($("shHist").classList.contains("open"))hist()}
 function addVisit(id,t,today,sp,cat){
   var pb=paPaidMap(),wasWl=wlOn(id);
   while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;
+  var gy=new Date(t).getFullYear(),gb=glDone(gy);
   (S.visits[id]=S.visits[id]||[]).push(t);save();
   if(sp)spSet(id,t,sp,cat||"");
   var pn=paNewlyPaid(pb);
   var t2=t;
-  toast((today?"Visit logged · "+parkName(id):"Visit logged for "+fmtD(t,1))+(sp?" · "+eur(sp):"")+(wasWl?" · off your Want to visit list":"")+(pn.length?"  🎟️ "+pn.join(", ")+" paid off":""),pn.length?5400:undefined,{fn:function(){removeVisit(id,t2)}});
+  toast((today?"Visit logged · "+parkName(id):"Visit logged for "+fmtD(t,1))+(sp?" · "+eur(sp):"")+(wasWl?" · off your Want to visit list":"")+(!gb&&glDone(gy)?" · 🎯 "+gy+" goal reached":"")+(pn.length?"  🎟️ "+pn.join(", ")+" paid off":""),pn.length?5400:undefined,{fn:function(){removeVisit(id,t2)}});
+  SND.play(!gb&&glDone(gy)?"chime":"visit");
   render();
 }
 /* The Spent sheet: one or more amounts per category for one visit. The + beside a category adds another amount line; the lines add up. */
@@ -2231,7 +2341,7 @@ function spTot(){
     var sm=g.querySelector(".spsum");sm.hidden=!(n>=2&&!bad);if(!sm.hidden)sm.firstChild.textContent=eur(s);
   });
 }
-function closeSp(){var sd=$("shSp");sd.classList.remove("open");delete sd.dataset.dirty;sd.firstElementChild.style.transform="";sd.firstElementChild.classList.remove("drag","back")}
+function closeSp(){var sd=$("shSp");if(sd.classList.contains("open"))SND.play("close");sd.classList.remove("open");delete sd.dataset.dirty;sd.firstElementChild.style.transform="";sd.firstElementChild.classList.remove("drag","back")}
 function spSaveSheet(){
   var v=spVals();if(!v){$("spMsg").textContent="Enter amounts like 12.50, or leave them empty.";return}
   if(!SE)return;
@@ -2300,8 +2410,8 @@ function rgOpen(k){
     cs.map(function(c){var l=S.parks.filter(function(p){return p.c===c});return '<button class="rgp'+(cty===c?" on":"")+'" data-cr="'+k+'|'+c+'"><span class="fl">'+FL[c]+'</span><span class="lgn"><b>'+CN[c]+'</b><small>'+vc(l)+' of '+l.length+' visited</small></span></button>'}).join("");
   open("shRg");
 }
-function open(id){var sd=$(id);sd.classList.add("open");delete sd.dataset.dirty}
-function closeAll(){document.querySelectorAll(".shade").forEach(function(s){s.classList.remove("open");delete s.dataset.dirty;var h=s.firstElementChild;if(h){h.style.transform="";h.classList.remove("drag","back")}})}
+function open(id){var sd=$(id);if(!sd.classList.contains("open"))SND.play("open");sd.classList.add("open");delete sd.dataset.dirty}
+function closeAll(){if(document.querySelector(".shade.open"))SND.play("close");document.querySelectorAll(".shade").forEach(function(s){s.classList.remove("open");delete s.dataset.dirty;var h=s.firstElementChild;if(h){h.style.transform="";h.classList.remove("drag","back")}})}
 /* Tap the dimmed area above a sheet, or drag the top of the sheet down, to close it. A form you have started typing in only nudges, so a stray tap never throws your input away. */
 (function(){
   var FORMS={shLog:1,shTrip:1,shPass:1,shName:1,shAdd:1,shSp:1};
@@ -2796,13 +2906,14 @@ function wrGo(i){
   st.appendChild(el);void el.offsetWidth;el.classList.add("in");
   if(old){old.classList.remove("in");old.classList.add("out");setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old)},480)}
   WR.i=i;WR.t=0;wrBars();
+  if(s.k==="card")SND.play("card");
   runAnim(el);
   if(s.fx)s.fx(el);
   $("wrLive").textContent=s.hd||"";
   var wa=$("wrPlay");wa.classList.toggle("off",!WR.auto);
 }
-function wrNext(){if(WR&&WR.i<WR.sl.length-1)wrGo(WR.i+1)}
-function wrPrev(){if(WR)wrGo(WR.i>0?WR.i-1:0)}
+function wrNext(){if(WR&&WR.i<WR.sl.length-1){if(WR.sl[WR.i+1].k!=="card")SND.play("page");wrGo(WR.i+1)}}
+function wrPrev(){if(WR){SND.play("page");wrGo(WR.i>0?WR.i-1:0)}}
 function wrPause(){
   if(!WR)return;WR.auto=!WR.auto;
   var b=$("wrPlay");b.classList.toggle("off",!WR.auto);b.setAttribute("aria-label",WR.auto?"Pause":"Play");b.setAttribute("aria-pressed",String(!WR.auto));
@@ -2833,6 +2944,7 @@ function wrOpen(Y){
   var pb=$("wrPlay");pb.classList.toggle("off",!WR.auto);pb.setAttribute("aria-label",WR.auto?"Pause":"Play");pb.setAttribute("aria-pressed",String(!WR.auto));
   if(first){WR.back=document.activeElement;WR.last=0;WR.raf=requestAnimationFrame(wrTick)}
   wrMark(Y);wrBtn();
+  if(first)SND.play("wr");
   wrGo(0);
   setTimeout(function(){if(WR&&WR.D===D)wrBlob().catch(function(){})},700);
   try{$("wrX").focus({preventScroll:true})}catch(e){}
@@ -2848,6 +2960,7 @@ function wrRefresh(){
 }
 function wrClose(){
   if(!WR)return;
+  SND.play("close");
   cancelAnimationFrame(WR.raf);clearTimeout(WR.mt);
   if(WR.pu)URL.revokeObjectURL(WR.pu);
   var b=WR.back;WR=null;
@@ -2910,10 +3023,11 @@ document.addEventListener("click",function(e){
   if(D.ctog!==undefined){coToggle(D.ctog);return}
   if(D.th){UI.theme=D.th;uiSave();return}
   if(D.intro!==undefined){UI.intro=D.intro==="1";uiSave();return}
+  if(D.snd!==undefined){UI.snd=Math.max(0,Math.min(3,+D.snd||0));uiSave();SND.unlock();SND.play("ok");return}
   if(D.ac){UI.acc=D.ac;uiSave();return}
   if(D.pal){UI.pal=D.pal;uiSave();return}
   if(D.sname!==undefined){closeAll();$("nm").value=S.user;open("shName");setTimeout(function(){$("nm").focus()},50);return}
-  if(D.tundo!==undefined){var uf=UNDO;UNDO=null;$("toast").classList.remove("show");if(uf)uf();return}
+  if(D.tundo!==undefined){var uf=UNDO;UNDO=null;$("toast").classList.remove("show");if(uf)uf();SND.play("undo");return}
   if(D.log!==undefined){lgOpen();return}
   if(D.lg!==undefined){lgPick(D.lg);return}
   if(D.al!==undefined){nHome();open("shAl");return}
@@ -2977,7 +3091,7 @@ document.addEventListener("click",function(e){
     if(k==="all"){fav=false;wish=false;reg="";cty=""}else if(k==="fav")fav=!fav;else if(k==="wl")wish=!wish;else if(k==="eu"||k==="na"){rgOpen(k);return}
     log();return}
   if(D.t){tab=D.t;render();window.scrollTo(0,0);if(tab==="queue")qEnter();return}
-  if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);S.ft=Date.now();save();render();pushSync();if($("shHist").classList.contains("open"))hist();return}
+  if(D.f){var i=S.favs.indexOf(D.f);if(i<0)S.favs.push(D.f);else S.favs.splice(i,1);SND.play(i<0?"on":"off");S.ft=Date.now();save();render();pushSync();if($("shHist").classList.contains("open"))hist();return}
   if(D.d){openHist(D.d);return}
   if(D.arx){AR.dis[D.arx]=ymd(Date.now());arSave();arRender();return}
   if(D.p){addVisit(D.p,Date.now(),true);return}
@@ -3111,6 +3225,7 @@ function coChange(fn,msg){
 function coToggle(id){
   var on=!coOn(id);coPop=on?id:"";
   coChange(function(){coSet(id,on)},"");
+  SND.play(on?"on":"off");
   try{if(on&&navigator.vibrate)navigator.vibrate(10)}catch(e){}
 }
 /* ===== Hours and weather for planned trips and the chosen park ===== */
@@ -3388,7 +3503,7 @@ function skyPaint(){
 setInterval(skyPaint,6e4);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)skyPaint()});
 /* ===== Appearance (per device, not synced) ===== */
-var UK="parklog.ui",UI={theme:"dark",acc:"#7c5cf5",look:2,sort:"az",intro:true,pal:"night"};
+var UK="parklog.ui",UI={theme:"dark",acc:"#7c5cf5",look:2,sort:"az",intro:true,pal:"night",snd:2};
 /* Background colours: the same lightness steps as the default Night look, turned to another hue. name, label, hue, saturation, sky glow hues. */
 var PALS=[["night","Night",246,1,292,334],["ocean","Ocean",212,1,188,162],["forest","Forest",148,1,118,72],["ember","Ember",6,1,22,40],["rose","Rose",328,1,344,14],["graphite","Graphite",240,.09,240,240]];
 var PCT={
@@ -3419,7 +3534,7 @@ function palTokens(id,mode){
 }
 var PKS=[];
 var ACS=[["Twilight","#7c5cf5"],["Coaster","#ff5a36"],["Green","#30c458"],["Lime","#a3e635"],["Yellow","#ffd60a"],["Kinda yellow","#f2b01e"],["The Hub","#ff9000"],["Poop","#8a5a2b"],["Kinda red","#ff6b6b"],["Red","#e5252a"],["Pink","#ff4d8d"],["Unicorn","#c36bff"],["Purple","#7c4dff"],["Blue","#2f7bff"],["Sky","#29b6f6"]];
-try{var uo=JSON.parse(localStorage.getItem(UK)||"null");if(uo){if(PALS.some(function(x){return x[0]===uo.pal}))UI.pal=uo.pal;if(["auto","light","dark","oled"].indexOf(uo.theme)>=0)UI.theme=uo.theme;if(/^#[0-9a-f]{6}$/i.test(uo.acc||""))UI.acc=uo.acc;if(["az","most","recent","first","new"].indexOf(uo.sort)>=0)UI.sort=uo.sort;if(uo.intro===false)UI.intro=false;if(uo.look!==2){if(UI.theme==="auto")UI.theme="dark";if(UI.acc.toLowerCase()==="#ff5a36")UI.acc="#7c5cf5";localStorage.setItem(UK,JSON.stringify(UI))}}}catch(e){}
+try{var uo=JSON.parse(localStorage.getItem(UK)||"null");if(uo){if(PALS.some(function(x){return x[0]===uo.pal}))UI.pal=uo.pal;if(["auto","light","dark","oled"].indexOf(uo.theme)>=0)UI.theme=uo.theme;if(/^#[0-9a-f]{6}$/i.test(uo.acc||""))UI.acc=uo.acc;if(["az","most","recent","first","new"].indexOf(uo.sort)>=0)UI.sort=uo.sort;if(uo.intro===false)UI.intro=false;if(uo.snd===0||uo.snd===1||uo.snd===2||uo.snd===3)UI.snd=uo.snd;if(uo.look!==2){if(UI.theme==="auto")UI.theme="dark";if(UI.acc.toLowerCase()==="#ff5a36")UI.acc="#7c5cf5";localStorage.setItem(UK,JSON.stringify(UI))}}}catch(e){}
 function uiApply(){
   var r=document.documentElement;
   if(UI.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",UI.theme);
@@ -3446,6 +3561,8 @@ function uiSave(){try{localStorage.setItem(UK,JSON.stringify(UI))}catch(e){}uiAp
 function uiR(){
   $("thm").innerHTML=[["auto","Auto"],["light","Light"],["dark","Dark"],["oled","OLED"]].map(function(x){return '<button data-th="'+x[0]+'" class="'+(UI.theme===x[0]?"on":"")+'" aria-pressed="'+(UI.theme===x[0])+'">'+x[1]+'</button>'}).join("");
   $("intro").innerHTML=[["1","On"],["0","Off"]].map(function(x){var on=(UI.intro!==false)===(x[0]==="1");return '<button data-intro="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join("");
+  $("snd").innerHTML=[[0,"Off"],[1,"Low"],[2,"Medium"],[3,"High"]].map(function(x){var on=SND.level()===x[0];return '<button data-snd="'+x[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+x[1]+'</button>'}).join("");
+  $("sndn").textContent=SND.level()?"Silent switch mutes them":"";
   var nm="";
   $("acs").innerHTML=ACS.map(function(x){var on=x[1].toLowerCase()===UI.acc.toLowerCase();if(on)nm=x[0];return '<button data-ac="'+x[1]+'" style="--sw:'+x[1]+'" class="'+(on?"on":"")+'" aria-label="'+x[0]+'" aria-pressed="'+on+'"></button>'}).join("");
   var cu=!nm;
@@ -4039,7 +4156,7 @@ function rdLog(a,nm0){
   var prev=rdOf(a),now=Math.floor(Date.now()/1000);
   if(prev.length&&now-prev[prev.length-1]<2)return;
   var it=rdLive(a),t=rdPut(a,rdInfo(nm)),n=rdTodayOf(a).length,cr=rdCredit(it),dn=rdTick(pid,a,t);
-  save();rdRefresh();
+  save();rdRefresh();SND.play("visit");
   try{if(navigator.vibrate)navigator.vibrate(10)}catch(x){}
   toast("Logged "+nm+(n>1?" · "+n+"× today":"")+(cr.id?" · new coaster credit":"")+(cr.won?"  🎉 "+cr.park+" complete":""),5400,{fn:function(){
     rdDel(a,t);if(cr.id)coSet(cr.id,false);
