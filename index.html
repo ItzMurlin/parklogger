@@ -1560,23 +1560,31 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--
 <script>
 (function(){
 var KEY="parklog.v1";
-/* ===== Sounds: tiny interface sounds made in the browser with Web Audio (no audio files, works offline).
-   Device-only setting in UI.snd: 0 off, 1 low, 2 medium, 3 high. The phone's silent switch mutes them.
-   A tap gives a quiet tick; a more meaningful sound in the same tap (sheet, visit, goal) replaces it. ===== */
+/* ===== Sounds: small, soft interface sounds made in the browser with Web Audio (no audio files, works offline).
+   Everything is played on the same five notes (C D E G A) with a mallet or glass-bell tone and a little room echo,
+   so the sounds always sit well together. Device-only setting in UI.snd: 0 off, 1 low, 2 medium, 3 high.
+   The phone's silent switch mutes them. One tap gives one sound: a tick, or a better one that replaces it. ===== */
 var SND=(function(){
-  var ctx=null,out=null,nz=null,bad=false,pend=null,inK=false,lastAt=0,gestAt=0,vox=[];
+  var ctx=null,out=null,rv=null,bad=false,pend=null,inK=false,lastAt=0,gestAt=0,vox=[];
   var PR={tap:1,tab:2,open:3,close:3,page:3,ok:4,del:4,err:4,on:5,off:5,visit:5,chime:5,undo:5,wr:5,card:5};
-  var LV=[0,.35,.6,1];
+  var LV=[0,.3,.5,.8];
+  var PENT=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5];
+  var TABN=[523.25,659.25,783.99,880];
+  /* tones: [partial, loudness, length] relative to the base note */
+  var TB={m:[[1,1,1],[4,.2,.2]],b:[[1,1,1],[2.76,.24,.5],[5.4,.08,.28]],s:[[1,1,1],[2,.1,.5]]};
   function lvl(){var v=typeof UI==="object"&&UI?UI.snd:2;return v===0||v===1||v===2||v===3?v:2}
   function make(){
     if(bad)return null;
     try{
       var C=window.AudioContext||window.webkitAudioContext;if(!C){bad=true;return null}
       ctx=new C();
-      var cm=ctx.createDynamicsCompressor();cm.threshold.value=-18;cm.knee.value=12;cm.ratio.value=6;cm.attack.value=.002;cm.release.value=.12;
-      out=ctx.createGain();out.connect(cm);cm.connect(ctx.destination);
-      nz=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.3),ctx.sampleRate);
-      var d=nz.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      var cm=ctx.createDynamicsCompressor();cm.threshold.value=-18;cm.knee.value=12;cm.ratio.value=5;cm.attack.value=.003;cm.release.value=.15;
+      var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=5200;lp.Q.value=.5;
+      out=ctx.createGain();out.connect(lp);lp.connect(cm);cm.connect(ctx.destination);
+      /* a small, warm room: a short fading burst of noise, softened */
+      var sr=ctx.sampleRate,n=Math.floor(sr*.7),ir=ctx.createBuffer(2,n,sr);
+      for(var c=0;c<2;c++){var d=ir.getChannelData(c),y=0,a=Math.floor(sr*.004);for(var i=0;i<n;i++){y+=.45*((Math.random()*2-1)*Math.exp(-i/(sr*.12))-y);d[i]=y*(i<a?i/a:1)}}
+      rv=ctx.createConvolver();rv.buffer=ir;rv.connect(out);
       return ctx;
     }catch(e){bad=true;ctx=null;return null}
   }
@@ -1586,80 +1594,69 @@ var SND=(function(){
     var c=ctx||make();if(!c)return;
     try{if(c.state!=="running")c.resume().catch(function(){})}catch(e){}
   }
-  /* one soft tone: pitch glides f0 to f1, quick fade in, smooth fade out */
-  function tone(t,f0,f1,dur,type,vol){
-    var o=ctx.createOscillator(),g=ctx.createGain(),at=Math.min(.006,dur/4);
-    o.type=type||"sine";
-    o.frequency.setValueAtTime(f0,t);
-    if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.linearRampToValueAtTime(vol,t+at);
+  /* one soft voice: quick fade in, smooth fade out, a little sent to the room */
+  function osc(t,f,dur,vol,r,at){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+Math.min(at,dur/3));
     g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g);g.connect(out);
+    if(r){var sd=ctx.createGain();sd.gain.value=r;g.connect(sd);sd.connect(rv)}
     vox.push(performance.now()+Math.round((t-ctx.currentTime+dur+.05)*1000));
     o.start(t);o.stop(t+dur+.03);o.onended=function(){try{g.disconnect()}catch(e){}};
   }
-  /* a short airy swish: filtered noise sliding between two pitches */
-  function swish(t,dur,f0,f1,vol){
-    var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
-    s.buffer=nz;f.type="bandpass";f.Q.value=1.1;
-    f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.linearRampToValueAtTime(vol,t+dur*.35);
-    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    s.connect(f);f.connect(g);g.connect(out);
-    vox.push(performance.now()+Math.round((t-ctx.currentTime+dur+.05)*1000));
-    s.start(t);s.stop(t+dur+.03);s.onended=function(){try{g.disconnect()}catch(e){}};
-  }
-  function seq(t,notes,gap,dur,vol,ty){notes.forEach(function(f,i){tone(t+i*gap,f,0,dur,ty||"sine",vol)})}
+  function note(t,f,dur,vol,k,r){TB[k].forEach(function(p){if(f*p[0]<7000)osc(t,f*p[0],dur*p[2],vol*p[1],r,.004)})}
   var R={
-    tap:function(t){tone(t,820,600,.05,"sine",.22);tone(t,1640,1200,.03,"sine",.04)},
-    tab:function(t){tone(t,990,900,.08,"triangle",.2);tone(t+.04,1320,1200,.07,"sine",.06)},
-    open:function(t){swish(t,.13,500,1800,.5);tone(t,420,640,.12,"sine",.12)},
-    close:function(t){swish(t,.11,1800,500,.4);tone(t,600,380,.1,"sine",.1)},
-    page:function(t){swish(t,.08,1400,2600,.3);tone(t,720,800,.05,"sine",.1)},
-    on:function(t){tone(t,660,0,.1,"sine",.2);tone(t+.06,990,0,.14,"sine",.2)},
-    off:function(t){tone(t,880,0,.09,"sine",.18);tone(t+.06,587,0,.14,"sine",.18)},
-    ok:function(t){tone(t,587,0,.09,"sine",.18);tone(t+.06,784,0,.14,"sine",.2)},
-    visit:function(t){seq(t,[523.25,659.25,783.99],.07,.2,.2);tone(t+.14,1567.98,0,.3,"triangle",.05)},
-    undo:function(t){tone(t,660,440,.1,"triangle",.2);tone(t+.07,440,330,.14,"triangle",.18)},
-    del:function(t){tone(t,300,150,.13,"sine",.24);swish(t,.09,900,300,.2)},
-    err:function(t){tone(t,330,0,.09,"triangle",.2);tone(t+.1,262,0,.13,"triangle",.2)},
-    chime:function(t){[784,987.77,1174.66,1567.98].forEach(function(f,i){tone(t+i*.075,f,0,.42,"sine",.17);tone(t+i*.075,f*2,0,.2,"sine",.035)})},
-    wr:function(t){[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(t+i*.065,f,0,.4,"sine",.15);tone(t+i*.065,f*2,0,.18,"sine",.03)});swish(t,.3,500,2400,.22)},
-    card:function(t){[783.99,1046.5,1318.5].forEach(function(f,i){tone(t+i*.08,f,0,.35,"sine",.16)});tone(t+.24,1567.98,0,.6,"sine",.16);tone(t+.24,3135.96,0,.3,"sine",.03)}
+    tap:function(t){osc(t,1200,.04,.085,0,.0015);osc(t,2600,.014,.025,0,.001)},
+    tab:function(t,a){note(t,TABN[(a|0)%4],.26,.11,"m",.25)},
+    open:function(t){note(t,392,.2,.09,"s",.3);note(t+.055,587.33,.26,.1,"s",.3)},
+    close:function(t){note(t,587.33,.16,.08,"s",.25);note(t+.055,392,.24,.085,"s",.3)},
+    page:function(t,a){note(t,PENT[(a|0)%8],.24,.1,"m",.28)},
+    on:function(t){note(t,659.25,.2,.11,"m",.25);note(t+.07,880,.3,.115,"m",.3)},
+    off:function(t){note(t,880,.16,.09,"m",.22);note(t+.07,659.25,.24,.09,"m",.25)},
+    ok:function(t){note(t,783.99,.36,.1,"b",.35)},
+    visit:function(t){[523.25,659.25,783.99].forEach(function(f,i){note(t+i*.075,f,.3,.11,"m",.28)});note(t+.225,1046.5,.7,.09,"b",.4)},
+    undo:function(t){[783.99,659.25,523.25].forEach(function(f,i){note(t+i*.055,f,.2,.09,"m",.22)})},
+    del:function(t){note(t,440,.2,.1,"m",.2);note(t+.075,329.63,.28,.1,"m",.22)},
+    err:function(t){note(t,329.63,.12,.1,"s",.1);note(t+.11,329.63,.18,.1,"s",.12)},
+    chime:function(t){[783.99,1046.5,1174.66,1318.5,1568].forEach(function(f,i){note(t+i*.075,f,i===4?1:.5,.09,"b",.45)})},
+    wr:function(t){PENT.forEach(function(f,i){note(t+i*.055,f,.45,.085,i%2?"b":"m",.4)});note(t+.44,1568,1,.08,"b",.5)},
+    card:function(t){[523.25,659.25,783.99].forEach(function(f,i){note(t+i*.035,f,.9,.055,"m",.4)});note(t+.17,1046.5,1.1,.07,"b",.5);note(t+.17,1568,1.1,.04,"b",.5)}
   };
-  function go(n){
+  function go(n,a){
     var t=ctx.currentTime+.004;
     out.gain.value=LV[lvl()];
-    try{R[n](t)}catch(e){}
+    if(window.__sndLog)window.__sndLog.push(a===undefined?n:n+":"+a);
+    try{R[n](t,a)}catch(e){}
   }
-  function run(n){
+  function run(n,a){
     var c=ctx;if(!c||!R[n])return;
     var now=performance.now();
-    if(PR[n]<5&&now-lastAt<30)return;
+    if(PR[n]<5&&now-lastAt<(n==="tap"?60:30))return;
     vox=vox.filter(function(e){return e>now});
-    if(vox.length>24&&PR[n]<5)return;
+    if(vox.length>40&&PR[n]<5)return;
     lastAt=now;
     if(c.state!=="running"){
       /* a sound waiting for a tap that never came would play late: only wake up right after a touch */
-      if(performance.now()-gestAt<1200){try{c.resume().then(function(){go(n)},function(){})}catch(e){}}
+      if(now-gestAt<1200){try{c.resume().then(function(){go(n,a)},function(){})}catch(e){}}
       return;
     }
-    go(n);
+    go(n,a);
   }
-  function flush(){inK=false;var n=pend;pend=null;if(n&&lvl())run(n)}
-  function play(n){
+  function flush(){inK=false;var p=pend;pend=null;if(p&&lvl())run(p.n,p.a)}
+  function play(n,a){
     if(!lvl()||bad||!PR[n])return;
-    if(inK){if(!pend||PR[n]>=PR[pend])pend=n;return}
-    run(n);
+    if(inK){if(!pend||PR[n]>=PR[pend.n])pend={n:n,a:a};return}
+    run(n,a);
   }
-  /* every button tap gets a tick, tab buttons their own; sounds asked for in the same tap win over it */
+  /* every button tap gets a soft tick, tab buttons their own note; a sound asked for in the same tap replaces it */
   document.addEventListener("click",function(e){
     unlock();
     var t=e.target.closest&&e.target.closest("button,.shade");
     if(!t||t.classList.contains("shade")||!lvl())return;
-    inK=true;pend=t.closest("#tabs")?"tab":"tap";
+    inK=true;
+    pend=t.closest("#tabs")?{n:"tab",a:Array.prototype.indexOf.call(document.querySelectorAll("#tabs button"),t)}:{n:"tap"};
     setTimeout(flush,0);
   },true);
   ["touchend","keydown"].forEach(function(k){document.addEventListener(k,unlock,{capture:true,passive:true})});
@@ -2912,8 +2909,8 @@ function wrGo(i){
   $("wrLive").textContent=s.hd||"";
   var wa=$("wrPlay");wa.classList.toggle("off",!WR.auto);
 }
-function wrNext(){if(WR&&WR.i<WR.sl.length-1){if(WR.sl[WR.i+1].k!=="card")SND.play("page");wrGo(WR.i+1)}}
-function wrPrev(){if(WR){SND.play("page");wrGo(WR.i>0?WR.i-1:0)}}
+function wrNext(){if(WR&&WR.i<WR.sl.length-1){if(WR.sl[WR.i+1].k!=="card")SND.play("page",WR.i+1);wrGo(WR.i+1)}}
+function wrPrev(){if(WR){SND.play("page",WR.i>0?WR.i-1:0);wrGo(WR.i>0?WR.i-1:0)}}
 function wrPause(){
   if(!WR)return;WR.auto=!WR.auto;
   var b=$("wrPlay");b.classList.toggle("off",!WR.auto);b.setAttribute("aria-label",WR.auto?"Pause":"Play");b.setAttribute("aria-pressed",String(!WR.auto));
