@@ -3319,13 +3319,13 @@ document.addEventListener("click",function(e){
     case"rnOn":rnEnable();break;
     case"rnOff":rnDisable();break;
     case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
-    case"syOn":SY.err="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
+    case"syOn":SY.err="";SY.note="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
     case"syCon":
       var yc=yClean($("syin").value);
       if(yc.length!==25){$("sy").textContent="That code isn’t right. It has 25 letters and numbers.";break}
-      SY.code=yc;SY.v=0;SY.must=true;ySave();$("syin").value="";yUI();ySync();break;
+      SY.drop=SY.drop.filter(function(x){return x!==yc});SY.note="";SY.code=yc;SY.v=0;SY.must=true;ySave();$("syin").value="";yUI();ySync();break;
     case"syNow":ySync();break;
-    case"syOff":SY.err="";SY.code="";SY.v=0;ySave();yUI();break;
+    case"syOff":yOff();break;
     case"syCp":try{navigator.clipboard.writeText(SY.code).then(function(){$("sy").textContent="Code copied."},function(){$("sy").textContent="Select the code above and copy it."})}catch(e){$("sy").textContent="Select the code above and copy it."}break;
     case"paAdd":var pv0=$("paP").value;if(pv0&&PA.parks.indexOf(pv0)<0&&PA.parks.length<8)PA.parks.push(pv0);paChips();break;
     case"paSave":paSave();break;
@@ -5679,9 +5679,31 @@ $("qs").addEventListener("input",function(){Q.q=this.value;qSheet()});
 
 /* ---- sync between devices (through your Worker; the private code is the only key) ---- */
 var YK="parklog.sync";
-var SY={code:"",v:0,busy:false,again:false,err:"",t:0,timer:0,skip:false,must:false};
-try{var yj=JSON.parse(localStorage.getItem(YK)||"null");if(yj&&/^[A-Z2-7]{25}$/.test(yj.code)){SY.code=yj.code;SY.v=+yj.v||0}}catch(e){}
-function ySave(){try{localStorage.setItem(YK,JSON.stringify({code:SY.code,v:SY.v}))}catch(e){}}
+var SY={dev:"",drop:[],note:"",dt:0,code:"",v:0,busy:false,again:false,err:"",t:0,timer:0,skip:false,must:false};
+try{var yj=JSON.parse(localStorage.getItem(YK)||"null");if(yj&&/^[A-Z2-7]{25}$/.test(yj.code)){SY.code=yj.code;SY.v=+yj.v||0}
+  if(yj&&/^[a-z0-9]{8,20}$/.test(yj.dev))SY.dev=yj.dev;
+  if(yj&&Array.isArray(yj.drop))SY.drop=yj.drop.filter(function(c){return /^[A-Z2-7]{25}$/.test(c)&&c!==SY.code}).slice(-5)}catch(e){}
+/* a random label for this device, so the Worker knows whether another device still uses the same code */
+if(!SY.dev){for(var yq=new Uint8Array(12),yn=(crypto.getRandomValues(yq),0);yn<12;yn++)SY.dev+="abcdefghijklmnopqrstuvwxyz234567"[yq[yn]&31]}
+function ySave(){try{localStorage.setItem(YK,JSON.stringify({code:SY.code,v:SY.v,dev:SY.dev,drop:SY.drop}))}catch(e){}}
+/* turning sync off frees the code on the Worker. It waits until Undo is gone, and tries again later when there is no connection */
+function yOff(){
+  var c=SY.code,v=SY.v;if(!c)return;
+  clearTimeout(SY.timer);SY.err="";SY.note="";SY.code="";SY.v=0;SY.must=false;
+  if(SY.drop.indexOf(c)<0)SY.drop.push(c);ySave();yUI();
+  clearTimeout(SY.dt);SY.dt=setTimeout(yDrop,7500);
+  toast("Sync turned off",6000,{fn:function(){SY.drop=SY.drop.filter(function(x){return x!==c});SY.code=c;SY.v=v;SY.err="";ySave();yUI();ySync()}});
+}
+function yDrop(){
+  SY.drop=SY.drop.filter(function(c){return c!==SY.code}).slice(-5);
+  SY.drop.slice().forEach(function(c){
+    fetch(WORKER+"/data/drop",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code:c,dev:SY.dev})}).then(function(r){return r.json()}).then(function(j){
+      if(!j||typeof j.dropped!=="boolean")return;
+      SY.drop=SY.drop.filter(function(x){return x!==c});ySave();
+      if(!SY.code){SY.note=j.dropped?"Off. The code and its backup were removed from your Worker. Everything is still on this device.":"Off on this device. Another device still uses this code, so its backup stays.";yUI()}
+    }).catch(function(){});
+  });
+}
 function yGen(){var a=new Uint8Array(25),al="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",r="";crypto.getRandomValues(a);for(var i=0;i<25;i++)r+=al[a[i]%32];return r}
 function yShow(c){return c.replace(/(.{5})(?=.)/g,"$1-")}
 function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
@@ -5744,7 +5766,7 @@ function yUI(){
   var on=!!SY.code;
   $("syBox").hidden=!on;$("syOn").hidden=on;$("syJoin").hidden=on;$("syc").textContent=on?yShow(SY.code):"";
   var keep=" Your data is backed up on your Worker. On a new phone, enter this code to get it all back. Keep it private: anyone who has it can see your visits.";
-  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||"Off. Your visits, coasters, favourites and trips stay on this device only. Turn on sync to also keep an automatic backup on your Worker.");
+  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||SY.note||"Off. Your visits, coasters, favourites and trips stay on this device only. Turn on sync to also keep an automatic backup on your Worker.");
 }
 function ySoon(){clearTimeout(SY.timer);SY.timer=setTimeout(ySync,4000)}
 function ySync(){
@@ -5763,18 +5785,18 @@ function ySync(){
       if(m&&JSON.stringify(ySnap(m))!==JSON.stringify(ySnap(S))){S=m;SY.skip=true;save();SY.skip=false;render()}
       if(JSON.stringify(ySnap(S))===JSON.stringify(ySnap(rc))){SY.v=v;ySave();return}
     }
-    return post("/data/push",{code:SY.code,base:v,data:ySnap(S)}).then(function(r){
+    return post("/data/push",{code:SY.code,dev:SY.dev,base:v,data:ySnap(S)}).then(function(r){
       if(r.s===409&&tries++<3)return attempt(r.j.v,r.j.data);
       if(r.s!==200)throw fail(r);
       SY.v=r.j.v;ySave();
     });
   }
-  return post("/data/pull",{code:SY.code}).then(function(r){
+  return post("/data/pull",{code:SY.code,dev:SY.dev}).then(function(r){
     if(r.s!==200)throw fail(r);
     if(SY.must&&!r.j.data){SY.code="";SY.v=0;ySave();throw new Error("No synced data was found for that code. Check it and try again.")}
     SY.must=false;
     return attempt(r.j.v,r.j.data);
-  }).catch(function(e){SY.err=(e&&e.message)||"Couldn’t reach the sync server."}).then(function(){
+  }).catch(function(e){if(SY.code||SY.must)SY.err=(e&&e.message)||"Couldn’t reach the sync server.";SY.must=SY.must&&!!SY.code}).then(function(){
     SY.busy=false;SY.t=Date.now();yUI();
     if(SY.again){SY.again=false;ySoon()}
   });
@@ -5787,6 +5809,7 @@ dpSweep();setInterval(dpTick,6e4);document.addEventListener("visibilitychange",f
 setTimeout(qParksRenew,2500);
 render();
 if(SY.code)ySync();
+if(SY.drop.length)setTimeout(yDrop,3000);
 })();
 </script>
 </body>
