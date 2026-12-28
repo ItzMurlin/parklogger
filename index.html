@@ -1349,6 +1349,37 @@ h1{font-size:34px;line-height:1.1}
 .streak .sn{font-size:50px}
 .streak small{font-size:15px}
 .streak.rot .std{right:22px;top:20px}
+/* Home at a glance: three small tiles, then one card with the rest */
+.s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.s3.solo{display:block}
+.s3t,.s3 .streak:not(.none){display:block;min-width:0;margin:0;padding:12px 11px 12px 12px;border-radius:20px;background:var(--card);box-shadow:var(--edge),var(--shadow)}
+.s3 .streak:not(.none)::before{display:none}
+.s3 .streak.rot{display:grid}
+.s3 .stl{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-height:34px}
+.s3i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acx)}
+.s3i.gd{background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--goldt)}
+.s3i.bl{background:color-mix(in srgb,var(--sc4) 24%,var(--card));color:var(--wet)}
+.s3i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.s3 .sn,.s3 .streak:not(.none) .sn{font:600 31px/1 var(--serif);font-variant-numeric:lining-nums;min-width:0;letter-spacing:0}
+.s3 .streak:not(.none) .stt,.s3t .stt{display:block;margin-top:7px;font-size:13.5px;line-height:1.25;font-weight:500;color:var(--mute)}
+.s3 .streak.rot .std{right:10px;top:auto;bottom:9px;gap:4px}.s3 .streak .std b{width:5px;height:5px}
+.smc{background:var(--card);border-radius:22px;box-shadow:var(--edge),var(--shadow);padding:12px 16px 6px;margin-bottom:12px}
+.smc .rrow{margin:0 0 6px;gap:8px 10px}
+.smc .rsw select{background:var(--seg);box-shadow:none;min-width:0;padding:8px 34px 8px 15px;font-size:15px}
+.smc .rsw .chd2{right:13px}
+.smc .hx-st{margin:0;gap:6px;flex:1 1 auto;justify-content:flex-end}
+.smc .hx-st span{padding:5px 11px;font-size:13px;box-shadow:none;background:var(--seg)}
+.smc .hx-st .ach{background:color-mix(in srgb,var(--gold) 20%,var(--card))}
+.smc .crp{box-shadow:none;background:none;padding:4px 0 10px;margin:0}
+.smc .hmsg{margin:6px 0 10px}
+.smr{display:grid;grid-template-columns:22px auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.smr .ci{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--acx)}
+.smr .l{font-size:15px;color:var(--ink)}
+.smv{text-align:right;min-width:0;line-height:1.2}
+.smv b{font:600 18px/1.2 var(--serif);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+.smv small{font-size:13.5px;color:var(--mute);margin-left:4px;white-space:nowrap}
+.smv small .ach{color:var(--goldt);font-weight:600}
+@media (max-width:359px){.s3{gap:7px}.s3t,.s3 .streak:not(.none){padding:10px 8px 10px 9px}.s3 .stl{gap:6px;min-height:28px}.s3i{width:27px;height:27px}.s3i svg{width:16px;height:16px}.s3 .sn,.s3 .streak:not(.none) .sn{font-size:25px}.s3 .streak:not(.none) .stt,.s3t .stt{font-size:12.5px}}
 /* summary cards: a soft wash of the accent colour with ink letters */
 .hero,.hero.cp{background:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--ink);box-shadow:var(--edge),var(--shadow)}
 .hero:after,.hero.cp:after{background:color-mix(in srgb,var(--acx) 48%,var(--card));opacity:1;-webkit-mask:var(--art-wheel) right 6px bottom/auto 92% no-repeat;mask:var(--art-wheel) right 6px bottom/auto 92% no-repeat}
@@ -1487,13 +1518,14 @@ h1{font-size:34px;line-height:1.1}
   <h1 class="hgr"><span class="hg1"><span id="greet">Hello</span>, </span><span class="hg2"><button id="uname" aria-label="Change your name"></button>!</span></h1>
   <div class="harr" id="harr" role="region" aria-label="You are at one of your parks" hidden></div>
   <div id="rnHome" hidden></div>
-  <div class="streak" id="streak"></div>
-  <button class="hco hday" id="hday" data-pday="" hidden></button>
-  <button class="wrb" id="wrb" data-wr hidden></button>
-  <div class="th tth"><h3><button class="tcol" id="tcol" data-tcol aria-expanded="true" aria-controls="tl"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>Planned trips<span class="cnt" id="tcn" hidden></span></button></h3><span id="tact"></span></div>
-  <div class="cc nlist" id="tl"></div>
+  <div class="s3" id="s3">
+    <div class="streak" id="streak"></div>
+    <div class="s3t" id="s3v"><div class="stl"><span class="s3i gd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v3a1.8 1.8 0 0 0 0 3.500v3H4v-3a1.800 1.800 0 0 0 0-3.500z"/><path d="M14.500 8v1.600M14.500 11.200v1.600M14.500 14.400V16"/></svg></span><span class="sn" id="tv">0</span></div> <span class="stt" id="tvl">visits</span></div>
+    <div class="s3t" id="s3c"><div class="stl"><span class="s3i bl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.300"/><path d="M3.700 12h16.600M12 3.700c5 5 5 11.600 0 16.600M12 3.700c-5 5-5 11.600 0 16.600"/></svg></span><span class="sn" id="tc">0</span></div> <span class="stt" id="tcl">countries</span></div>
+  </div>
   <div id="statsec" hidden>
-    <div class="rrow"><label class="rsw"><select id="rsel" aria-label="Period"></select><svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg></label><span class="sub" id="rl" hidden></span></div>
+   <div class="smc">
+    <div class="rrow"><label class="rsw"><select id="rsel" aria-label="Period"></select><svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg></label><div class="hx-st" id="hst"></div><span class="sub" id="rl" hidden></span></div>
     <div class="crp" id="crp" hidden>
       <div class="pills" id="cmodes"><button data-cm="d">By day</button><button data-cm="m">By month</button></div>
       <div id="cDays">
@@ -1506,14 +1538,19 @@ h1{font-size:34px;line-height:1.1}
       </div>
       <div class="msg" id="cMsg"></div>
     </div>
-    <div class="hero hx"><div class="n" id="tv">0</div><div class="l" id="tvl">Total visits</div><div class="hx-st" id="hst"></div></div>
     <p class="hmsg" id="hmsg" hidden></p>
-    <div class="grid" id="tiles">
-      <div class="cd c1"><div class="ct"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="l">Unique parks</span></div><div class="n" id="up">0</div><small id="upn"></small></div>
-      <div class="cd c2"><div class="ct"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg><span class="l">Top park</span></div><div class="t" id="tp">–</div><small id="tpn"></small></div>
+    <div id="tiles">
+      <div class="smr"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="l">Unique parks</span><span class="smv"><b id="up">0</b> <small id="upn"></small></span></div>
+      <div class="smr c2"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg><span class="l">Top park</span><span class="smv"><b id="tp">–</b> <small id="tpn"></small></span></div>
     </div>
-    <div class="cd c2 spc" id="spc" hidden><div class="sph"><div class="spl"><div class="ct"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8l11-3v3M16.5 14h.01"/></svg><span class="l">Spent</span></div><div class="spv" id="spv"></div><small id="spn"></small></div><div class="spm" id="spm" role="img" hidden></div></div><div class="seg4 seg2 spsw" id="spsw" role="group" aria-label="Show spending by" hidden><button data-spt="c" class="on" aria-pressed="true">Category</button><button data-spt="p" aria-pressed="false">Park</button></div><div class="spb" id="spb" hidden></div><div class="spp" id="spp" hidden></div><button class="lnk spmore" id="spmore" data-spall hidden></button><div class="spf" id="spf" hidden></div></div>
+    <div class="smr" id="lvr" hidden><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.500V12l3 2"/></svg><span class="l">Last visit</span><span class="smv"><b id="lvp"></b> <small id="lvd"></small></span></div>
+   </div>
   </div>
+  <button class="hco hday" id="hday" data-pday="" hidden></button>
+  <button class="wrb" id="wrb" data-wr hidden></button>
+  <div class="th tth"><h3><button class="tcol" id="tcol" data-tcol aria-expanded="true" aria-controls="tl"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>Planned trips<span class="cnt" id="tcn" hidden></span></button></h3><span id="tact"></span></div>
+  <div class="cc nlist" id="tl"></div>
+  <div class="cd c2 spc" id="spc" hidden><div class="sph"><div class="spl"><div class="ct"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8l11-3v3M16.5 14h.01"/></svg><span class="l" id="spl">Spent</span></div><div class="spv" id="spv"></div><small id="spn"></small></div><div class="spm" id="spm" role="img" hidden></div></div><div class="seg4 seg2 spsw" id="spsw" role="group" aria-label="Show spending by" hidden><button data-spt="c" class="on" aria-pressed="true">Category</button><button data-spt="p" aria-pressed="false">Park</button></div><div class="spb" id="spb" hidden></div><div class="spp" id="spp" hidden></div><button class="lnk spmore" id="spmore" data-spall hidden></button><div class="spf" id="spf" hidden></div></div>
   <div id="hpa"></div>
 </section>
 
@@ -2145,16 +2182,16 @@ function fillRange(){
   e.value=range;
 }
 /* The first card on Home alternates between "days since your last visit" and "days till your next trip", only when a trip is planned. */
-var STR={f:0,hold:0};
+var STR={f:0,hold:0},S3C='<span class="s3i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v3.500M15.500 3.500v3.500"/></svg></span>';
 function nextTrip(){
   var td=ymd(Date.now()),l=(S.trips||[]).filter(function(t){return typeof t.d==="string"&&t.d>=td&&S.parks.some(function(p){return p.id===t.p})});
   l.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   return l[0]||null;
 }
 function strTrip(t){
-  var n=tripDays(t.d),p=S.parks.filter(function(x){return x.id===t.p})[0],sub='<small>'+(p?esc(p.n)+' · ':'')+fmtD(pd(t.d).getTime(),1)+'</small>';
-  if(n<=0)return '<div class="stl"><span class="stt">Your trip is today</span></div>'+sub;
-  return '<div class="stl"><span class="sn" data-cnt="'+n+'">'+n+'</span> <span class="stt">'+(n===1?"day":"days")+' till your next trip</span></div>'+sub;
+  var n=tripDays(t.d);
+  if(n<=0)return '<div class="stl">'+S3C+'</div><span class="stt">Your trip is today</span>';
+  return '<div class="stl">'+S3C+'<span class="sn" data-cnt="'+n+'">'+n+'</span></div> <span class="stt">'+(n===1?"day":"days")+' till your next trip</span>';
 }
 function strFace(f){
   STR.f=f;var el=$("streak");if(!el)return;
@@ -2215,7 +2252,7 @@ function home(){
   var fa,nt=nextTrip();
   if(last){
     var days=Math.max(0,Math.round((sod(new Date())-sod(new Date(last)))/864e5));
-    fa='<div class="stl"><span class="sn" data-cnt="'+days+'">'+days+'</span> <span class="stt">'+(days===1?"day":"days")+' since your last visit</span></div><small>'+(lastP?esc(lastP.n)+' · ':'')+fmtD(last,1)+'</small>';
+    fa='<div class="stl">'+S3C+'<span class="sn" data-cnt="'+days+'">'+days+'</span></div> <span class="stt">'+(days===1?"day":"days")+' since your last visit</span>';
   }else fa='<div class="stt">No park visits yet</div><small>Log your first visit to start your park journey.</small><button class="btn" data-log>Log your first visit</button>';
   if(nt){
     $("streak").className="streak rot"+(last?"":" none");
@@ -2228,21 +2265,25 @@ function home(){
   fillRange();
   $("crp").hidden=range!=="custom";
   $("rl").textContent=range==="custom"?periodLabel():"";$("rl").hidden=range!=="custom";
-  $("statsec").hidden=!all.length;
-  var tot=0,up=0,top=null,topN=0,topLast=0,by={},dd={},newK=0;
+  $("statsec").hidden=!all.length;$("s3v").hidden=$("s3c").hidden=!all.length;$("s3").classList.toggle("solo",!all.length);
+  var tot=0,up=0,top=null,topN=0,topLast=0,lvT=0,lvP=null,by={},dd={},newK=0;
   S.parks.forEach(function(p){
     var a=vis(p.id),n=a.length;tot+=n;
     if(n){up++;by[p.c]=(by[p.c]||0)+n;var f=Math.min.apply(null,S.visits[p.id]);if(f>=RB[0]&&f<=RB[1])newK++}
     a.forEach(function(t){dd[sod(new Date(t))]=1});
-    var l=n?Math.max.apply(null,a):0;
+    var l=n?Math.max.apply(null,a):0;if(l>lvT){lvT=l;lvP=p}
     if(n>topN||(n&&n===topN&&l>topLast)){top=p;topN=n;topLast=l}
   });
   var cs=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=cs.length?by[cs[0]]:1,nd=Object.keys(dd).length,low=tot>0&&tot<=3,yr=new Date().getFullYear();
   $("tv").textContent=tot;$("tv").setAttribute("data-cnt",tot);
-  $("tvl").textContent=tot===1?"Visit":"Total visits";
+  var ps={year:" in "+yr,prev:" in "+(yr-1),month:" this month",last:" last month"}[range]||" in this period";
+  $("tvl").textContent=(tot===1?"visit":"visits")+ps;
+  $("tc").textContent=cs.length;$("tc").setAttribute("data-cnt",cs.length);$("tcl").textContent=cs.length===1?"country":"countries";
+  $("lvr").hidden=!lvP;if(lvP){$("lvp").textContent=lvP.n;$("lvd").textContent=fmtD(lvT,1)}
+  $("spl").textContent="Spent"+ps;
   var chips="";
   if(low)chips=cs.map(function(c){return '<span>'+FL[c]+(cs.length===1?' '+esc(CN[c]):'')+'</span>'}).join("");
-  else if(tot){if(cs.length>=2)chips+='<span><b>'+cs.length+'</b> countries</span>';if(nd!==tot)chips+='<span><b>'+nd+'</b> days at parks</span>'}
+  else if(tot){if(nd!==tot)chips+='<span><b>'+nd+'</b> days at parks</span>'}
   if(MILE.indexOf(all.length)>=0)chips+='<span class="ach">Milestone · '+ord(all.length)+' visit</span>';
   var rdc=0;Object.keys(S.rd||{}).forEach(function(a){S.rd[a].r.forEach(function(t){if(t*1000>=RB[0]&&t*1000<=RB[1])rdc++})});
   if(tot&&rdc)chips+='<span><b>'+rdc+'</b> '+(rdc===1?"ride":"rides")+'</span>';
@@ -2271,7 +2312,7 @@ function home(){
   var cx={year:" this year",prev:" in "+(yr-1),month:" this month",last:" last month"}[range]||"";
   $("upn").innerHTML=newK?'<span class="ach">'+newK+' new'+cx+'</span>':'No new parks';
   $("tp").textContent=top?top.n:"No visits yet";
-  $("tpn").innerHTML=top?FL[top.c]+' <span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
+  $("tpn").innerHTML=top?'<span data-cnt="'+topN+'">'+topN+'</span>'+(topN===1?" visit":" visits"):"";
   nHome();tHome();paHome();dHome();arRender();
 }
 /* ---- Want to visit: parks you have not been to yet and would like to. It lives on its own list, so it never changes your visits. A park drops off the list by itself once you have visited it. ---- */
