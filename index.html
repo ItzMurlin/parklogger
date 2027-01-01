@@ -3338,11 +3338,10 @@ function wrHue(){
   return Math.round(h*60)%360;
 }
 function wrYears(){var o={};S.parks.forEach(function(p){(S.visits[p.id]||[]).forEach(function(t){o[new Date(t).getFullYear()]=1})});return Object.keys(o).map(Number).sort(function(a,b){return b-a})}
-/* Wrapped is a seasonal card. It shows from 10 December until the end of 1 January, every year: about this year from 10 December, and on 1 January still about the year that just ended. */
+/* Wrapped is a seasonal card. It shows from 10 December until the end of 31 December, every year, and is about that year. */
 function wrSeason(){
   var d=new Date(),m=d.getMonth(),y=d.getFullYear();
   if(m===11&&d.getDate()>=10)return y;
-  if(m===0&&d.getDate()===1)return y-1;
   return 0;
 }
 /* The year the Home button is about, or 0 when it is not the season or that year has no visits. */
@@ -4698,7 +4697,7 @@ function palTok2(P,mode){
   });
   return out;
 }
-/* ===== Season themes: winter, spring, summer and autumn start on their real dates; Easter and Halloween take over in the two weeks before. ===== */
+/* ===== Season themes: winter, spring, summer and autumn start on their real dates; Easter takes over in the two weeks before, Halloween from the first to the last Saturday of October. ===== */
 var SEA={
  winter:{n:"Winter",s:["#6f88da","#8fa4e6","#b2c0f1","#cdd7f8","#e2e8fb"],k:["#f2f5ff","#a8b7e8","#8d9ed8","#5c6db8","#9db0e6","#7f94d4","#47509a","#868ac8"],w:[.34,.5,.86],
   l:["#e7ecfb","#f6f8ff","#1f2b4b","#4b577a","#dce4f8"],m:["#dfe8ff","#f6f9ff","#f2f6ff","#5a74ad"],d:[225,1.7],wr:["#1f3470","#2f4c98","#5f7fd0"]},
@@ -4720,7 +4719,8 @@ function seaEaster(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,g=Math
 function seaOf(d){
   var y=d.getFullYear(),t=new Date(y,d.getMonth(),d.getDate()).getTime(),q=seaEaster(y),E=function(n){return new Date(y,q.getMonth(),q.getDate()+n).getTime()},z=function(k){var x=seaEq(y,k);return new Date(y,x.getMonth(),x.getDate()).getTime()};
   if(t>=E(-14)&&t<=E(1))return "easter";
-  if(d.getMonth()===9&&d.getDate()>=17)return "halloween";
+  /* Halloween: from the first to the last Saturday of October, like the season in most parks */
+  if(d.getMonth()===9&&d.getDate()>=1+(6-new Date(y,9,1).getDay())&&d.getDate()<=31-(new Date(y,9,31).getDay()+1)%7)return "halloween";
   return t>=z(3)?"winter":t>=z(2)?"autumn":t>=z(1)?"summer":t>=z(0)?"spring":"winter";
 }
 function seaNow(){return UI.sea==="off"?"":SEA[UI.sea]?UI.sea:seaOf(new Date())}
