@@ -1746,6 +1746,19 @@ h1{font-size:34px;line-height:1.1}
 .wr-card.bst{padding:12px 16px}.wr-card.bst b{font-size:23px}
 @media (max-width:359px){.hv{padding:8px 8px 8px 11px;font-size:14px}.hv .hvr{gap:0}.hv .hvr button{font-size:13px;padding-left:5px;padding-right:5px}.hv .mei{width:32px;padding:0!important}}
 @media (max-height:640px){.k-best .wr-cards{gap:7px}.wr-card.bst{padding:7px 13px;gap:0}.wr-card.bst b{font-size:19px}.k-best .wr-chips{gap:6px}}
+/* sync choices, getting data back */
+.syh{padding:16px;margin-bottom:12px}.syh[hidden]{display:none}.syh h3{margin:0 0 4px;font:600 20px/1.2 var(--serif)}.syh p{margin:0 0 12px;font-size:15px;line-height:1.45}.syh .row2{display:flex;gap:8px}.syh .btn{flex:1;margin:0;padding:11px 10px;font-size:15px}
+#syAsk{margin-top:12px}#syAsk[hidden]{display:none}#syAskT>b{display:block;font-size:16px;margin-bottom:10px}#syAskT>small{display:block;font-size:14px;color:var(--mute);margin:10px 0 12px}
+.sy2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sy2>div{padding:12px 14px;border-radius:16px;background:var(--seg)}.sy2 small{display:block;font-size:13px;color:var(--mute);font-weight:600}.sy2 strong{display:block;font:600 32px/1.15 var(--serif)}.sy2 span{font-size:14px}
+#syAsk .lnk{display:block;margin:4px auto 0;padding:10px 18px}
+.rch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 0 6px}.rch h3{margin:0;font:600 19px/1.2 var(--serif)}.rch .lnk{margin:0;padding:8px 0;font-size:15px}
+#rcv[hidden],#rcc[hidden]{display:none}
+#rcl{max-height:42vh;overflow:auto;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.rci{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left;color:var(--ink)}.rci+.rci{border-top:1px solid var(--line)}
+.rci i{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--mute);position:relative}.rci.on i{background:var(--pill,var(--acc));box-shadow:none}
+.rci.on i::after{content:"";position:absolute;left:8px;top:3.500px;width:6px;height:12px;border:solid #fff;border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
+.rci b,.rcp b{display:block;font-size:16px;font-weight:700}.rci small,.rcp small{font-size:14px;color:var(--mute)}
+.rcp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}.rcp+.rcp{border-top:1px solid var(--line)}.rcp .btn{width:auto;flex:none;margin:0;padding:9px 13px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1785,6 +1798,7 @@ h1{font-size:34px;line-height:1.1}
     <div class="s3t" id="s3v"><div class="stl"><span class="s3i gd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v3a1.8 1.8 0 0 0 0 3.500v3H4v-3a1.800 1.800 0 0 0 0-3.500z"/><path d="M14.500 8v1.600M14.500 11.200v1.600M14.500 14.400V16"/></svg></span><span class="sn" id="tv">0</span></div> <span class="stt" id="tvl">visits</span></div>
     <div class="s3t" id="s3c"><div class="stl"><span class="s3i bl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.300"/><path d="M3.700 12h16.600M12 3.700c5 5 5 11.600 0 16.600M12 3.700c-5 5-5 11.600 0 16.600"/></svg></span><span class="sn" id="tc">0</span></div> <span class="stt" id="tcl">countries</span></div>
   </div>
+  <div class="hco syh" id="syh" role="status" hidden></div>
   <div id="statsec" hidden>
    <div class="smc">
     <div class="rrow"><label class="rsw"><select id="rsel" aria-label="Period"></select><svg class="chd2" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg></label><div class="hx-st" id="hst"></div><span class="sub" id="rl" hidden></span></div>
@@ -1988,6 +2002,21 @@ h1{font-size:34px;line-height:1.1}
   <button class="btn" data-mesave>Save</button>
   <button class="btn g" data-mex>Cancel</button>
 </div></div>
+<div class="shade" id="shRec"><div class="sheet">
+  <h2>Get data back</h2>
+  <div id="rcv">
+    <div class="rch"><h3>Removed visits</h3><button class="lnk" id="rcAll">Select all</button></div>
+    <div id="rcl"></div>
+    <button class="btn" id="rcGo">Choose visits to bring back</button>
+    <p class="msg">Only the visit itself comes back. To get spending and memories back too, use an earlier copy or your backup file.</p>
+  </div>
+  <div id="rcc">
+    <div class="rch"><h3>Earlier copies</h3></div>
+    <div id="rccl"></div>
+    <p class="msg">Replaces everything on this device with that copy. You can undo it.</p>
+  </div>
+  <button class="btn g" data-close>Close</button>
+</div></div>
 <div class="shade" id="shRd"><div class="sheet">
   <h2>Log a ride</h2>
   <div class="srch lgsr" style="margin-top:12px"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="rdQ" type="search" placeholder="Search attractions" autocomplete="off" autocorrect="off"></div>
@@ -2052,6 +2081,7 @@ h1{font-size:34px;line-height:1.1}
       <div id="bki" class="bki" role="status" hidden></div>
       <button class="btn" id="imb" hidden>Restore this backup</button>
     </div>
+    <div class="srow" id="rcw" hidden><div class="sx"><b>Get data back</b><div class="msg" id="rcm"></div></div><div class="row2"><button class="btn g" id="rcO">Open</button></div></div>
     <div class="srow col">
       <div class="sx"><b>Sync and automatic backup</b><div class="msg" id="sy"></div></div>
       <button class="btn" id="syOn">Turn on sync</button>
@@ -2064,6 +2094,12 @@ h1{font-size:34px;line-height:1.1}
       <div id="syJoin">
         <input id="syin" type="text" placeholder="Code from your other device" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
         <button class="btn g" id="syCon">Connect this device</button>
+      </div>
+      <div id="syAsk" hidden>
+        <div id="syAskT"></div>
+        <button class="btn" id="syComb">Combine both</button>
+        <button class="btn g" id="syUse">Use only the synced data</button>
+        <button class="lnk" id="syCan">Cancel</button>
       </div>
     </div>
   </div>
@@ -2387,13 +2423,13 @@ function merge(s){
   for(var c in DEF)DEF[c].forEach(function(n){var id=pidOf(c,n);if(!have[id]&&!mine[c+"|"+norm(n)]){s.parks.push({id:id,n:n,c:c});s.visits[id]=[]}});
   return s;
 }
-function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[],rd:{},dr:[],wl:{},gl:{},me:{}})}
+function fresh(){return merge({user:"",ut:0,ft:0,parks:[],visits:{},favs:[],trips:[],co:{},cx:{},pa:{},sp:{},dv:[],dp:[],dt:[],rd:{},dr:[],wl:{},gl:{},me:{},tm:{}})}
 function clean(o){
   if(!o||!Array.isArray(o.parks)||typeof o.visits!=="object"||!o.visits)return null;
   var parks=[],seen={},v={};
   o.parks.forEach(function(p){if(p&&typeof p.id==="string"&&typeof p.n==="string"&&CN[p.c]&&!seen[p.id]){seen[p.id]=1;var r={id:p.id,n:p.n.slice(0,60),c:p.c};if(p.x)r.x=1;parks.push(r)}});
   if(!parks.length)return null;
-  parks.forEach(function(p){var a=o.visits[p.id];v[p.id]=Array.isArray(a)?a.filter(function(t){return typeof t==="number"&&isFinite(t)}):[]});
+  parks.forEach(function(p){var a=o.visits[p.id];var sv={};v[p.id]=Array.isArray(a)?a.filter(function(t){return typeof t==="number"&&isFinite(t)}).map(function(t){while(sv[t])t++;sv[t]=1;return t}):[]});
   var f=Array.isArray(o.favs)?o.favs.filter(function(id){return seen[id]}):[];
   var tr=[],ts={};
   (Array.isArray(o.trips)?o.trips:[]).forEach(function(t){if(t&&typeof t.id==="string"&&t.id.length<=40&&!ts[t.id]&&typeof t.p==="string"&&seen[t.p]&&typeof t.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.d)){ts[t.id]=1;tr.push({id:t.id,p:t.p,d:t.d,n:typeof t.n==="string"?t.n.slice(0,60):""})}});
@@ -2460,10 +2496,19 @@ function clean(o){
   });
   var allr=[];Object.keys(rd).forEach(function(a){rd[a].r.forEach(function(t){allr.push(t)})});
   if(allr.length>8000){allr.sort(function(x,y){return x-y});var cutr=allr[allr.length-8000];Object.keys(rd).forEach(function(a){rd[a].r=rd[a].r.filter(function(t){return t>=cutr});if(!rd[a].r.length)delete rd[a]})}
-  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),rd:rd,dr:dr,wl:wl,gl:gl,me:me});
+  return merge({user:typeof o.user==="string"?o.user.slice(0,24):"",ut:+o.ut||0,ft:+o.ft||0,parks:parks,visits:v,favs:f,trips:tr.slice(0,100),co:co,cx:cx,pa:pa,sp:sp,dv:sa(o.dv,1000),dp:sa(o.dp,100),dt:sa(o.dt,300),rd:rd,dr:dr,wl:wl,gl:gl,me:me,tm:tmClean(o.tm)});
 }
-function load(){try{var r=localStorage.getItem(KEY);if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}return fresh()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
+var LR=null; /* what this page last read or wrote: another tab may have saved something since */
+function load(){
+  var r=null;try{r=localStorage.getItem(KEY);LR=r;if(r){var c=clean(JSON.parse(r));if(c)return c}}catch(e){}
+  if(r){try{localStorage.setItem("parklog.bad",r)}catch(e){}var l=sfGet(),z=l.length?clean(l[l.length-1].d):null;if(z){try{LR=JSON.stringify(z);localStorage.setItem(KEY,LR)}catch(e){}return z}}
+  return fresh();
+}
+/* takes over what another tab of the same browser saved */
+function tabIn(mix){
+  try{var r=localStorage.getItem(KEY);if(!r||r===LR)return false;var c=clean(JSON.parse(r));if(!c)return false;S=mix?clean(yMerge(S,c))||S:c;LR=r;return true}catch(e){return false}
+}
+function save(){tabIn(true);try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);LR=j}catch(e){}syncSoon()}
 function syncSoon(){if(typeof SY!=="undefined"&&SY.code&&!SY.skip)ySoon()}
 /* Money spent on a visit, in cents. */
 function eur(c){return "€"+(c/100).toLocaleString("en-GB",{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2})}
@@ -2499,7 +2544,34 @@ function spSet(id,t,c,cat){
   S.sp[k]=[Math.max(Date.now(),p?p[0]+1:0),c];save();
 }
 function spPut(id,t,snap){if(snap)Object.keys(snap).forEach(function(c){var v=snap[c];if(c==="@")meSet(id,t,v.r,v.w,v.n);else if(Array.isArray(v))spSetI(id,t,c,v);else spSet(id,t,v,c)})}
-function dvAdd(id,t){S.dv=(S.dv||[]).concat(id+"|"+t).slice(-1000)}
+function dvAdd(id,t){tmDel("v|"+id+"|"+t);S.dv=(S.dv||[]).concat(id+"|"+t).slice(-1000)}
+/* ===== When something was removed and when it was put back. tm: "v|park|time" (visit), "r|ride|second", "p|park", "t|trip" -> [time removed, time put back].
+   The latest of the two counts, so a visit that you bring back stays, also on your other devices. ===== */
+function tmDel(k){S.tm=S.tm||{};var e=S.tm[k]||[0,0];S.tm[k]=[Math.max(Date.now(),e[1]+1),e[1]]}
+function tmAdd(k,at){S.tm=S.tm||{};var e=S.tm[k]||[0,0];S.tm[k]=[e[0],Math.max(Date.now(),e[0]+1,at||0)]}
+function tmClean(o){
+  var x={},l=[];if(!o||typeof o!=="object")return x;
+  Object.keys(o).forEach(function(k){var e=o[k];if(/^[vrpt]\|./.test(k)&&k.length<=100&&Array.isArray(e)&&isFinite(e[0])&&isFinite(e[1])&&e[0]>=0&&e[1]>=0)l.push([k,+e[0],+e[1]])});
+  l.sort(function(a,b){return Math.max(b[1],b[2])-Math.max(a[1],a[2])||(a[0]<b[0]?-1:1)}).slice(0,3000).forEach(function(e){x[e[0]]=[e[1],e[2]]});return x;
+}
+function dvBack(id,t){var k=id+"|"+t;if((S.dv||[]).indexOf(k)>=0||(S.tm||{})["v|"+k]){S.dv=(S.dv||[]).filter(function(x){return x!==k});tmAdd("v|"+k)}}
+function vN(o){return Object.keys(o.visits).reduce(function(n,k){return n+o.visits[k].length},0)}
+function vP(o){return Object.keys(o.visits).filter(function(k){return o.visits[k].length}).length}
+/* ===== Earlier copies, kept on this device only: one a day, and one before anything that could remove data ===== */
+var SFK="parklog.safe.v1";
+function sfGet(){try{var l=JSON.parse(localStorage.getItem(SFK)||"[]");return Array.isArray(l)?l.filter(function(x){return x&&x.d&&x.d.visits&&isFinite(x.t)}):[]}catch(e){return []}}
+function safe(w,o){
+  o=o||S;var n=vN(o);if(!n&&!Object.keys(o.rd||{}).length)return;
+  var l=sfGet(),j=JSON.stringify(o);if(l.length&&JSON.stringify(l[l.length-1].d)===j){if(w!=="Daily copy"){l[l.length-1].w=w;l[l.length-1].t=Date.now();try{localStorage.setItem(SFK,JSON.stringify(l))}catch(e){}}return}
+  l.push({t:Date.now(),w:w,n:n,d:JSON.parse(j)});
+  for(;;){
+    while(l.length>6){ /* the copy with the most visits always stays */
+      var mx=0;l.forEach(function(x,i){if(x.n>=l[mx].n)mx=i});l.splice(mx===0?1:0,1);
+    }
+    try{localStorage.setItem(SFK,JSON.stringify(l));return}catch(e){if(l.length<2)return;l.splice(l.length>2&&l[0].n>l[1].n?1:0,1)}
+  }
+}
+function sfDaily(){var d=new Date().toDateString();if(!sfGet().some(function(x){return new Date(x.t).toDateString()===d}))safe("Daily copy")}
 /* ===== Visit memories: "park id|visit time" -> [time of last change, stars 0-5, [who came along], note]. Everything is optional. ===== */
 var MEW=8,MEN=280;
 function meOk(e){return Array.isArray(e)&&!!(e[1]||(e[2]&&e[2].length)||e[3])}
@@ -2963,10 +3035,10 @@ function runAnim(root){
 var UNDO=null,MORE=null;
 function toast(m,ms,act){SND.play(/couldn’t|^enter |is full|no live data|already/i.test(m)?"err":/removed|deleted|cleared/i.test(m)?"del":"ok");var t=$("toast");t.textContent=m;t.classList.toggle("act",!!act);UNDO=act?act.fn:null;MORE=act&&act.more?act.more[1]:null;if(MORE){var b2=document.createElement("button");b2.className="tu";b2.dataset.tact="1";b2.textContent=act.more[0];t.appendChild(b2)}if(act){var b=document.createElement("button");b.className="tu";b.dataset.tundo="1";b.textContent=act.label||"Undo";t.appendChild(b)}t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");t.classList.remove("act");UNDO=MORE=null},act?(ms||5400):(ms||2600))}
 function removeVisit(id,t){var l=S.visits[id]||[],j=l.indexOf(t);if(j>=0){SND.play("del");dvAdd(id,t);spDrop(id,t);l.splice(j,1);save();render();if($("shHist").classList.contains("open"))hist()}}
-function restoreVisit(id,t,sp){while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;(S.visits[id]=S.visits[id]||[]).push(t);save();spPut(id,t,sp);render();if($("shHist").classList.contains("open"))hist()}
+function restoreVisit(id,t,sp){while((S.visits[id]||[]).indexOf(t)>=0)t++;dvBack(id,t);(S.visits[id]=S.visits[id]||[]).push(t);save();spPut(id,t,sp);render();if($("shHist").classList.contains("open"))hist()}
 function addVisit(id,t,today,sp,cat){
   var pb=paPaidMap(),wasWl=wlOn(id);
-  while((S.dv||[]).indexOf(id+"|"+t)>=0)t++;
+  while((S.visits[id]||[]).indexOf(t)>=0)t++;dvBack(id,t);
   var gy=new Date(t).getFullYear(),gb=glDone(gy);
   (S.visits[id]=S.visits[id]||[]).push(t);save();
   if(sp)spSet(id,t,sp,cat||"");
@@ -3188,17 +3260,19 @@ function bkShow(b,tried){
   var n=bkN(b.d),pk=Object.keys(b.d.visits).filter(function(k){return b.d.visits[k].length}).length;
   e.innerHTML="<b>"+(b.t?"Backup from "+bkWhen(b.t):"Your backup")+"</b><span>"+wrPl(n,"visit")+" · "+wrPl(pk,"park")+(meN0(b.d)?" · "+(meN0(b.d)===1?"1 memory":meN0(b.d)+" memories"):"")+"</span><span>"+(bkN(S)?"Replaces the "+wrPl(bkN(S),"visit")+" on this device now":"No visits on this device yet")+"</span>";
 }
-function bkRestore(){
+function bkRestore(msg){
   if(!BK)return;
-  var b=BK,old=S,ou=JSON.stringify(UI),n=bkN(b.d);
-  function put(){save();uiSave();fillYears();syncC();render()}
+  safe("Before restoring");
+  var b=BK,old=S,oc=SY.code,ov=SY.v,ou=JSON.stringify(UI),n=bkN(b.d);
+  function put(){var w=S;try{LR=localStorage.getItem(KEY)}catch(e){}S=w;save();uiSave();fillYears();syncC();render()}
+  if(oc){clearTimeout(SY.timer);SY.code="";SY.v=0;SY.ask=null;SY.err="";SY.note="Off, so sync can’t change the data you just restored. Turn it on again when everything looks right.";if(SY.drop.indexOf(oc)<0)SY.drop.push(oc);ySave();clearTimeout(SY.dt);SY.dt=setTimeout(yDrop,11000)}
   S=b.d;if(b.ui)uiTake(b.ui);if(b.t)UI.bk=b.t;
   put();bkReset();closeAll();
-  toast("Backup restored · "+wrPl(n,"visit"),9000,{fn:function(){S=old;UI=JSON.parse(ou);put()}});
+  toast((msg||"Backup restored")+" · "+wrPl(n,"visit")+(oc?" · sync is off":""),9000,{fn:function(){S=old;UI=JSON.parse(ou);if(oc){clearTimeout(SY.dt);SY.drop=SY.drop.filter(function(x){return x!==oc});SY.code=oc;SY.v=ov;SY.note="";ySave()}put();yUI()}});
 }
 function settings(){
   pushStatus();yUI();arUI();rnUI();cfUI();
-  $("rbox").hidden=true;uiR();$("snv").textContent=S.user||"Not set";bkReset();bkMsg();
+  rcRow();$("rbox").hidden=true;uiR();$("snv").textContent=S.user||"Not set";bkReset();bkMsg();
   var cu=S.parks.filter(function(p){return p.x});
   $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
   open("shSet");
@@ -4061,8 +4135,8 @@ document.addEventListener("click",function(e){
   if(D.tbd!==undefined){$("tdt").value=D.tbd;tbdRender();return}
   if(D.tcal!==undefined){tripCal(D.tcal);return}
   if(D.calf!==undefined){tripCalFile(D.calf);closeAll();return}
-  if(D.tdel!==undefined){S.dt=(S.dt||[]).concat(D.tdel).slice(-300);S.trips=(S.trips||[]).filter(function(x){return x.id!==D.tdel});save();tHome();pushSync();return}
-  if(D.tlog!==undefined){var tl=(S.trips||[]).filter(function(x){return x.id===D.tlog})[0];if(tl){S.dt=(S.dt||[]).concat(tl.id).slice(-300);S.trips=S.trips.filter(function(x){return x.id!==tl.id});addVisit(tl.p,Date.now(),true)}return}
+  if(D.tdel!==undefined){tmDel("t|"+D.tdel);S.dt=(S.dt||[]).concat(D.tdel).slice(-300);S.trips=(S.trips||[]).filter(function(x){return x.id!==D.tdel});save();tHome();pushSync();return}
+  if(D.tlog!==undefined){var tl=(S.trips||[]).filter(function(x){return x.id===D.tlog})[0];if(tl){tmDel("t|"+tl.id);S.dt=(S.dt||[]).concat(tl.id).slice(-300);S.trips=S.trips.filter(function(x){return x.id!==tl.id});addVisit(tl.p,Date.now(),true)}return}
   if(D.qopen!==undefined){qOpenSheet();return}
   if(D.qp){qPick(D.qp);return}
   if(D.qpr!==undefined){qLoadParks(true);return}
@@ -4097,6 +4171,10 @@ document.addEventListener("click",function(e){
     var l=S.visits[cur]||[],j=l.indexOf(+D.vd);
     if(j>=0){var pv=cur,tv=l[j],sv=spSnap(pv,tv);dvAdd(pv,tv);spDrop(pv,tv);l.splice(j,1);save();hist();render();toast("Visit removed",5400,{fn:function(){restoreVisit(pv,tv,sv)}})}return}
   if(D.vsp){spOpen(cur,+D.vsp);return}
+  if(D.sykeep!==undefined){yKeep();return}
+  if(D.syrem!==undefined){yRem();return}
+  if(D.rcv){RC[D.rcv]=RC[D.rcv]?0:1;rcDraw();return}
+  if(D.rcc){rcCopy(+D.rcc);return}
   if(D.vme){meOpen(cur,+D.vme);return}
   if(D.meo){var mi=D.meo.lastIndexOf("|");meOpen(D.meo.slice(0,mi),+D.meo.slice(mi+1));return}
   if(D.mer){var mr=+D.mer;ME.r=ME.r===mr?0:mr;meDirty();meSt();return}
@@ -4114,7 +4192,7 @@ document.addEventListener("click",function(e){
   if(D.del){
     var id=D.del,n=(S.visits[id]||[]).length;
     if(D.sure!==id){t.dataset.sure=id;t.textContent=n?"Remove with "+n+" visits?":"Tap to confirm";return}
-    if(S.parks.some(function(p){return p.id===id&&p.x}))S.dp=(S.dp||[]).concat(id).slice(-100);
+    if(S.parks.some(function(p){return p.id===id&&p.x})){safe("Before removing a park");tmDel("p|"+id)}if(S.parks.some(function(p){return p.id===id&&p.x}))S.dp=(S.dp||[]).concat(id).slice(-100);
     S.parks=S.parks.filter(function(p){return p.id!==id});delete S.visits[id];Object.keys(S.sp||{}).forEach(function(k){var kk=spKey(k);if(kk&&kk.id===id)delete S.sp[k]});Object.keys(S.me||{}).forEach(function(k){if(k.slice(0,k.lastIndexOf("|"))===id)delete S.me[k]});S.favs=S.favs.filter(function(f){return f!==id});save();render();settings();return}
   if(D.close!==undefined||t.classList.contains("shade")&&e.target===t){closeAll();return}
   switch(t.id){
@@ -4126,11 +4204,15 @@ document.addEventListener("click",function(e){
     case"rnOn":rnEnable();break;
     case"rnOff":rnDisable();break;
     case"pOn":$("pm").textContent="Setting up…";pushEnable(WORKER).then(function(){$("pm").textContent="Background alerts are on. Your alerts are now watched on your server.";aPoll()}).catch(function(e){$("pm").textContent=(e&&e.message)||"Couldn’t turn on background alerts."});break;
-    case"syOn":SY.err="";SY.note="";SY.code=yGen();SY.v=0;SY.must=false;ySave();yUI();ySync();break;
+    case"syOn":SY.err="";SY.note="";SY.code=yGen();SY.v=0;SY.j=1;SY.ask=null;SY.must=false;ySave();yUI();ySync();break;
     case"syCon":
-      var yc=yClean($("syin").value);
-      if(yc.length!==25){$("sy").textContent="That code isn’t right. It has 25 letters and numbers.";break}
-      SY.drop=SY.drop.filter(function(x){return x!==yc});SY.note="";SY.code=yc;SY.v=0;SY.must=true;ySave();$("syin").value="";yUI();ySync();break;
+      yJoin();break;
+    case"syComb":yLink(false);break;
+    case"syUse":yLink(true);break;
+    case"syCan":yUI();break;
+    case"rcO":rcOpen();break;
+    case"rcAll":var ra=rcList(),rn=ra.every(function(x){return RC[x.k]});RC={};if(!rn)ra.forEach(function(x){RC[x.k]=1});rcDraw();break;
+    case"rcGo":rcGo();break;
     case"syNow":ySync();break;
     case"syOff":yOff();break;
     case"syCp":try{navigator.clipboard.writeText(SY.code).then(function(){$("sy").textContent="Code copied."},function(){$("sy").textContent="Select the code above and copy it."})}catch(e){$("sy").textContent="Select the code above and copy it."}break;
@@ -5164,7 +5246,7 @@ function rdPut(a,info,t0){
 }
 function rdDel(a,t){
   var e=(S.rd||{})[a];if(!e)return false;var j=e.r.indexOf(t);if(j<0)return false;
-  e.r.splice(j,1);S.dr=(S.dr||[]).concat(a+"|"+t).slice(-1000);if(!e.r.length)delete S.rd[a];return true;
+  e.r.splice(j,1);tmDel("r|"+a+"|"+t);S.dr=(S.dr||[]).concat(a+"|"+t).slice(-1000);if(!e.r.length)delete S.rd[a];return true;
 }
 /* The rides taken today in the park chosen in Queue Times, newest first. */
 function rdToday(){
@@ -6486,17 +6568,17 @@ $("qs").addEventListener("input",function(){Q.q=this.value;qSheet()});
 
 /* ---- sync between devices (through your Worker; the private code is the only key) ---- */
 var YK="parklog.sync";
-var SY={dev:"",drop:[],note:"",dt:0,code:"",v:0,busy:false,again:false,err:"",t:0,timer:0,skip:false,must:false};
-try{var yj=JSON.parse(localStorage.getItem(YK)||"null");if(yj&&/^[A-Z2-7]{25}$/.test(yj.code)){SY.code=yj.code;SY.v=+yj.v||0}
+var SY={dev:"",drop:[],note:"",dt:0,code:"",v:0,busy:false,again:false,err:"",t:0,timer:0,skip:false,must:false,j:0,ask:null,okr:null};
+try{var yj=JSON.parse(localStorage.getItem(YK)||"null");if(yj&&/^[A-Z2-7]{25}$/.test(yj.code)){SY.code=yj.code;SY.v=+yj.v||0;SY.j=yj.j===1?1:0}
   if(yj&&/^[a-z0-9]{8,20}$/.test(yj.dev))SY.dev=yj.dev;
   if(yj&&Array.isArray(yj.drop))SY.drop=yj.drop.filter(function(c){return /^[A-Z2-7]{25}$/.test(c)&&c!==SY.code}).slice(-5)}catch(e){}
 /* a random label for this device, so the Worker knows whether another device still uses the same code */
 if(!SY.dev){for(var yq=new Uint8Array(12),yn=(crypto.getRandomValues(yq),0);yn<12;yn++)SY.dev+="abcdefghijklmnopqrstuvwxyz234567"[yq[yn]&31]}
-function ySave(){try{localStorage.setItem(YK,JSON.stringify({code:SY.code,v:SY.v,dev:SY.dev,drop:SY.drop}))}catch(e){}}
+function ySave(){try{localStorage.setItem(YK,JSON.stringify({code:SY.code,v:SY.v,dev:SY.dev,drop:SY.drop,j:SY.j}))}catch(e){}}
 /* turning sync off frees the code on the Worker. It waits until Undo is gone, and tries again later when there is no connection */
 function yOff(){
   var c=SY.code,v=SY.v;if(!c)return;
-  clearTimeout(SY.timer);SY.err="";SY.note="";SY.code="";SY.v=0;SY.must=false;
+  clearTimeout(SY.timer);SY.err="";SY.note="";SY.code="";SY.v=0;SY.must=false;SY.ask=null;
   if(SY.drop.indexOf(c)<0)SY.drop.push(c);ySave();yUI();
   clearTimeout(SY.dt);SY.dt=setTimeout(yDrop,7500);
   toast("Sync turned off",6000,{fn:function(){SY.drop=SY.drop.filter(function(x){return x!==c});SY.code=c;SY.v=v;SY.err="";ySave();yUI();ySync()}});
@@ -6517,7 +6599,7 @@ function yClean(x){return String(x||"").toUpperCase().replace(/[^A-Z2-7]/g,"")}
 function ySnap(o){
   var vs={};Object.keys(o.visits).sort().forEach(function(k){vs[k]=o.visits[k].slice().sort(function(a,b){return a-b})});
   var byId=function(a,b){return a.id<b.id?-1:1};
-  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),wl:ySnapC(o.wl),gl:ySnapG(o.gl),me:ySnapM(o.me),dr:(o.dr||[]).slice().sort()};
+  return {user:o.user||"",ut:o.ut||0,parks:o.parks.map(function(p){return p.x?{id:p.id,n:p.n,c:p.c,x:1}:{id:p.id,n:p.n,c:p.c}}).sort(byId),visits:vs,favs:o.favs.slice().sort(),ft:o.ft||0,trips:(o.trips||[]).slice().sort(byId),dv:(o.dv||[]).slice().sort(),dp:(o.dp||[]).slice().sort(),dt:(o.dt||[]).slice().sort(),co:ySnapC(o.co),cx:ySnapX(o.cx),pa:ySnapP(o.pa),sp:ySnapC(o.sp),rd:ySnapR(o.rd),wl:ySnapC(o.wl),gl:ySnapG(o.gl),me:ySnapM(o.me),tm:ySnapC(o.tm),dr:(o.dr||[]).slice().sort()};
 }
 function ySnapC(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]=Array.isArray(e[2])?[e[0],e[1],e[2].slice()]:[e[0],e[1]]});return x}
 function ySnapM(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]=[e[0],e[1],e[2].slice(),e[3]]});return x}
@@ -6525,15 +6607,35 @@ function ySnapG(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=
 function ySnapP(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,c:e.c,k:e.k,s:e.s,e:e.e,p:e.p.slice().sort(),t:e.t,d:e.d?1:0}});return x}
 function ySnapR(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={n:e.n,p:e.p,q:e.q,k:e.k,r:e.r.slice().sort(function(a,b){return a-b})}});return x}
 function ySnapX(r){var x={};Object.keys(r||{}).sort().forEach(function(k){var e=r[k];x[k]={p:e.p,n:e.n,t:e.t,d:e.d?1:0}});return x}
-/* Visits, custom parks and trips are combined from both sides; anything deleted on either side stays deleted (the dv/dp/dt lists). Name, favourites and each coaster: the most recent change wins. */
-function yMerge(a,b){
-  var dv={},dp={},dt={},lim=Date.now()-365*864e5;
-  [a,b].forEach(function(x){
-    (x.dv||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t<lim))dv[k]=1});
-    (x.dp||[]).forEach(function(k){dp[k]=1});(x.dt||[]).forEach(function(k){dt[k]=1});
-  });
-  var dr={};
-  [a,b].forEach(function(x){(x.dr||[]).forEach(function(k){var t=+k.slice(k.lastIndexOf("|")+1);if(!(t*1000<lim))dr[k]=1})});
+/* Visits, custom parks, trips and rides are combined from both sides. Removed or put back: the latest of the two counts. Everything else: the most recent change wins.
+   Marks from before 2027 have no time; they never remove a visit that still exists.
+   first = 1 when a device connects for the first time: then nothing is removed at all, and what is filled in wins from what is empty. */
+function yMerge(a,b,first){
+  var lim=Date.now()-365*864e5,now=Date.now(),tmk={};
+  [a,b].forEach(function(x){Object.keys(x.tm||{}).forEach(function(k){var e=x.tm[k],m=tmk[k]||[0,0];tmk[k]=[Math.max(e[0],m[0]),Math.max(e[1],m[1])]})});
+  function gone(ns,l,has){
+    var o={};
+    [a,b].forEach(function(x){(x[l]||[]).forEach(function(k){var e=tmk[ns+k]||(tmk[ns+k]=[0,0]);if(!e[0])e[0]=1;o[k]=1})});
+    Object.keys(tmk).forEach(function(q){if(q.slice(0,2)===ns&&tmk[q][0]>tmk[q][1])o[q.slice(2)]=1});
+    Object.keys(o).forEach(function(k){var e=tmk[ns+k];if((first||e[0]===1)&&has(k))e[1]=Math.max(now,e[0]+1);if(e[1]>=e[0])delete o[k]});
+    return o;
+  }
+  function cut(k){var i=k.lastIndexOf("|");return [k.slice(0,i),+k.slice(i+1)]}
+  var dv=gone("v|","dv",function(k){var q=cut(k);return [a,b].some(function(x){return (x.visits[q[0]]||[]).indexOf(q[1])>=0})}),
+    dp=gone("p|","dp",function(k){return [a,b].some(function(x){return x.parks.some(function(p){return p.id===k})})}),
+    dt=gone("t|","dt",function(k){return [a,b].some(function(x){return (x.trips||[]).some(function(t){return t.id===k})})}),
+    dr=gone("r|","dr",function(k){var q=cut(k);return [a,b].some(function(x){var e=(x.rd||{})[q[0]];return e&&e.r.indexOf(q[1])>=0})});
+  Object.keys(tmk).forEach(function(k){if(tmk[k][1]>=tmk[k][0]&&tmk[k][1]<lim)delete tmk[k]});
+  /* on a first connection a filled record beats an empty one; it gets a new time, so the other device takes it too */
+  function full(l,ok){
+    if(!first)return;
+    var A=a[l]||{},B=b[l]||{};[[A,B],[B,A]].forEach(function(z){Object.keys(z[0]).forEach(function(k){
+      var e=z[0][k],o=z[1][k];if(!o||!ok(e)||ok(o))return;
+      var c=JSON.parse(JSON.stringify(e)),t=Math.max(Array.isArray(e)?e[0]:e.t,Array.isArray(o)?o[0]:o.t)+1;if(Array.isArray(c))c[0]=t;else c.t=t;fx[l]=fx[l]||{};fx[l][k]=c;
+    })});
+  }
+  var fx={},yes=function(e){return !!e[1]},liv=function(e){return !e.d};
+  full("co",yes);full("sp",yes);full("me",meOk);full("gl",function(e){return !!(e[1]||e[2])});full("pa",liv);full("cx",liv);
   var rd={};
   /* Rides from both sides are combined; a ride deleted on either side stays deleted. The name comes from the side with the latest ride. */
   [a,b].forEach(function(x){Object.keys(x.rd||{}).forEach(function(k){
@@ -6568,37 +6670,133 @@ function yMerge(a,b){
   Object.keys(co).forEach(function(k){if(!seen[k.slice(0,k.indexOf("|"))]||(!co[k][1]&&co[k][0]<lim))delete co[k]});
   Object.keys(cx).forEach(function(k){if(!seen[cx[k].p]||(cx[k].d&&cx[k].t<lim))delete cx[k]});
   Object.keys(pa).forEach(function(k){var e=pa[k];e.p=e.p.filter(function(id){return seen[id]});if(e.d?e.t<lim:!e.p.length)delete pa[k]});
+  if(first){var bag={co:co,sp:sp,me:me,gl:gl,pa:pa,cx:cx};Object.keys(fx).forEach(function(l){Object.keys(fx[l]).forEach(function(k){if(bag[l][k])bag[l][k]=fx[l][k]})})}
   var ub=(b.ut||0)>(a.ut||0),fb=(b.ft||0)>(a.ft||0);
-  return {user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:(fb?b:a).favs.filter(function(id){return seen[id]}),ft:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp,rd:rd,wl:wl,gl:gl,me:me,dr:Object.keys(dr).slice(-1000)};
+  var fv=(fb?b:a).favs;if(first)fv=fv.concat((fb?a:b).favs.filter(function(x){return fv.indexOf(x)<0}));
+  if(first&&!(ub?b.user:a.user))ub=!ub;
+  return {tm:tmk,user:ub?b.user:a.user,ut:Math.max(a.ut||0,b.ut||0),parks:parks,visits:visits,favs:fv.filter(function(id){return seen[id]}),ft:first&&fv.length!==(fb?b:a).favs.length?now:Math.max(a.ft||0,b.ft||0),trips:Object.keys(tm).map(function(k){return tm[k]}),dv:Object.keys(dv).slice(-1000),dp:Object.keys(dp).slice(-100),dt:Object.keys(dt).slice(-300),co:co,cx:cx,pa:pa,sp:sp,rd:rd,wl:wl,gl:gl,me:me,dr:Object.keys(dr).slice(-1000)};
+}
+/* ===== Connecting a device. First you see what is on both sides, then you choose. Nothing changes before that, and it can be undone. ===== */
+var YJ=null;
+function yUn(d){return d&&d.f===2?d.d:d}
+function yHas(o){return vN(o)||Object.keys(o.rd||{}).length||Object.keys(o.co||{}).some(function(k){return o.co[k][1]})||(o.trips||[]).length||Object.keys(o.pa||{}).some(function(k){return !o.pa[k].d})||(o.favs||[]).length||Object.keys(o.wl||{}).some(function(k){return o.wl[k][1]})}
+/* The same park on the same day on both devices is one visit, also when it was logged at another time of day. Returns a copy of a that uses b's times. */
+function yPair(a,b){
+  a=JSON.parse(JSON.stringify(a));var n=0;
+  Object.keys(a.visits).forEach(function(id){
+    var A=a.visits[id],B=b.visits[id]||[],q={};
+    B.forEach(function(t){if(A.indexOf(t)<0)(q[ymd(t)]=q[ymd(t)]||[]).push(t);else n++});
+    a.visits[id]=A.map(function(t){
+      var l=q[ymd(t)];if(B.indexOf(t)>=0||!l||!l.length)return t;
+      var u=l.shift(),o=id+"|"+t,w=id+"|"+u;n++;
+      Object.keys(a.sp||{}).forEach(function(k){if(k!==o&&k.indexOf(o+"|")!==0)return;var e=a.sp[k],k2=w+k.slice(o.length);delete a.sp[k];if(!(b.sp&&b.sp[k2]&&b.sp[k2][1]>0))a.sp[k2]=e});
+      var m=(a.me||{})[o];if(m){delete a.me[o];var z=(b.me||{})[w];
+        a.me[w]=z?meClean([Math.max(m[0],z[0])+1,z[1]||m[1],z[2].concat(m[2]),z[3]||m[3]]):m}
+      return u;
+    });
+  });
+  return {d:a,n:n};
+}
+function yJoin(){
+  var c=yClean($("syin").value),b=$("syCon");
+  if(c.length!==25){$("sy").textContent="That code isn’t right. It has 25 letters and numbers.";return}
+  b.disabled=true;$("sy").textContent="Looking up that code…";
+  fetch(WORKER+"/data/pull",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({code:c})}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+    if(r.status!==200)throw new Error(j.error||"The sync server answered HTTP "+r.status+".");
+    var rc=j.data?clean(yUn(j.data)):null;
+    if(!rc)throw new Error("No synced data was found for that code. Check it, or wait a minute and try again.");
+    YJ={c:c,v:j.v,d:rc};
+    if(!yHas(S)){yLink(true);return}
+    var p=yPair(S,rc);
+    $("syAskT").innerHTML='<b>What should be on this device?</b><div class="sy2"><div><small>This device</small><strong>'+vN(S)+'</strong><span>'+(vN(S)===1?"visit":"visits")+' · '+wrPl(vP(S),"park")+'</span></div><div><small>Synced data</small><strong>'+vN(rc)+'</strong><span>'+(vN(rc)===1?"visit":"visits")+' · '+wrPl(vP(rc),"park")+'</span></div></div>'+
+      '<small>Combined: '+wrPl(vN(yMerge(p.d,rc,1)),"visit")+(p.n?". "+wrPl(p.n,"visit")+" on both "+(p.n===1?"counts":"count")+" once":"")+'.</small>';
+    $("syUse").hidden=!vN(rc);$("syAsk").hidden=false;$("syJoin").hidden=true;$("syOn").hidden=true;$("sy").textContent="Nothing has changed yet.";
+  })}).catch(function(e){$("sy").textContent=e&&e.message&&!/fetch|network|load failed/i.test(e.message)?e.message:"Couldn’t reach the sync server. Nothing was changed."}).then(function(){b.disabled=false});
+}
+function yLink(use){
+  if(!YJ)return;
+  var j=YJ,old=S,n;YJ=null;safe("Before connecting");
+  S=use?j.d:clean(yMerge(yPair(S,j.d).d,j.d,1));n=vN(S);
+  SY.drop=SY.drop.filter(function(x){return x!==j.c});SY.note="";SY.err="";SY.code=j.c;SY.v=j.v;SY.j=1;SY.ask=null;$("syin").value="";ySave();
+  SY.skip=true;save();SY.skip=false;fillYears();syncC();render();yUI();
+  clearTimeout(SY.timer);SY.timer=setTimeout(ySync,use?600:9500);
+  toast("Connected · "+wrPl(n,"visit"),9000,{fn:function(){clearTimeout(SY.timer);S=old;SY.code="";SY.v=0;ySave();save();fillYears();syncC();render();yUI()}});
+}
+/* Another device removed several visits: ask first. */
+function yAskUI(){
+  var e=$("syh"),a=SY.code?SY.ask:null;e.hidden=!a;if(!a){e.innerHTML="";return}
+  e.innerHTML='<h3>Sync is paused</h3><p>Another device removed '+wrPl(a.k.length,"visit")+' that '+(a.k.length===1?"is":"are")+' still on this one. Nothing was removed here.</p><div class="row2"><button class="btn" data-sykeep>Keep '+(a.k.length===1?"it":"them")+'</button><button class="btn g" data-syrem>Remove here too</button></div>';
+}
+function yKeep(){var a=SY.ask;if(!a)return;a.k.forEach(function(k){tmAdd("v|"+k,(a.d[k]||0)+1)});SY.ask=null;yAskUI();save();clearTimeout(SY.timer);ySync()}
+function yRem(){var a=SY.ask;if(!a)return;SY.okr={};a.k.forEach(function(k){SY.okr[k]=1});SY.ask=null;yAskUI();ySync()}
+/* ===== Bring back removed visits, or go back to an earlier copy ===== */
+function rcList(){
+  var nm={};S.parks.forEach(function(p){nm[p.id]=p.n});
+  return (S.dv||[]).map(function(k){var i=k.lastIndexOf("|"),id=k.slice(0,i),t=+k.slice(i+1);return {k:k,id:id,t:t,n:nm[id],r:((S.tm||{})["v|"+k]||[0])[0]}}).filter(function(x){return x.n&&x.t>1e11&&isFinite(x.t)&&(S.visits[x.id]||[]).indexOf(x.t)<0}).sort(function(a,b){return b.t-a.t});
+}
+function rcRow(){
+  var c=sfGet().length,n=rcList().length,p=[];if(n)p.push(wrPl(n,"removed visit"));if(c)p.push(c===1?"1 earlier copy":c+" earlier copies");
+  $("rcw").hidden=!p.length;$("rcm").textContent=p.join(" · ");
+}
+var RC={};
+function rcOpen(){closeAll();RC={};rcDraw();open("shRec");$("shRec").firstElementChild.scrollTop=0}
+function rcDraw(){
+  var l=rcList(),c=sfGet().slice().reverse(),n=l.filter(function(x){return RC[x.k]}).length,all=l.length&&n===l.length;
+  $("rcv").hidden=!l.length;$("rcAll").textContent=all?"Select none":"Select all";
+  $("rcl").innerHTML=l.map(function(x){return '<button class="rci'+(RC[x.k]?" on":"")+'" data-rcv="'+esc(x.k)+'" aria-pressed="'+!!RC[x.k]+'"><i></i><span><b>'+esc(x.n)+'</b><small>'+fmt(x.t)+(x.r>1?" · removed "+fmtD(x.r):"")+'</small></span></button>'}).join("");
+  $("rcGo").disabled=!n;$("rcGo").textContent=n?"Bring back "+wrPl(n,"visit"):"Choose visits to bring back";
+  $("rcc").hidden=!c.length;
+  $("rccl").innerHTML=c.map(function(x){return '<div class="rcp"><span><b>'+wrPl(x.n,"visit")+'</b><small>'+esc(x.w)+' · '+fmtD(x.t)+', '+hm(x.t)+'</small></span><button class="btn g" data-rcc="'+x.t+'">Go back to this</button></div>'}).join("");
+}
+function rcGo(){
+  var l=rcList().filter(function(x){return RC[x.k]});if(!l.length)return;
+  safe("Before bringing back visits");
+  l.forEach(function(x){dvBack(x.id,x.t);(S.visits[x.id]=S.visits[x.id]||[]).push(x.t)});
+  save();fillYears();syncC();render();closeAll();
+  toast(wrPl(l.length,"visit")+" brought back",9000,{fn:function(){l.forEach(function(x){var v=S.visits[x.id]||[],j=v.indexOf(x.t);if(j>=0){v.splice(j,1);dvAdd(x.id,x.t)}});save();fillYears();syncC();render()}});
+}
+function rcCopy(t){
+  var x=sfGet().filter(function(y){return y.t===t})[0],c=x&&clean(x.d);if(!c)return;
+  BK={d:c,ui:null,t:0};bkRestore("Went back to the copy of "+fmtD(t));
 }
 function yUI(){
   if(!$("sy"))return;
+  YJ=null;$("syAsk").hidden=true;yAskUI();
   var on=!!SY.code;
   $("syBox").hidden=!on;$("syOn").hidden=on;$("syJoin").hidden=on;$("syc").textContent=on?yShow(SY.code):"";
   var keep=" Your data is backed up on your Worker. On a new phone, enter this code to get it all back. Keep it private: anyone who has it can see your visits.";
-  $("sy").textContent=on?(SY.busy?"Syncing…":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||SY.note||"Off. Your visits, coasters, favourites and trips stay on this device only. Turn on sync to also keep an automatic backup on your Worker.");
+  $("sy").textContent=on?(SY.busy?"Syncing…":SY.ask?"Paused. Another device removed "+wrPl(SY.ask.k.length,"visit")+". Choose on Home what to do. Nothing was removed here.":SY.err?"Couldn’t sync: "+SY.err:(SY.t?"Synced at "+hm(SY.t)+".":"Sync is on.")+keep):(SY.err||SY.note||"Off. Your visits, coasters, favourites and trips stay on this device only. Turn on sync to also keep an automatic backup on your Worker.");
 }
 function ySoon(){clearTimeout(SY.timer);SY.timer=setTimeout(ySync,4000)}
 function ySync(){
   if(!SY.code)return Promise.resolve();
   if(SY.busy){SY.again=true;return Promise.resolve()}
   SY.busy=true;SY.err="";yUI();
-  var tries=0;
+  var tries=0,slow=0;
   function post(path,body){
     return fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})});
   }
   function fail(r){return new Error((r.j&&r.j.error)||("The sync server answered HTTP "+r.s+"."))}
   function attempt(v,remote){
-    var rc=remote?clean(remote):null;
+    var rc=remote?clean(yUn(remote)):null,first=!SY.j;
     if(rc){
-      var m=clean(yMerge(S,rc));
+      tabIn(true);
+      var m=clean(yMerge(S,rc,first)),lost=[];
+      if(m)Object.keys(S.visits).forEach(function(id){var l=m.visits[id]||[];S.visits[id].forEach(function(t){if(l.indexOf(t)<0)lost.push(id+"|"+t)})});
+      if(lost.length){
+        var ask=(lost.length>2||lost.length===vN(S))&&!lost.every(function(k){return SY.okr&&SY.okr[k]});
+        if(ask){var dd={};lost.forEach(function(k){dd[k]=(m.tm["v|"+k]||[0])[0]});SY.ask={k:lost,d:dd};return}
+        safe("Before sync removed "+wrPl(lost.length,"visit"));
+      }
+      SY.ask=null;SY.okr=null;
       if(m&&JSON.stringify(ySnap(m))!==JSON.stringify(ySnap(S))){S=m;SY.skip=true;save();SY.skip=false;render()}
-      if(JSON.stringify(ySnap(S))===JSON.stringify(ySnap(rc))){SY.v=v;ySave();return}
+      if(JSON.stringify(ySnap(S))===JSON.stringify(ySnap(rc))){SY.v=v;SY.j=1;ySave();return}
     }
-    return post("/data/push",{code:SY.code,dev:SY.dev,base:v,data:ySnap(S)}).then(function(r){
+    return post("/data/push",{code:SY.code,dev:SY.dev,base:v,data:{f:2,d:ySnap(S)}}).then(function(r){
       if(r.s===409&&tries++<3)return attempt(r.j.v,r.j.data);
+      if(r.s===429&&/quickly/.test((r.j&&r.j.error)||"")&&slow++<3)return new Promise(function(ok){setTimeout(ok,3300)}).then(function(){return attempt(v,remote)});
       if(r.s!==200)throw fail(r);
-      SY.v=r.j.v;ySave();
+      SY.v=r.j.v;SY.j=1;ySave();
     });
   }
   return post("/data/pull",{code:SY.code,dev:SY.dev}).then(function(r){
@@ -6611,7 +6809,14 @@ function ySync(){
     if(SY.again){SY.again=false;ySoon()}
   });
 }
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&SY.code)ySync()});
+function tabUp(){if(tabIn(false)){fillYears();syncC();render()}}
+window.addEventListener("storage",function(e){
+  if(e.key===KEY)tabUp();
+  if(e.key===YK){try{var y=JSON.parse(e.newValue||"{}");SY.code=/^[A-Z2-7]{25}$/.test(y.code)?y.code:"";SY.v=+y.v||0;SY.j=y.j===1?1:0;SY.ask=null;clearTimeout(SY.timer);yUI()}catch(x){}}
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){tabUp();if(SY.code)ySync()}});
+window.addEventListener("focus",function(){if(SY.code&&!SY.busy&&Date.now()-SY.t>6e4)ySync()});
+sfDaily();
 if(Q.push.url&&(S.favs.length||(S.trips||[]).length))setTimeout(function(){qLoadParks(false)},1500);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&AR.on){arLocate(false);arWarm()}});
 if(AR.on)setTimeout(function(){arWarm();arLocate(true)},1200);
