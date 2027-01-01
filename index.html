@@ -1800,6 +1800,29 @@ body:not([data-tab="home"]) .st2{display:none}
 body:not([data-tab="home"]) .sgr{height:256px}
 .orn.o2{right:auto;left:-13px;top:auto;bottom:-25px;width:40px;height:40px;transform:scaleX(-1)}
 .pal.dim button.on::after{display:none}
+/* before the first visit of the year */
+.ya{display:flex;align-items:center;gap:14px;margin:10px 0 14px}
+.ya-t{position:relative;flex:none;min-width:84px;min-height:78px;padding:8px 14px;border-radius:16px;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-mask:radial-gradient(circle 7px at 50% 0,transparent 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 50% 100%,transparent 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 7px at 50% 0,transparent 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 50% 100%,transparent 97%,#000) bottom/100% 51% no-repeat}
+.ya-t b{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1;font-variant-numeric:lining-nums}
+.ya-t small{font-size:13px;line-height:1.2;margin-top:3px}
+.ya-t.w b{font-size:18px}
+.ya-x{min-width:0;display:grid;gap:2px}
+.ya-x b{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.ya-x small{font-size:13px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+.ya-x .ya-e{color:var(--goldt,var(--mute));font-weight:600}
+.ya-p{margin:8px 4px 14px;font-size:16px;line-height:1.35}
+.ya-g{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);background:none}
+.ya-c{flex:none;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* settings: the colours you rarely change are folded away */
+.mcb{padding:0;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:-9px 0;text-align:left;background:none;color:var(--ink)}
+.mcb .sl{flex:1;margin:0;font-size:16px;font-weight:600}
+.mcb i{width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.mcb .acn{margin:0;font-size:14px;color:var(--mute)}
+.mcb svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.mcb[aria-expanded=true] svg{transform:rotate(180deg)}
+/* sun and moon stay clear of the longer titles */
+:root:not([data-sea="halloween"]) body:not([data-tab="home"]) .sb .sun,:root:not([data-sea="halloween"]) body:not([data-tab="home"]) .sb .moon{left:74%!important}
+@media (max-width:359px){.s3 .streak.rot .std{bottom:4px}}
 </style>
 </head>
 <body>
@@ -1856,6 +1879,7 @@ body:not([data-tab="home"]) .sgr{height:256px}
       <div class="msg" id="cMsg"></div>
     </div>
     <p class="hmsg" id="hmsg" hidden></p>
+    <div id="yrA" hidden></div>
     <div id="tiles">
       <div class="smr"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="l">Unique parks</span><span class="smv"><b id="up">0</b> <small id="upn"></small></span></div>
       <div class="smr c2"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg><span class="l">Top park</span><span class="smv"><b id="tp">–</b> <small id="tpn"></small></span></div>
@@ -2101,8 +2125,11 @@ body:not([data-tab="home"]) .sgr{height:256px}
   <div class="scard">
     <div class="srow col"><div class="seg4" id="thm" role="group" aria-label="Theme"></div></div>
     <div class="srow col"><div class="sh"><span class="sl">Season theme</span><span class="acn" id="sean"></span></div><div class="seas" id="seas" role="group" aria-label="Season theme"></div></div>
+    <div class="srow col"><button class="mcb" id="mcb" data-mcol aria-expanded="false" aria-controls="mcx"><span class="sl">More colours</span><span class="acn" id="mcn"></span><i aria-hidden="true"></i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.500 6 4.500 4.500L12.500 6"/></svg></button></div>
+    <div id="mcx" hidden>
     <div class="srow col"><div class="sh"><span class="sl">Background</span><span class="acn" id="paln"></span></div><div class="pal" id="pal" role="group" aria-label="Background colour"></div><div class="snote" id="paln2"></div></div>
     <div class="srow col"><div class="sh"><span class="sl">Accent colour</span><span class="acn" id="acn"></span></div><div class="sw5" id="acs" role="group" aria-label="Accent colour"></div></div>
+    </div>
     <div class="srow"><span class="sx"><b>Opening animation</b></span><div class="seg4 seg2 sm" id="intro" role="group" aria-label="Opening animation"></div></div>
     <div class="srow col"><div class="sh"><span class="sl">Sounds</span><span class="acn" id="sndn"></span></div><div class="seg4" id="snd" role="group" aria-label="Sounds"></div></div>
   </div>
@@ -2862,7 +2889,7 @@ function home(){
   if(tot&&rdc)chips+='<span><b>'+rdc+'</b> '+(rdc===1?"ride":"rides")+'</span>';
   $("hst").innerHTML=chips;wrBtn();
   var msg="";
-  if(all.length&&!tot)msg="No visits in this period.";
+  if(all.length&&!tot)msg=range==="year"?"":"No visits in this period.";
   else if(low){
     var tail;
     if(cs.length===1)tail=up+" of "+S.parks.filter(function(p){return p.c===cs[0]}).length+" parks in "+theC(cs[0])+" ticked off";
@@ -3317,7 +3344,7 @@ function settings(){
   rcRow();$("rbox").hidden=true;uiR();$("snv").textContent=S.user||"Not set";bkReset();bkMsg();
   var cu=S.parks.filter(function(p){return p.x});
   $("cl").innerHTML=cu.length?'<label>Custom parks</label>'+cu.map(function(p){return '<div class="cust"><span>'+esc(p.n)+' · '+CN[p.c]+'</span><button data-del="'+esc(p.id)+'">Remove</button></div>'}).join(""):"";
-  open("shSet");
+  mcOpen(false);open("shSet");
 }
 $("pc").innerHTML=Object.keys(CN).map(function(c){return '<option value="'+c+'">'+FL[c]+" "+CN[c]+'</option>'}).join("");
 var mo=MN.map(function(m,i){return '<option value="'+i+'">'+m+'</option>'}).join("");
@@ -4134,8 +4161,9 @@ document.addEventListener("click",function(e){
   if(D.intro!==undefined){UI.intro=D.intro==="1";uiSave();return}
   if(D.snd!==undefined){UI.snd=Math.max(0,Math.min(3,+D.snd||0));uiSave();SND.unlock();SND.play("ok");return}
   if(D.ac){UI.acc=D.ac;uiSave();return}
+  if(D.mcol!==undefined){mcOpen($("mcx").hidden);return}
   if(D.pal){UI.pal=D.pal;UI.sea="off";uiSave();return}
-  if(D.sea){UI.sea=D.sea;uiSave();return}
+  if(D.sea){UI.sea=D.sea;uiSave();if(D.sea==="off")mcOpen(true);return}
   if(D.sname!==undefined){closeAll();$("nm").value=S.user;open("shName");setTimeout(function(){$("nm").focus()},50);return}
   if(D.tundo!==undefined){var uf=UNDO;UNDO=null;$("toast").classList.remove("show");if(uf)uf();SND.play("undo");return}
   if(D.log!==undefined){lgOpen();return}
@@ -4798,7 +4826,7 @@ function uiR(){
   $("acs").innerHTML=ACS.map(function(x){var on=x[1].toLowerCase()===UI.acc.toLowerCase();if(on)nm=x[0];return '<button data-ac="'+x[1]+'" style="--sw:'+x[1]+'" class="'+(on?"on":"")+'" aria-label="'+x[0]+'" aria-pressed="'+on+'"></button>'}).join("");
   var cu=!nm;
   $("acs").innerHTML+='<label class="swc'+(cu?" on":"")+'" style="--sw:'+UI.acc+'" aria-label="Pick your own colour"><input type="color" id="acc2" value="'+UI.acc+'"></label>';
-  $("acn").textContent=nm||"Custom colour";
+  $("acn").textContent=nm||"Custom colour";$("mcn").textContent=nm||"Custom colour";
   var md=uiMode();
   $("pal").innerHTML=PALS.map(function(P){var t=palTokens(P[0],md);return '<button data-pal="'+P[0]+'" style="--p1:'+t.bg+';--p2:'+t.mute+'" class="'+(UI.pal===P[0]?"on":"")+'" aria-label="'+P[1]+'" aria-pressed="'+(UI.pal===P[0])+'"></button>'}).join("");
   var sq=UI.sea||"auto",sz=seaOf(new Date()),su=seaUntil();
@@ -6285,8 +6313,24 @@ var AK=QK+".alerts";
 var texp=false;
 function tripDays(d){var p=d.split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2]).getTime()-sod(new Date()))/864e5)}
 var tcol=false;try{tcol=localStorage.getItem("parklog.tcol")==="1"}catch(e){}
+/* ---- Home before the first visit of the year: the first planned park day and the goal, instead of an empty card ---- */
+function mcOpen(on){$("mcx").hidden=!on;$("mcb").setAttribute("aria-expanded",on?"true":"false")}
+function yaDraw(){
+  var el=$("yrA"),n=new Date(),y=n.getFullYear(),a=new Date(y,0,1).getTime(),b=new Date(y+1,0,1).getTime()-1;
+  var any=S.parks.some(function(p){return (S.visits[p.id]||[]).some(function(t){return t>=a&&t<=b})});
+  if(range!=="year"||any){el.hidden=true;el.innerHTML="";return}
+  var t=(S.trips||[]).filter(function(t){return tripDays(t.d)>=0&&S.parks.some(function(p){return p.id===t.p})}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0})[0],h="";
+  if(t){
+    var d=tripDays(t.d),ty=+t.d.slice(0,4);
+    h+='<div class="ya"><span class="ya-t'+(d<2?" w":"")+'">'+(d===0?"<b>Today</b>":d===1?"<b>Tomorrow</b>":'<b>'+d+'</b><small>days</small>')+'</span><span class="ya-x"><small class="ya-e">'+(ty===y?"First park day of "+y:"Next park day")+'</small><b>'+esc(parkName(t.p))+'</b><small>'+pd(t.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(t.n?" · "+esc(t.n):"")+'</small></span></div>';
+  }else h+='<p class="ya-p">Your '+y+' starts with your first park day.</p>';
+  var g=glGet(y),c='<svg class="ya-c" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+  if(g)h+='<button class="ya-g" data-gl="'+y+'"><span class="gli">'+ICT+'</span><span class="glx"><b>'+y+' goal</b><small>'+[g.v?wrPl(g.v,"visit"):"",g.p?wrPl(g.p,"new park"):""].filter(Boolean).join(" and ")+'</small></span>'+c+'</button>';
+  else if(n.getMonth()<11)h+='<button class="ya-g" data-gl="'+y+'"><span class="gli">'+ICT+'</span><span class="glx"><b>Set your '+y+' goal</b><small>Choose how many visits and new parks</small></span>'+c+'</button>';
+  el.innerHTML=h;el.hidden=false;
+}
 function tHome(){
-  tripInfo();
+  tripInfo();yaDraw();
   var l=(S.trips||[]).filter(function(t){return tripDays(t.d)>=0&&S.parks.some(function(p){return p.id===t.p})}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   var tc=$("tcol");
   $("tact").innerHTML=l.length?'<button class="lnk" data-tadd>+ Add trip</button>':"";
